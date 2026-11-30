@@ -1805,6 +1805,39 @@ details.datasrc.lp-src > summary span { flex: none; }
 .sitefoot p { margin: 0; color: var(--ink-2) !important; font-weight: 400; }
 .sitefoot .sf-links { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 18px; }
 .sitefoot .fblink { align-self: auto; margin: 0; padding: 4px 0; font-size: 13px; font-weight: 600; color: var(--accent); text-decoration: none; }
+
+/* 30 Nov (Simone), round 2 */
+.nav-in, .nav.at-home .nav-in { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) !important; }
+.navl { gap: 2px; }
+/* home buttons: one size, one font, the white ones in ink */
+.home .cta .btn.block, .home .cta .talk { min-height: 58px; font-size: 16px !important; font-weight: 700 !important; letter-spacing: 0; }
+.home .cta .btn.block:not(.primary), .home .cta .talk { background: #fff !important; border: 1px solid var(--line) !important; box-shadow: 0 2px 5px rgba(16,41,75,.08) !important; color: var(--ink) !important; }
+.home .cta .talk *, .home .cta .btn.block:not(.primary) * { color: var(--ink) !important; }
+/* delete: a real button, quieter than the others */
+.btn.delbtn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; align-self: center; margin: 8px auto 0; min-height: 42px; padding: 0 18px; font-size: 14px; font-weight: 600;
+  background: #fff; color: #b42318; border: 1px solid rgba(180,35,24,.28); border-radius: 999px; box-shadow: 0 1px 3px rgba(16,41,75,.06); }
+.btn.delbtn svg { width: 17px; height: 17px; color: currentColor; }
+.btn.delbtn:hover { background: #fff5f4; border-color: rgba(180,35,24,.45); }
+/* chosen and blue buttons: raised, not pressed into the page */
+.choice[aria-pressed="true"], .tile-opt[aria-pressed="true"] {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 82%, #fff) 0%, var(--accent) 100%) !important; border-color: var(--accent) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.28), 0 6px 14px color-mix(in srgb, var(--accent) 30%, transparent), 0 1px 2px rgba(16,41,75,.18) !important; transform: none !important; }
+.btn.primary, .btn.primary:hover { background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 82%, #fff) 0%, var(--accent) 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.28), 0 8px 18px color-mix(in srgb, var(--accent) 30%, transparent), 0 1px 2px rgba(16,41,75,.18) !important; }
+.btn.primary:hover { filter: brightness(1.04); }
+.btn.primary:active { transform: translateY(1px); box-shadow: inset 0 1px 0 rgba(255,255,255,.2), 0 3px 8px color-mix(in srgb, var(--accent) 30%, transparent) !important; }
+.btn.primary[disabled] { background: #c9d8f2 !important; box-shadow: none !important; }
+/* Keep it short: answers two by two */
+.compassq .qtitle { margin-bottom: 18px; }
+.compassq .qsub { margin: -8px 0 18px; }
+.choice-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.choice-grid .choice { min-height: 84px; margin: 0; padding: 12px 12px; display: flex; align-items: center; justify-content: center; text-align: center; }
+.choice-grid .choice .ct b { font-size: 15px; line-height: 1.3; font-weight: 700; }
+.choice-grid .choice:last-child:nth-child(odd) { grid-column: 1 / -1; min-height: 64px; }
+.clsug { margin: 18px 0 4px; }
+.clsug p { margin: 0 0 8px; font-size: 14px; color: var(--muted); }
+.clsug ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.clsug li { font-weight: 700; font-size: 17px; color: var(--ink); }
 </style>
 <script>/* accent theme before first paint: ?theme=zurich|mbp|duo|pine|ink|petrol|blue */
 (function () { try { var q = new URLSearchParams(location.search).get('theme'); if (q) localStorage.setItem('bevnav.theme86', q); var t = localStorage.getItem('bevnav.theme86'); if (t && t !== 'blue') document.documentElement.setAttribute('data-accent', t); } catch (e) { } })();</script>
@@ -1903,6 +1936,7 @@ const ICONS = {
   bot: 'M8 8h8a3 3 0 0 1 3 3v5a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3v-5a3 3 0 0 1 3-3zM12 8V5M10 13h.01M14 13h.01M3 13v2M21 13v2',
   refresh: 'M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5',
   list: 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',
+  trash: 'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',
   calc: 'M6 3h12v18H6zM9 7h6M9 11h.01M12 11h.01M15 11h.01M9 15h.01M12 15h.01M15 15h.01',
   user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',
 };
@@ -2350,9 +2384,12 @@ function navTitle() {
   if (ui.assistantOpen) return 'Assistant';
   const t = ui.barrier && BARRIERS[ui.barrier]?.title;
   if (ui.view === 'question' && ui.barrier === 'MULTI') return store.queue.length + ' topics';
-  return ({ home: 'BEV Navigator', topics: 'BEV Navigator', orient: 'Where to start', question: t, edit: t, result: t, loading: t, error: t, summary: 'Summary', batch: 'Your results', answers: 'Your answers', account: 'Your account', settings: 'Connection & data', reset: 'Your data' })[ui.view] || 'BEV Navigator';
+  return ({ home: 'BEV Navigator', topics: 'BEV Navigator', orient: 'BEV Navigator', question: t, edit: t, result: t, loading: t, error: t, summary: 'Summary', batch: 'Your results', answers: 'Your answers', account: 'Your account', settings: 'Connection & data', reset: 'Your data' })[ui.view] || 'BEV Navigator';
 }
-function navBack() { appBack(); }
+function navBack() {
+  if (!ui.assistantOpen && ui.view === 'orient' && (ui.compassStep ?? 0) > 0) { ui.compassStep--; render(); window.scrollTo({ top: 0 }); return; }   // 30 Nov: one question back
+  appBack();
+}
 /** The logo in the app colour (the file icon.svg stays for the browser tab). */
 function brandMark() {
   const NS = 'http://www.w3.org/2000/svg', el = (t, a) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); return e; };
@@ -2364,10 +2401,11 @@ function renderTopbar() {
   const atHome = (ui.view === 'home' || ui.view === 'topics') && !ui.assistantOpen;
   const topicCount = (ui.topicSel ?? store.queue).filter((c) => ORDER.includes(c)).length;
   return h('header', { class: 'nav' + (atHome ? ' at-home' : '') }, h('div', { class: 'nav-in' },
-    h('span', { class: 'navl' }, atHome ? null : h('button', { class: 'iconbtn', onclick: navBack, 'aria-label': 'Go back to where you were' }, icon('back'))),
-    h('span', { class: 'navt' }, atHome ? h('span', { class: 'brand-word' }, brandMark(), 'BEV Navigator') : navTitle()),
+    // 30 Nov (Simone): "Your answers" sits on the left (next to the arrow), the name in the middle, account and home on the right
+    h('span', { class: 'navl' }, atHome ? null : h('button', { class: 'iconbtn', onclick: navBack, 'aria-label': 'Go back to where you were' }, icon('back')),
+      !ui.assistantOpen && ui.view !== 'answers' && (profileLines(store.profile).length || topicCount) ? h('button', { class: 'iconbtn ans', type: 'button', onclick: () => go('answers'), 'aria-label': `Your answers, ${topicCount} topics selected` }, icon('list'), topicCount ? h('span', { class: 'badge' }, String(topicCount)) : null) : null),
+    h('span', { class: 'navt' }, atHome || navTitle() === 'BEV Navigator' ? h('span', { class: 'brand-word' }, brandMark(), 'BEV Navigator') : navTitle()),
     h('span', { class: 'navr' },
-      !ui.assistantOpen && ui.view !== 'answers' && (profileLines(store.profile).length || topicCount) ? h('button', { class: 'iconbtn ans', type: 'button', onclick: () => go('answers'), 'aria-label': `Your answers, ${topicCount} topics selected` }, icon('list'), topicCount ? h('span', { class: 'badge' }, String(topicCount)) : null) : null,
       Account.on() ? h('button', { class: 'iconbtn', type: 'button', onclick: () => go('account'), 'aria-label': Account.user ? 'Your account' : 'Log in' }, icon('user')) : null,
       h('button', { class: 'iconbtn wash', onclick: () => { ui.assistantOpen = false; go('landing'); window.scrollTo({ top: 0 }); }, 'aria-label': 'Home' }, icon('home')))));   // 24 Nov: home = the landing page
 }
@@ -2466,7 +2504,7 @@ function viewTopics() {
       anyDone && !allDone ? h('button', { class: 'btn block', type: 'button', onclick: () => go('summary') }, icon('list'), h('span', null, 'Your results')) : null,
       h('button', { class: 'btn block compassbtn', type: 'button', onclick: () => { ui.compassStep = 0; go('orient'); } }, icon('skip'), h('span', null, 'Keep it short with 5 questions')),
       h('button', { class: 'linkbtn talk', type: 'button', onclick: () => Assistant.open() }, icon('chat'), h('span', null, 'Tell us in your own words')),
-      (sel.length || hasProfile() || anyDone) ? h('button', { class: 'linkbtn start-fresh', type: 'button', onclick: () => go('reset') }, 'Delete my answers') : null));
+      (sel.length || hasProfile() || anyDone) ? h('button', { class: 'btn delbtn start-fresh', type: 'button', onclick: () => go('reset') }, icon('trash'), h('span', null, 'Delete my answers')) : null));
 }
 /** Start page (23 Nov): which data the Navigator uses and what each source feeds. Only sources the TEST copy actually returns. */
 const DATA_SOURCES = [
@@ -2682,12 +2720,14 @@ function trustBlock() {
 /* 23 Nov (evening): Christian's question logic ("My Switch Compass", meeting 22.11, based on the research on uncertainty, loss
    aversion, anticipated regret and personal fit). A few choices clarify what matters to the person; they lead to the topics that
    answer their main question. No score, no label, every question can be skipped; "not switching" is a valid outcome. */
+// 30 Nov (Simone): shorter titles and answers, no second line, no step counter; the old question 4 ("What would you need to feel
+// clearer about?") is now the postal code, so the topics that follow do not have to ask for it again.
 const COMPASS = [
-  { key: 'stage', title: 'Where are you starting from?', sub: 'Choose the closest description. You do not need to be ready to buy.', options: [['curious', 'I am curious, but not looking to change yet'], ['considering', 'I am considering it, but something holds me back'], ['replacement', 'I may need to replace my car soon'], ['wait', 'I would rather wait for now'], ['no', 'I do not want to switch at the moment']] },
-  { key: 'protect', max: 2, title: 'What would you most want to keep?', sub: 'Think about owning and using a car, not its specifications. Choose up to two.', options: [['ease', 'An easy routine with little to think about'], ['freedom', 'The freedom to set off spontaneously'], ['security', 'Feeling financially secure'], ['familiar', 'Knowing what to expect'], ['enjoy', 'A car I enjoy and that feels like me'], ['independent', 'Making my own choice, without pressure']] },
-  { key: 'hesitation', title: 'Which thought comes closest to your hesitation?', sub: 'Pick the one to look at first. It is your description, not a label.', options: [['uncertainty', '“I cannot yet picture how it would work for me.”'], ['loss', '“I might lose something I value about driving today.”'], ['mistake', '“I could make an expensive decision I later regret.”'], ['timing', '“If I wait, I may make a better decision.”'], ['fit', '“I am not sure it is the right choice for me.”'], ['overload', '“There is too much conflicting information.”'], ['none', '“Nothing in particular, I see no reason to change.”']] },
-  { key: 'condition', dynamic: true, title: 'What would you need to feel clearer about?', sub: 'Choose the most important question for now.' },
-  { key: 'support', max: 2, title: 'What kind of help would you trust?', sub: 'Choose up to two.', options: [['evidence', 'A clear, independent answer to my specific question'], ['compare', 'A fair comparison of switching and keeping my car'], ['experience', 'Trying it myself in a situation that matters to me'], ['peer', 'Talking to someone in a similar situation'], ['space', 'Time to decide without being pushed']] },
+  { key: 'stage', title: 'What are you looking for?', options: [['curious', 'Just curious for now'], ['considering', 'Interested, but something holds me back'], ['replacement', 'My car needs replacing soon'], ['wait', 'I would rather wait'], ['no', 'Not switching right now']] },
+  { key: 'protect', max: 2, title: 'What do you want to keep?', sub: 'Choose up to two.', options: [['ease', 'An easy routine'], ['freedom', 'Leaving whenever I want'], ['security', 'Financial security'], ['familiar', 'Knowing what to expect'], ['enjoy', 'A car I enjoy'], ['independent', 'Deciding without pressure']] },
+  { key: 'hesitation', title: '\u2026but right now\u2026', options: [['uncertainty', 'I can\u2019t imagine how it could work'], ['loss', 'I could lose something I like about driving'], ['mistake', 'It could be too expensive'], ['timing', 'I need more time to decide'], ['fit', 'I don\u2019t know which car would suit me'], ['overload', 'I can\u2019t find neutral, reliable information'], ['none', 'I see no reason to change']] },
+  { key: 'plz', data: true, title: 'Where do you live?' },
+  { key: 'support', max: 2, title: 'What would help you most?', sub: 'Choose up to two.', options: [['evidence', 'A clear and independent answer'], ['compare', 'Comparing switching and keeping my car'], ['experience', 'A test drive'], ['space', 'Time to decide'], ['peer', 'Talking to someone in my situation']] },
 ];
 const COMPASS_COND = {
   uncertainty: [['daily', 'Whether it fits my routine without extra effort', ['B1', 'B2']], ['exception', 'What happens on a long or unusual trip', ['B1', 'B4']], ['charging', 'Where and how I would charge', ['B2']]],
@@ -2715,36 +2755,38 @@ function viewOrient() {
     const codes = compassCodes(a);
     return h('div', { class: 'flow' }, h('div', { class: 'qcard clarity' },
       h('h1', { class: 'qtitle' }, 'Your starting point'),
-      cond ? h('p', { class: 'clq' }, h('span', { class: 'small muted' }, 'Your main question'), h('b', null, cond[1])) : null,
       h('ul', { class: 'clist' },
         a.stage ? h('li', null, h('span', null, 'Where you are'), h('b', null, lab('stage', a.stage))) : null,
         a.protect?.length ? h('li', null, h('span', null, 'What you want to keep'), h('b', null, a.protect.map((v) => lab('protect', v)).join('; '))) : null,
-        a.support?.length ? h('li', null, h('span', null, 'Help you trust'), h('b', null, a.support.map((v) => lab('support', v)).join('; '))) : null),
-      h('p', { class: 'small' }, `We will look at: ${codes.map((c) => BARRIERS[c].title).join(', ')}. Every figure comes with its source; you can stop at any time, and deciding not to switch is a fine outcome.`),
+        a.hesitation ? h('li', null, h('span', null, 'What holds you back'), h('b', null, lab('hesitation', a.hesitation))) : null,
+        a.support?.length ? h('li', null, h('span', null, 'What would help you'), h('b', null, a.support.map((v) => lab('support', v)).join('; '))) : null),
+      h('div', { class: 'clsug' }, h('p', null, 'We suggest you look at'), h('ul', null, codes.map((c) => h('li', null, BARRIERS[c].title)))),
       h('div', { class: 'qnav' },
         h('button', { class: 'btn primary block with-icon', type: 'button', onclick: () => { saveStore(); startQueue(codes); } }, h('span', null, `Start with ${BARRIERS[codes[0]].title}`)),
         h('button', { class: 'linkbtn', type: 'button', onclick: () => { ui.compassStep = 0; render(); } }, 'Change my answers'))));
   }
   const st = COMPASS[i];
-  const opts = st.dynamic ? (COMPASS_COND[a.hesitation] || COMPASS_COND.overload).map(([k, t]) => [k, t]) : st.options;
+  const opts = st.options || [];
   const val = a[st.key] ?? (st.max ? [] : null);
   const pick = (k) => {
     if (st.max) { let v = Array.isArray(val) ? val.slice() : []; v = v.includes(k) ? v.filter((x) => x !== k) : v.length < st.max ? [...v, k] : v; a[st.key] = v; }
-    else { a[st.key] = k; if (st.key === 'hesitation') delete a.condition; }
+    else a[st.key] = val === k ? null : k;
     render();
   };
-  const step = (d) => { ui.compassStep = Math.max(0, i + d); render(); window.scrollTo({ top: 0 }); };
-  return h('div', { class: 'flow' }, h('div', { class: 'qcard' },
-    h('p', { class: 'small muted' }, `Step ${i + 1} of ${COMPASS.length}${st.max ? ` · choose up to ${st.max}` : ''}`),
-    h('h1', { class: 'qtitle' }, st.title), h('p', { class: 'qsub' }, st.sub),
-    h('div', { class: 'choice-list' }, opts.map(([k, t]) => {
+  const step = (d) => {
+    if (st.data) { const p = store.profile; if (!V.plz(p.postal_code)) { p.postal_code = null; p.home_address = null; } saveStore(); }
+    ui.compassStep = Math.max(0, i + d); render(); window.scrollTo({ top: 0 });
+  };
+  // no Skip and no Back (30 Nov): Continue works without a choice, the arrow at the top goes one question back
+  return h('div', { class: 'flow' }, h('div', { class: 'qcard compassq' },
+    h('h1', { class: 'qtitle' }, st.title), st.sub ? h('p', { class: 'qsub' }, st.sub) : null,
+    st.data ? h('div', { class: 'qpart' }, BLOCKS[1].render(store.profile)) :
+    h('div', { class: 'choice-grid' }, opts.map(([k, t]) => {
       const on = st.max ? (val || []).includes(k) : val === k;
-      return h('button', { class: 'choice' + (st.max ? ' multi' : ''), type: 'button', 'aria-pressed': String(on), onclick: () => pick(k) }, st.max ? h('span', { class: 'mark' }) : null, h('span', { class: 'ct' }, h('b', null, t)));
+      return h('button', { class: 'choice' + (st.max ? ' multi' : ''), type: 'button', 'aria-pressed': String(on), onclick: () => pick(k) }, h('span', { class: 'ct' }, h('b', null, t)));
     })),
     h('div', { class: 'qnav' },
-      h('button', { class: 'btn primary block with-icon', type: 'button', onclick: () => step(1) }, h('span', null, i === COMPASS.length - 1 ? 'See my starting point' : 'Continue')),
-      h('div', { class: 'linkrow' }, i ? h('button', { class: 'linkbtn', type: 'button', onclick: () => step(-1) }, 'Back') : null,
-        h('button', { class: 'linkbtn', type: 'button', onclick: () => { delete a[st.key]; if (st.key === 'hesitation') delete a.condition; step(1); } }, 'Skip this question')))));
+      h('button', { class: 'btn primary block with-icon', type: 'button', onclick: () => step(1) }, h('span', null, i === COMPASS.length - 1 ? 'See my starting point' : 'Continue')))));
 }
 function startQueue(codes) {
   store.queue = codes.filter((c, i) => ORDER.includes(c) && codes.indexOf(c) === i);   // tap order = priority
@@ -3103,7 +3145,7 @@ function viewAnswers() {
       h('div', { class: 'sumlist' }, ORDER.map((c) => { const on = !!store.results[c];
         return h('button', { class: 'trow2 ' + (on ? 'done' : 'todo'), type: 'button', onclick: () => (on ? showResult(c) : startBarrier(c)) },
           h('span', { class: 'dot' }, on ? icon('check') : null), h('b', null, BARRIERS[c].title), h('span', { class: 'stt' }, on ? 'Done' : 'Not checked yet'), h('span', { class: 'go' }, '›')); }))),
-    h('button', { class: 'linkbtn', type: 'button', onclick: () => go('reset') }, 'Delete my answers'));
+    h('button', { class: 'btn delbtn', type: 'button', onclick: () => go('reset') }, icon('trash'), h('span', null, 'Delete my answers')));
 }
 
 /* ---------- account (Supabase Auth, dev project; Zurich next: small login at the start, account at the end) ---------- */

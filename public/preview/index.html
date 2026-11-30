@@ -1863,6 +1863,118 @@ body::before { background: color-mix(in srgb, var(--bg) 18%, transparent) !impor
 .bubble { width: 52px !important; height: 52px !important; bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important; }
 .bubble svg { width: 24px; height: 24px; }
 .bubble.up { bottom: calc(92px + env(safe-area-inset-bottom, 0px)) !important; }
+
+/* 30 Nov (Simone), round 6 */
+/* result title on one line */
+.rhead h1[style*="--n"] { white-space: nowrap; font-size: min(34px, calc((min(100vw, 560px) - 48px) / (var(--n) * .53))) !important; }
+/* the key card without the "In short" label, Real range as a link */
+.termlink { all: unset; cursor: pointer; color: var(--accent); font-weight: 800; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent); }
+.termlink:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+/* Full analysis, Edit your inputs, Check another topic: white keys with the same raised edge as the topic keys */
+details.fullan > summary { min-height: 56px; border-radius: 16px; border: 1.5px solid var(--line-2) !important; background: var(--surface) !important; color: var(--ink) !important; box-shadow: 0 2px 0 var(--line-2); font-size: 16px; }
+details.fullan > summary svg { color: var(--accent); }
+details.fullan > summary:active { transform: translateY(2px); box-shadow: none; }
+details.fullan[open] > summary { margin-bottom: 6px; }
+.endnav { border-top: 0 !important; padding-top: 10px !important; gap: 10px; }
+.endtiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
+.endtiles .endtile { flex-direction: column !important; align-items: center !important; justify-content: center !important; gap: 8px; min-height: 100px; margin: 0 !important; padding: 14px 10px !important; text-align: center;
+  background: var(--surface) !important; color: var(--ink) !important; border: 1.5px solid var(--line-2) !important; border-radius: 16px !important; box-shadow: 0 2px 0 var(--line-2) !important; font-size: 15px; font-weight: 700; line-height: 1.25; }
+.endtiles .endtile svg { width: 24px; height: 24px; color: var(--accent); margin: 0 !important; }
+.endtiles .endtile:active { transform: translateY(2px); box-shadow: none !important; }
+/* full analysis: clearer sections */
+.fa-body { gap: 34px !important; padding-top: 18px !important; }
+.fa-body > .rsec, .fa-body > details { border-bottom: 0 !important; border-top: 1px solid var(--line) !important; padding-top: 22px !important; }
+.fa-body > :first-child { border-top: 0 !important; padding-top: 4px !important; }
+.fa-body .rsec > h2, .fa-body .rsec .section-head h2 { font-size: 19px !important; }
+.addtrip { display: block; width: 100%; margin-top: 12px; min-height: 48px; border-radius: 14px; border: 1.5px dashed var(--accent-line); background: none; color: var(--accent); font: inherit; font-weight: 700; font-size: 15px; cursor: pointer; }
+.warr { display: flex; flex-direction: column; gap: 2px; margin-top: 12px; font-size: 14px; color: var(--ink-2); line-height: 1.45; }
+.warr b { color: var(--ink); font-size: 15px; }
+/* sources & assumptions: label and value on one line, the source under it */
+.assum { gap: 0; margin-top: 8px; }
+.as-row { grid-template-columns: minmax(0, 1fr) auto !important; gap: 3px 14px !important; padding: 12px 0 !important; border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent) !important; font-size: 14px !important; align-items: baseline !important; }
+.as-row > span:first-child { color: var(--ink-2); line-height: 1.35; }
+.as-row .v { text-align: right; font-weight: 700; }
+.as-row .s { display: block !important; grid-column: 1 / -1; font-size: 12px !important; }
+.as-row .s .srcpill { font-size: 11px; }
+/* days a week: one horizontal selector */
+.seg7 { display: grid; grid-template-columns: repeat(7, 1fr); border: 1.5px solid var(--line-2); border-radius: 14px; overflow: hidden; background: var(--surface); box-shadow: 0 2px 0 var(--line-2); }
+.seg7 button { all: unset; box-sizing: border-box; text-align: center; height: 50px; line-height: 50px; font-weight: 700; font-size: 16px; color: var(--ink); cursor: pointer; border-left: 1px solid var(--line); transition: background .15s, color .15s; }
+.seg7 button:first-child { border-left: 0; }
+.seg7 button[aria-checked="true"] { background: var(--accent); color: #fff; }
+.seg7 button:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
+/* where do you live: more air */
+.qcard.qb-1 .field { margin-bottom: 26px; }
+.qcard.qb-1 .qtitle { margin-bottom: 34px; }
+.qcard.qb-1 .hint { margin-top: 10px; }
+.qcard.qb-1 .qnav { margin-top: 56px; }
+.compassq .qpart .field { margin-bottom: 26px; }
+
+/* 30 Nov (Simone), round 6: Charging */
+.cdot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 9px; vertical-align: 1px; flex: none; background: var(--s1); }
+.cdot.dc { background: var(--s2); border-radius: 3px; }
+.pubcount { margin-top: 14px; }
+.pubcount .trow { border: 0 !important; padding: 8px 0 !important; }
+.pubcount .trow > span { padding-left: 20px; }
+/* the map: light, airy, the area around you in focus */
+.map { height: 300px !important; border-radius: 18px !important; border: 0 !important; box-shadow: 0 1px 2px rgba(16,41,75,.08), 0 8px 22px rgba(16,41,75,.10); background: #eef2f6 !important; }
+.mapgrey .leaflet-tile-pane { filter: grayscale(1) sepia(.18) hue-rotate(178deg) saturate(1.35) brightness(1.07) contrast(.86) !important; }
+.leaflet-marker-icon.mk { width: 18px !important; height: 18px !important; margin: -9px 0 0 -9px !important; border: 2.5px solid #fff !important; box-shadow: 0 2px 6px rgba(16,41,75,.35) !important; }
+.leaflet-marker-icon.mk.ac { background: var(--s1) !important; border-radius: 50% !important; }
+.leaflet-marker-icon.mk.dc { background: var(--s2) !important; border-radius: 5px !important; }
+.leaflet-marker-icon.mk.me { width: 16px !important; height: 16px !important; margin: -8px 0 0 -8px !important; background: var(--ink) !important; box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 22%, transparent), 0 2px 6px rgba(16,41,75,.35) !important; }
+.leaflet-control-zoom { border: 0 !important; box-shadow: 0 2px 8px rgba(16,41,75,.15) !important; border-radius: 10px !important; overflow: hidden; }
+.leaflet-control-zoom a { border: 0 !important; border-radius: 0 !important; width: 32px !important; height: 32px !important; line-height: 32px !important; }
+.leaflet-control-attribution { font-size: 9px !important; background: rgba(255,255,255,.7) !important; border-radius: 6px 0 0 0; }
+/* how long charging takes: more air, no lines, the colour of the way of charging */
+.ctimes { display: flex; flex-direction: column; gap: 18px; margin-top: 8px; }
+.ctrow { display: flex; flex-direction: column; gap: 5px; padding-left: 20px; position: relative; }
+.ctrow::before { content: ''; position: absolute; left: 0; top: 6px; width: 11px; height: 11px; border-radius: 50%; background: var(--s1); }
+.ctrow.dc::before { background: var(--s2); border-radius: 3px; }
+.ctrow b { font-size: 16px; color: var(--ink); }
+.ctrow span { font-size: 15px; color: var(--ink-2); }
+/* cost per 100 km */
+.assumlink { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; margin: 2px 0 8px; font-size: 14px; color: var(--accent); font-weight: 600; }
+.assumlink svg { width: 16px; height: 16px; }
+.rk { display: flex; flex-direction: column; gap: 22px; margin-top: 6px; }
+.rk-row { display: flex; flex-direction: column; gap: 8px; }
+.rk-top { display: flex; align-items: baseline; gap: 0; }
+.rk-top .cdot { align-self: center; }
+.rk-lab { flex: 1; font-size: 17px; color: var(--ink); }
+.rk-price { text-align: right; white-space: nowrap; }
+.rk-price b { font-size: 18px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.rk-price small { font-size: 13px; color: var(--muted); }
+.ph { color: var(--muted); font-size: 14px; font-weight: 600; letter-spacing: .01em; }
+p.ph { margin: 4px 0 0; padding: 8px 12px; border: 1.5px dashed var(--line-2); border-radius: 10px; font-weight: 500; font-size: 13px; }
+.rk-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding-left: 20px; }
+.rk-meta .rsrc { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 12px; color: var(--muted); }
+.cbar { height: 6px; border-radius: 4px; background: color-mix(in srgb, var(--line) 70%, transparent); margin-left: 20px; overflow: hidden; }
+.cbar > span { display: block; height: 100%; border-radius: 4px; background: var(--s1); }
+.cbar.dc > span { background: var(--s2); }
+.rk-extra { display: flex; flex-direction: column; gap: 6px; padding-left: 20px; }
+.rk-what { margin: 0; font-size: 14px; color: var(--ink-2); line-height: 1.45; }
+.rk-link { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 700; color: var(--accent); line-height: 1.4; }
+.rk-link svg { width: 16px; height: 16px; flex: none; }
+/* long trips and abroad: your trips */
+.trips2 { display: flex; flex-direction: column; gap: 14px; margin-top: 14px; }
+.trip2 { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border-radius: 14px; background: var(--surface-2); }
+.trip2 > b { font-size: 16px; color: var(--ink); }
+.trip2 > span { font-size: 14px; color: var(--ink-2); }
+.trip2 .rk-link { margin-top: 2px; }
+.opsph { display: flex; flex-direction: column; gap: 6px; margin-top: 18px; }
+.oprow { display: flex; justify-content: space-between; gap: 12px; font-size: 15px; color: var(--ink); }
+
+/* 30 Nov (Simone): the feedback sheet slides up softly, its contents follow */
+dialog.fbsheet[open] { animation: fbUp .55s cubic-bezier(.2,.9,.25,1.05) both; }
+dialog.fbsheet[open]::backdrop { animation: fbFade .45s ease both; }
+dialog.fbsheet[open] > * { animation: fbIn .5s cubic-bezier(.2,.7,.2,1) both; }
+dialog.fbsheet[open] > :nth-child(2) { animation-delay: .12s; } dialog.fbsheet[open] > :nth-child(3) { animation-delay: .2s; } dialog.fbsheet[open] > :nth-child(n+4) { animation-delay: .26s; }
+@keyframes fbUp { from { transform: translateY(105%); } to { transform: none; } }
+@keyframes fbFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fbIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { dialog.fbsheet[open], dialog.fbsheet[open] > *, dialog.fbsheet[open]::backdrop { animation: none; } }
+
+.siteslot:empty { display: none; }
+.siteslot { margin-top: 10px; }
 </style>
 <script>/* accent theme before first paint: ?theme=zurich|mbp|duo|pine|ink|petrol|blue */
 (function () { try { var q = new URLSearchParams(location.search).get('theme'); if (q) localStorage.setItem('bevnav.theme86', q); var t = localStorage.getItem('bevnav.theme86'); if (t && t !== 'blue') document.documentElement.setAttribute('data-accent', t); } catch (e) { } })();</script>
@@ -2017,7 +2129,7 @@ function download(name, mime, content) {
 /* ---------- barriers ---------- */
 const TOPIC_ICON = { B1: 'route', B2: 'plug', B4: 'car', B3: 'wallet', B6: 'battery', B7: 'leaf' };
 const BARRIERS = {
-  B1: { short: 'The range your trips need', name: 'B1 Range', title: 'Range & battery life', tile: 'Range & battery life', hint: 'Will it get me where I go – and for how many years?', question: 'How much range do you need?', blurb: 'See which real range covers the trips you actually make, and how the battery ages.', next: ['B4', 'B2', 'B3'] },
+  B1: { short: 'The range your trips need', name: 'B1 Range', title: 'Range & battery life', tile: 'Range & battery life', hint: 'Will it get me where I go – and for how many years?', question: 'The right range for you', blurb: 'See which real range covers the trips you actually make, and how the battery ages.', next: ['B4', 'B2', 'B3'] },
   B2: { short: 'Home, work and nearby', name: 'B2 Charging', title: 'Charging access', tile: 'Charging access', hint: 'Where could I charge – at home, at work, nearby?', question: 'Where can you charge?', blurb: 'Your options at home, at work and nearby – with the next step and the cost.', next: ['B3', 'B1'] },
   B4: { short: 'The class that fits you', name: 'B4 Choosing the car', title: 'Lifestyle match', tile: 'Lifestyle match', hint: 'The car size for your trips and budget – best done last.', question: 'Which electric car fits you?', blurb: 'The smallest car class that does your trips, plus a plan for the rest.', next: ['B3', 'B2'] },
   B3: { short: 'Compared with your car', name: 'B3 Costs', title: 'Costs & resale value', tile: 'Costs & resale value', hint: 'Buying and running it compared with my car – and what it is worth later.', question: 'What does it cost you?', blurb: 'Cost per year and over the years you keep the car, compared with your car, and the resale value.', next: ['B2', 'B4', 'B7'] },
@@ -2325,7 +2437,7 @@ function b6Card(part) {
   const w = r.checks?.warranty || { min_pct: 70, years: 8, km: 160000 };
   if (part === 'soh') return h('section', { class: 'factcard' }, h('h2', null, icon('battery'), 'Battery health'),
     ...pick.map((Y) => row(`After ${Y} years`, `${fmt.n(at(Y).soh_pct)} %`)),
-    h('button', { class: 'infolink', type: 'button', onclick: () => infoPop('Warranty', `Most makers guarantee at least ${w.min_pct} % battery health for ${w.years || 8} years or ${fmt.n(w.km || 160000)} km, whichever comes first. If the battery drops below that, it is repaired or replaced for free. Check the exact terms of the car you buy.`) }, icon('info'), 'Warranty'));
+    null);
   const val = (p) => (p < 5 ? 'under 5 %' : `${fmt.n(p)} %`);
   return h('section', { class: 'factcard' }, h('h2', null, icon('wallet'), 'Value of your car over the years'),
     ...[3, b6Horizon(r)].filter((Y, i, a) => a.indexOf(Y) === i && years.some((q) => q.year === Y)).sort((a, b) => a - b).map((Y) => row(`After ${Y} years`, val(at(Y).resale_pct))),
@@ -2338,9 +2450,11 @@ function b6Chart(part) {
   const w = r.checks?.warranty || { min_pct: 70 };
   const sohMin = Math.min(60, Math.floor(Math.min(...years.map((y) => y.soh_pct)) / 10) * 10);
   return rsec(part === 'soh' ? 'Battery health over the years' : 'Value over the years', null,
-    h('p', { class: 'small muted' }, part === 'soh' ? 'How much of its capacity the battery keeps, year by year. Tap a year to see it.' : 'What the car is still worth, as a share of the new price. Tap a year to see it.'),
+    part === 'soh' ? null : h('p', { class: 'small muted' }, 'What the car is still worth, as a share of the new price. Tap a year to see it.'),
     part === 'soh' ? yearChart(years, 'soh_pct', sohMin, 100, 'Battery health', ctrl, [{ d: (x, y) => `M${x(1)} ${y(w.min_pct)} H${x(8)}`, dash: '6 4', label: `Warranty ${w.min_pct} %`, lx: (x) => x(8) - 2, ly: (y) => y(w.min_pct) - 5 }])
-      : yearChart(years, 'resale_pct', 0, 70, 'Value', ctrl));
+      : yearChart(years, 'resale_pct', 0, 70, 'Value', ctrl),
+    // 30 Nov (Simone): the warranty, short, with its numbers
+    part === 'soh' ? h('div', { class: 'warr' }, h('b', null, 'Warranty'), h('span', null, `At least ${w.min_pct} % for ${w.years || 8} years or ${fmt.n(w.km || 160000)} km. Below that, the battery is repaired or replaced for free.`)) : null);
 }
 
 /* ---------- navigation ---------- */
@@ -2570,10 +2684,10 @@ const Landing = {
     if (Landing._leaving) return; Landing._leaving = true;
     const out = [...root.querySelectorAll('.lp-claim, .lp-qm, .lp-btnm'), document.querySelector('.lp-foot')].filter(Boolean);
     const anims = out.map((el, i) => el.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(26px)' }],
-      { duration: 560, delay: i * 90, easing: 'cubic-bezier(.45,0,.55,1)', fill: 'forwards' }));
+      { duration: Landing.fast ? 300 : 560, delay: i * (Landing.fast ? 40 : 90), easing: 'cubic-bezier(.45,0,.55,1)', fill: 'forwards' }));
     Promise.all(anims.map((a) => a.finished)).catch(() => {}).then(() => setTimeout(() => {
       Landing._leaving = false; Landing._from = Landing.ghost(brand); go('home');
-    }, 220));
+    }, Landing.fast ? 60 : 220));
   },
   /** A copy of the start-page name, one piece per letter, fixed where it is on screen; it then flies into the top bar. */
   ghost(brand) {
@@ -2600,7 +2714,7 @@ const Landing = {
     const holder = document.createElement('span'); holder.style.whiteSpace = 'pre';
     const tl = [...tn.textContent].map((c) => { const s = document.createElement('span'); s.textContent = c; holder.append(s); return s; });
     tn.replaceWith(holder);
-    const D = 1600, E = 'cubic-bezier(.45,0,.2,1)', OUT = 'cubic-bezier(.2,.7,.2,1)', bcs = getComputedStyle(holder), ft = parseFloat(bcs.fontSize), tcol = bcs.color;
+    const F = Landing.fast, D = F ? 950 : 1600, E = 'cubic-bezier(.45,0,.2,1)', OUT = 'cubic-bezier(.2,.7,.2,1)', bcs = getComputedStyle(holder), ft = parseFloat(bcs.fontSize), tcol = bcs.color;
     const fade = [{ opacity: 0 }, { opacity: 0, offset: .999 }, { opacity: 1 }];   // same letters: swap only when the copy has landed
     g.letters.forEach((L, i) => { if (!L || !tl[i]) return;
       const t = tl[i].getBoundingClientRect(), k = ft / L.fs;
@@ -2618,7 +2732,7 @@ const Landing = {
       el.animate([{ transform: `translateX(${cx - (b.left + b.width / 2)}px) scale(.5)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 1000, delay: D * .72, easing: OUT, fill: 'backwards' }); });
     const main = document.getElementById('main');
     [...main.querySelectorAll('.hook > *, .topicbtn, .cta > *')].filter((e) => e.getBoundingClientRect().top < innerHeight).slice(0, 10)
-      .forEach((el, i) => el.animate([{ opacity: 0, transform: 'translateY(-40px)' }, { opacity: 1, transform: 'none' }], { duration: 1100, delay: D * .7 + i * 160, easing: OUT, fill: 'backwards' }));
+      .forEach((el, i) => el.animate([{ opacity: 0, transform: 'translateY(-40px)' }, { opacity: 1, transform: 'none' }], { duration: F ? 800 : 1100, delay: D * .7 + i * (F ? 90 : 160), easing: OUT, fill: 'backwards' }));
     document.querySelector('.bubble')?.animate([{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'none' }], { duration: 600, delay: D * .7 + 1500, easing: OUT, fill: 'backwards' });
   },
   /** The outline in real pixels, exactly on the button's edge (25 Nov: the outset frame was drawn crooked). */
@@ -2643,7 +2757,7 @@ const Landing = {
     // Now four edges grow one after the other with transform only (compositor), at the same speed all round: top left to right,
     // right side down, bottom right to left, left side up. Then the button fills in as before.
     draw.style.stroke = 'none';
-    const w = btn.clientWidth, hh = btn.clientHeight, per = 2000 / (2 * w + 2 * hh);   // 30 Nov (Simone): a little slower (was 1.4 s round)
+    const w = btn.clientWidth, hh = btn.clientHeight, per = (Landing.fast ? 650 : 2000) / (2 * w + 2 * hh);   // 30 Nov (Simone): a little slower (was 1.4 s round)
     const parts = [['t', w, 'scaleX(0)'], ['r', hh, 'scaleY(0)'], ['b', w, 'scaleX(0)'], ['l', hh, 'scaleY(0)']];
     let at = Math.max(0, after - performance.now()), last = null;
     for (const [k, len, from] of parts) {
@@ -2651,7 +2765,7 @@ const Landing = {
       last = el.animate([{ transform: from }, { transform: 'none' }], { duration: d, delay: at, easing: 'linear', fill: 'both' });
       at += d;
     }
-    last.finished.then(() => { btn.classList.add('ready'); setTimeout(() => done?.(), 650); }, () => { btn.classList.add('ready'); done?.(); });
+    last.finished.then(() => { btn.classList.add('ready'); setTimeout(() => done?.(), Landing.fast ? 350 : 650); }, () => { btn.classList.add('ready'); done?.(); });
     let run = null;
     btn.addEventListener('pointerenter', (e) => {
       if (e.pointerType === 'touch' || run) return;
@@ -2666,14 +2780,18 @@ const Landing = {
     const root = document.querySelector('.landing'); if (!root) return;
     const btn = root.querySelector('.lp-go');
     if (Motion.off()) { Landing.button(btn, 0, true); return; }
-    const D = 720, E = 'cubic-bezier(.22,1,.36,1)';
+    // 30 Nov (Simone): the second time in a session (e.g. the home key) it runs fast and goes on to the topic page by itself
+    let seen = Landing.seen; try { seen = seen || sessionStorage.getItem('bevnav.lpseen') === '1'; sessionStorage.setItem('bevnav.lpseen', '1'); } catch { }
+    Landing.seen = true; Landing.fast = !!seen;
+    const D = seen ? 300 : 720, E = 'cubic-bezier(.22,1,.36,1)';
     const drop = (el, at) => el && el.animate([{ transform: 'translateY(-106%)' }, { transform: 'none' }], { duration: D, delay: at, easing: E, fill: 'both' });
     drop(root.querySelector('.lp-brand'), 0);
     // 25 Nov (Simone): claim line by line, the question as one block, then the button; credits and sources fade in together at the end
     // 25 Nov (Simone): the button does not drop in; its line appears in place and runs round once the question is in
     const seq = [...root.querySelectorAll('.lp-word'), root.querySelector('.lp-qm .lp-in')];
-    let t = 250;
-    for (const el of seq) { drop(el, t); t += D; }
+    let t = seen ? 80 : 250;
+    for (const el of seq) { drop(el, t); t += seen ? 110 : D; }
+    if (seen) { Landing.button(btn, performance.now() + t, false, () => setTimeout(() => { if (ui.view === 'landing' && !ui.assistantOpen) Landing.start(); }, 120)); return; }
     const tail = [document.querySelector('.lp-pow'), document.querySelector('.lp-links')];
     tail.forEach((el) => el && el.animate([{ opacity: 0 }], { duration: 1, fill: 'forwards' }));
     Landing.button(btn, performance.now() + t, false, () => tail.forEach((el) => el && el.animate(
@@ -3134,14 +3252,15 @@ function verdictCard(v) {
   );
 }
 /** 24 Nov (Christian, decision confidence): name one concrete thing to check or try before deciding. */
-function nextCheck() {
+function nextCheck(todo = []) {
   const pick = ui.nextCheck || null;
   const OPTS = [['costs', 'Check my costs with my own figures', () => { ui.deep = { B3: true }; showResult('B3'); }],
     ['trip', 'Plan a typical long trip', () => startBarrier('B1')],
     ['drive', 'Take a test drive and try charging', null],
     ['later', 'Decide later', null]];
   return h('section', { class: 'rsec nextcheck' }, h('h2', null, 'What would you like to check or try before deciding?'),
-    h('div', { class: 'chips' }, OPTS.map(([k, l, go]) => chip(l, pick === k, () => { ui.nextCheck = k; if (go) go(); else render(); }))),
+    // 30 Nov (Simone): the topics not checked yet are here too, first, in the same card
+    h('div', { class: 'chips' }, todo.map((c) => chip('Check ' + BARRIERS[c].title.replace(/^./, (m) => m.toLowerCase()), false, () => startBarrier(c))), OPTS.filter(([k]) => !(k === 'costs' && todo.includes('B3'))).map(([k, l, go]) => chip(l, pick === k, () => { ui.nextCheck = k; if (go) go(); else render(); }))),
     pick === 'drive' ? h('p', { class: 'small' }, 'Most dealers lend a car for a day. Drive your usual route and charge once at a public charger near you (see Charging).') : null,
     pick === 'later' ? h('p', { class: 'small' }, 'That is a fine outcome. Your answers stay saved in this browser; come back when your car needs replacing or prices change.') : null);
 }
@@ -3163,24 +3282,22 @@ function viewSummary() {
   const todo = ORDER.filter((c) => !store.results[c]);
   const rows = ok ? sm.topics : codes.map((code) => ({ code }));
   return h('div', { class: 'col wide summary3' },
-    h('div', { class: 'shead' }, h('h1', null, 'What we found for you'), h('span', { class: 'frac' }, `${done} of ${QUICK_CODES.length} topics`)),
     codes.length ? evChoiceLine() : null,
     codes.length ? verdictCard(overallVerdict()) : null,
     codes.length ? practicalSteps() : null,
-    codes.length ? nextCheck() : null,
+    codes.length ? nextCheck(todo) : null,
     h('section', { class: 'sumtopics' }, h('h2', null, 'Your topics'),
-      rows.map((t) => { const lines = topicLines(t.code); const status = t.status;
+      rows.filter((t) => t.code !== 'B6').map((t) => { const lines = topicLines(t.code); const status = t.status;
         return h('button', { class: 'sumrow2' + (status ? ' st-' + status : ''), type: 'button', onclick: () => openTopic(t.code) },
           h('span', { class: 'sh' }, h('span', { class: 'sic' }, icon(status ? { works: 'check', limitation: 'info', open: 'compass' }[status] || 'arrow' : TOPIC_ICON[t.code] || 'arrow')), h('b', null, topicTitle(t.code)), h('span', { class: 'go' }, '›')),
           h('span', { class: 'sl' }, oneLine(t, 'numbers'))); })),
     ok && sm.next_steps?.length ? h('section', { class: 'nsteps2' }, h('h2', null, 'Your next steps'),
       sm.next_steps.map((x, i) => { const go2 = x.topic_code && store.results[x.topic_code];
         return h(go2 ? 'button' : 'div', { class: 'nrow', type: go2 ? 'button' : null, onclick: go2 ? () => openTopic(x.topic_code) : null }, h('span', { class: 'nn' }, String(i + 1)), h('span', { class: 'nt' }, normNum(x.button_label || x.text || x.full_step || x.topic)), go2 ? h('span', { class: 'go' }, '›') : null); })) : null,
-    todo.length ? h('section', { class: 'sumtodo' }, h('h2', null, 'Not checked yet'), h('div', { class: 'chipline' }, todo.map((c) => h('button', { class: 'chip', type: 'button', onclick: () => startBarrier(c) }, BARRIERS[c].title)))) : null,
     codes.length ? h('section', { class: 'sumshare' }, h('h2', null, 'Save or share'),
       h('div', { class: 'sharegrid' },
-        h('button', { class: 'sharebtn', type: 'button', onclick: (e) => { setTimeout(() => askFeedback(), 2500); return Actions.saveOnePager(ok ? sm : null, e.currentTarget); } }, icon('down'), h('span', null, 'One-page PDF')),
-        h('button', { class: 'sharebtn', type: 'button', onclick: (e) => { setTimeout(() => askFeedback(), 2500); return Actions.savePdf(pdfCodes(ORDER.filter((c) => store.results[c])), e.currentTarget); } }, icon('list'), h('span', null, 'Full report')),
+        h('button', { class: 'sharebtn', type: 'button', onclick: (e) => { setTimeout(() => askFeedback(), 2500); return Actions.saveOnePager(ok ? sm : null, e.currentTarget); } }, icon('down'), h('span', null, 'One-page PDF')),   // 30 Nov (Simone): both PDFs with the download sign
+        h('button', { class: 'sharebtn', type: 'button', onclick: (e) => { setTimeout(() => askFeedback(), 2500); return Actions.savePdf(pdfCodes(ORDER.filter((c) => store.results[c])), e.currentTarget); } }, icon('down'), h('span', null, 'Full report PDF')),
         h('button', { class: 'sharebtn', type: 'button', onclick: (e) => { setTimeout(() => askFeedback(), 2500); return Actions.sendPdf(pdfCodes(ORDER.filter((c) => store.results[c])), e.currentTarget); } }, icon('mail'), h('span', null, 'Email me')),
         Account.on() && !Account.user ? h('button', { class: 'sharebtn', type: 'button', onclick: () => go('account') }, icon('user'), h('span', null, 'Save your answers')) : null)) : null,
     ok && st === 'numbers' && sm.sources?.length ? h('details', { class: 'fullan small' }, h('summary', null, h('span', null, `Sources (${sm.sources.length})`), icon('chev')),
@@ -3339,6 +3456,11 @@ const Motion = {
     if (Motion.off()) return;
     const main = document.getElementById('main'); if (!main) return;
     const sel = { home: '.hook > *, .topicbtn, .cta > *', question: '.qtitle, .qcard > *:not(.qnav)', result: '.rhead, .keycard, .rsec, .banner', summary: '.flow > *' }[kind];
+    if (kind === 'home') {   // 30 Nov (Simone): same cascade as after the start page, from the top bar down
+      [...main.querySelectorAll(sel)].filter((e) => e.getBoundingClientRect().top < innerHeight).slice(0, 10)
+        .forEach((el, i) => el.animate([{ opacity: 0, transform: 'translateY(-32px)' }, { opacity: 1, transform: 'none' }], { duration: 1000, delay: 120 + i * 140, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'backwards' }));
+      return;
+    }
     const els = (sel ? [...main.querySelectorAll(sel)] : [main.firstElementChild]).filter((e) => e && e.getBoundingClientRect().top < innerHeight).slice(0, 6);
     els.forEach((el, i) => Motion.rise(el, i * Motion.stag));
   },
@@ -3375,7 +3497,7 @@ function tripPicker(d, mode, withCommute) {
     d.trips_source = 'user'; ui.flow.tf = null; render();
   };
   // a picked preset leaves the chips and shows once, in the trip list (Edit / Delete); deleting it brings the chip back
-  const free = TRIP_PRESETS.filter((p) => (withCommute || p[6] !== 'commute') && !d.trips.some(isP(p)));
+  const free = TRIP_PRESETS.filter((p) => (withCommute || p[6] !== 'commute') && !d.trips.some(isP(p)) && (ui.barrier !== 'B2' || p[2] >= 50));   // 30 Nov: Charging asks only the longer trips
   return [
     free.length ? h('div', { class: 'chips trippick' }, free.map((p) => chip(p[1], false, () => toggle(p)))) : null,
     ...tripEditor(mode, withCommute)];
@@ -3410,7 +3532,8 @@ function routeFor(code) {
   const f = ui.flow || {}; const own = f.ownTrips ? [1, 2, 4] : []; const ss = store.session || {};
   switch (code) {
     case 'B1': return dedupe([1, 2, 3, ...own]);
-    case 'B2': return ss.charging_interest ? (ss.charging_interest.includes('everyday') ? [6, 1, 5, 2] : [6]) : [6];
+    case 'B2': { const ci = ss.charging_interest || (ui.flow?.current === 6 ? ui.flow.interest : null); if (!ci) return [6];
+      return [6, ...(ci.includes('everyday') ? [1, 5, 2] : []), ...(ci.some((k) => k !== 'everyday') ? [4] : [])]; }   // 30 Nov (Simone): longer trips / holidays ask where you go
     case 'B3': return dedupe([3, ...own, 1, 7, 8, 9, 10]);
     case 'B4': return dedupe([3, ...own, 1, 7, 9, 10]);
     case 'QUICK': return [1, 3, 2, 5, 7, 8, 9];
@@ -3427,7 +3550,7 @@ function answered(b, p) {
   switch (b) {
     case 1: return /^\d{4}$/.test(p.postal_code || '');
     case 2: if (!p.charging_at_work) return false; if (p.charging_at_work === 'no_car_commute') return true; return !!(c && (p.work_postal_code || p.work_address || c.dest_km) && c.freq_n);
-    case 3: return p.trips.length > 0;
+    case 3: return p.trips_source === 'user' || p.trips.some((t) => t.trip_type !== 'commute');   // 30 Nov (Simone): the commute alone does not count as 'trips asked'
     case 5: { const st = p.home_charging_status; return !!st && (st === 'yes' || p.fixed_parking === 'no' || (p.fixed_parking === 'yes' && !!p.housing_type)); }
     case 7: return !!p.current_car.targa_id;
     case 8: return !p.current_car.targa_id || p.current_car.targa_id === 'skipped' || (!!p.current_car.first_registration && p.current_car.odometer_km != null);
@@ -3698,7 +3821,7 @@ const BLOCKS = {
           textField('work-addr', 'Street and number', d.work_address, (v) => { d.work_address = v.trim() || null; }, { placeholder: 'e.g. Bahnhofstrasse 1, Zürich' }),
           kmField('wkm', 'Distance one way', c.dest_km, (v) => { c.dest_km = v; }, 300)),
           h('div', { class: 'qpart' }, h('div', { class: 'qq' }, 'How many days a week do you drive to work?'),
-            h('div', { class: 'chips days' }, [1, 2, 3, 4, 5, 6, 7].map((n) => chip(String(n), c.freq_n === n, () => { c.freq_n = n; render(); })))));
+            h('div', { class: 'seg7', role: 'radiogroup', 'aria-label': 'Days a week' }, [1, 2, 3, 4, 5, 6, 7].map((n) => h('button', { type: 'button', role: 'radio', 'aria-checked': String(c.freq_n === n), 'aria-pressed': String(c.freq_n === n), onclick: () => { c.freq_n = n; render(); } }, String(n))))));
       }
       return parts;
     },
@@ -3706,7 +3829,7 @@ const BLOCKS = {
   3: { title: 'Which trips do you make?', why: 'Tap the trips you make; we use typical distances you can change.',
     render: (d, mode) => tripPicker(d, mode, true),
     valid: (d) => d.trips.length > 0 && !ui.flow.tf },
-  4: { title: 'Your trips', why: 'Rare long trips decide how much range you need. Every trip is there and back from home.',
+  4: { title: 'Your trips', heading: () => (ui.barrier === 'B2' ? 'Where do you go on longer trips?' : 'Your trips'), why: 'Rare long trips decide how much range you need. Every trip is there and back from home.',
     render: (d, mode) => tripPicker(d, mode, false), valid: (d) => d.trips.length > 0 && !ui.flow.tf },
   5: { title: 'Can you charge at home today?', why: 'Charging at home is usually the cheapest and easiest way.',
     render: (d) => {
@@ -3723,11 +3846,11 @@ const BLOCKS = {
       return parts;
     },
     valid: (d) => answered(5, d) },
-  6: { title: 'Let’s talk charging', sub: 'Which situation is on your mind?', why: 'You can pick more than one.',
+  6: { title: 'Let’s talk charging', sub: 'Pick one or more topics to explore.', why: null,
     render: () => { const ci = ui.flow.interest = ui.flow.interest || (store.session.charging_interest || store.results.B2?.session?.charging_interest || ['everyday']).slice();
       const t = (k) => { const i = ci.indexOf(k); i >= 0 ? ci.splice(i, 1) : ci.push(k); render(); };
       return [h('div', { class: 'choice-list' },
-        choice('Everyday charging', 'At home, at work and nearby', ci.includes('everyday'), () => t('everyday'), true),
+        choice('Everyday charging', null, ci.includes('everyday'), () => t('everyday'), true),
         choice('Longer trips in Switzerland', null, ci.includes('trips_ch'), () => t('trips_ch'), true),
         choice('Holidays abroad', null, ci.includes('abroad'), () => t('abroad'), true))]; },
     valid: () => (ui.flow.interest || ['everyday']).length > 0,
@@ -3842,6 +3965,7 @@ const Questions = {
   next() {
     const b = ui.flow.current, B = BLOCKS[b];
     if (!B.valid(ui.draft, 'ask')) return;
+    if (b === 3 || b === 4) ui.draft.trips_source = 'user';
     B.before && B.before(ui.draft);
     commitDraft(ui.draft);
     B.after && B.after();
@@ -3868,17 +3992,17 @@ const Questions = {
     const r = ui.flow.forced || routeFor(code);
     const at = Math.max(0, r.indexOf(b));
     const remaining = r.filter((x, i) => i > at && (!answered(x, store.profile) || (x === 8 && r.indexOf(7) >= at && !answered(7, store.profile)))).length;
-    const pos = ui.flow.history.length;   // questions really asked so far, skipped ones do not count   // count the car details until the car is known, so the total does not jump
+    const pos = ui.flow.history.filter((x) => x !== 6).length;   // 30 Nov: the charging topics page is not counted as a question. questions really asked so far, skipped ones do not count   // count the car details until the car is known, so the total does not jump
     const total = pos + 1 + remaining;
     const qi = store.queue.indexOf(code);
     const isLast = remaining === 0 && !(b === 3 && ui.flow.ownTrips) && !(b === 6 && (ui.flow.interest || ['everyday']).includes('everyday') && !store.session.charging_interest) && b !== 11;
     const lastLabel = code === 'MULTI' ? 'Show my results' : 'Show my result';
     return h('div', { class: 'flow' },
-      h('div', { class: 'stepbar' },
+      b === 6 ? null : h('div', { class: 'stepbar' },
         h('div', { class: 'segs', 'aria-hidden': 'true' }, Array.from({ length: total }, (_, i) => h('span', { class: i <= pos ? 'on' : '' }))),
         h('div', { class: 'lab' }, h('span', null, `Question ${pos + 1} of ${total}`))),
       ui.flow.forced && !ui.flow.single ? h('div', { class: 'banner' }, h('b', null, 'One more thing.'), ' The calculation needs this answer.') : null,
-      h('form', { class: 'qcard', onsubmit: (e) => { e.preventDefault(); Questions.next(); } },
+      h('form', { class: 'qcard qb-' + b, onsubmit: (e) => { e.preventDefault(); Questions.next(); } },
         h('h1', { class: 'qtitle' }, B.heading ? B.heading(d) : B.title),
         B.sub ? h('p', { class: 'qsub' }, B.sub) : null,
         ...B.render(d, 'ask'),
@@ -3891,7 +4015,7 @@ const Questions = {
     const ss = store.session;
     switch (code) {
       case 'B1': return [1, 2, 3];
-      case 'B2': return [...(ss.charging_interest?.includes('abroad') ? [4] : []), ...(ss.charging_interest?.includes('everyday') ? [6, 1, 5, 2] : [6])];
+      case 'B2': return [6, ...(ss.charging_interest?.includes('everyday') ? [1, 5, 2] : []), ...((ss.charging_interest || []).some((k) => k !== 'everyday') ? [4] : [])];
       case 'B3': return [3, 1, 7, 8, 9, 10].filter((b) => b !== 8 || (store.profile.current_car.targa_id && store.profile.current_car.targa_id !== 'skipped'));
       case 'B4': return [3, 1, 7, 9, 10];
       case 'B6': return ss.battery_entry === 'used_car' ? [12] : [3];
@@ -4099,7 +4223,7 @@ function renderB1(r) {
   const r90 = cov.r90_km, r100 = cov.r100_km, rare = r90 != null && r100 != null && r90 < r100;
   const toggle = (t) => h('button', { class: 'switch', role: 'switch', 'aria-checked': String(!!t.charge_at_dest), 'aria-label': 'Charging at destination for ' + t.label, onclick: () => setField(`trips.${t.trip_id}.charge_at_dest`, !t.charge_at_dest) });
   const sections = [
-    rsec('Your trips', h('button', { class: 'btn small', onclick: () => Questions.openEdit('B1', 'add') }, '+ Add trip'),
+    rsec('Your trips', null,
       h('div', { class: 'triplist' }, trips.map((t) => h('div', { class: 'tripitem' },
         h('div', { class: 'ti-main' }, h('b', null, t.label),
           h('span', { class: 'sub' }, t.destination || 'entered as km'),
@@ -4109,13 +4233,15 @@ function renderB1(r) {
         h('div', { class: 'ti-need' }, h('span', null, 'Range needed'), h('b', null, `${fmt.n(t.range_need_km)} km`)),
         h('div', { class: 'ti-foot' }, h('label', { class: 'ti-sw' }, toggle(t), h('span', null, 'I can charge there')),
           h('button', { class: 'iconbtn sm', 'aria-label': 'Edit ' + t.label, onclick: () => Questions.openEdit('B1', t.trip_type === 'commute' ? 'commute' : t.trip_id) }, icon('edit')))))),
+      h('button', { class: 'addtrip', type: 'button', onclick: () => Questions.openEdit('B1', 'add') }, '+ Add a trip'),
       rare ? h('p', { class: 'note' }, `Trips above ${fmt.n(r90)} km are rare: charge on the way, or take another car or the train.`) : null),
   ];
   if (r.country_hints?.length) sections.push(rsec('Charging abroad', null, h('ul', { class: 'clean' }, r.country_hints.map((c) => h('li', null, h('b', null, `${c.country} (${c.label}): `), c.text)))));
   return {
-    big: r100 != null ? { value: `${fmt.n(rare ? r90 : r100)} km`, label: rare ? 'real range covers 9 of 10 driving days' : 'real range covers all your trips', sub: rare ? `${fmt.n(r100)} km for every trip` : null } : null,
+    big: r100 != null ? { value: `${fmt.n(rare ? r90 : r100)} km`, label: rare ? 'real range covers 9 of 10 driving days' : 'real range covers all your trips', sub: rare ? `${fmt.n(r100)} km for every trip` : null,
+      labelNode: [h('button', { class: 'termlink', type: 'button', onclick: () => infoPop('Real range', 'What an electric car really does in everyday driving: motorway, heating or air conditioning, cold days. It is lower than the range in the brochure (WLTP).') }, 'Real range'), rare ? ' covers 9 of 10 driving days' : ' covers all your trips'] } : null,
     statement: r100 == null ? r.key_statement : rare ? `A real range of ${fmt.n(r90)} km covers 9 out of 10 of your driving days, ${fmt.n(r100)} km covers all of them.` : `A real range of ${fmt.n(r100)} km covers all your trips.`,
-    info: 'Real range: what a car does in everyday driving.', sections,
+    info: null, sections,
     actions: [
       { icon: 'car', title: 'Find the car class for these trips', desc: 'Choosing the car turns this range into a class you can ask a dealer for.', to: 'B4', run: () => startBarrier('B4') },
       { icon: 'plug', title: 'See where you could charge', desc: 'At home, at work and the public chargers near you.', to: 'B2', run: () => startBarrier('B2') },
@@ -4173,19 +4299,19 @@ function siteInfo(x) {
       : operatorLink(x) ? h('a', { class: 'noprice', href: operatorLink(x), target: '_blank', rel: 'noopener noreferrer' }, 'No price data', icon('arrow')) : h('span', { class: 'sub' }, 'No price data'));
 }
 /** 23 Nov (evening): calm grey map with a spotlight on the area that matters (everything outside it is dimmed). */
-function focusMask(map, lat, lon, radiusM, dim = 0.32) {
+function focusMask(map, lat, lon, radiusM, dim = 0.32, colour = '#0f1e33') {
   const pts = []; const R = 6371000;
   for (let i = 0; i <= 96; i++) { const b = (i / 96) * 2 * Math.PI, d = radiusM / R, la1 = lat * Math.PI / 180, lo1 = lon * Math.PI / 180;
     const la2 = Math.asin(Math.sin(la1) * Math.cos(d) + Math.cos(la1) * Math.sin(d) * Math.cos(b));
     const lo2 = lo1 + Math.atan2(Math.sin(b) * Math.sin(d) * Math.cos(la1), Math.cos(d) - Math.sin(la1) * Math.sin(la2));
     pts.push([la2 * 180 / Math.PI, lo2 * 180 / Math.PI]); }
-  return L.polygon([[[85, -179.9], [85, 179.9], [-85, 179.9], [-85, -179.9]], pts], { stroke: false, fillColor: '#0f1e33', fillOpacity: dim, interactive: false }).addTo(map);
+  return L.polygon([[[85, -179.9], [85, 179.9], [-85, 179.9], [-85, -179.9]], pts], { stroke: false, fillColor: colour, fillOpacity: dim, interactive: false }).addTo(map);
 }
 /** One circle around all sites; tapping a point shows its details under the map. */
 function siteMap(place) {
   const sites = [...groupSites(place.ac?.nearest, 'ac'), ...groupSites(place.dc?.nearest, 'dc')];
   if (!sites.length) return null;
-  const info = h('div', { class: 'siteslot' }, h('p', { class: 'small muted' }, 'Tap a point on the map.'));
+  const info = h('div', { class: 'siteslot' });
   const el = h('div', { class: 'map', 'data-chart': '1', role: 'img', 'aria-label': 'Map of the charging sites near you' });
   el._draw = () => {
     if (el._done || !el.clientWidth) return; el._done = true;
@@ -4205,8 +4331,8 @@ function siteMap(place) {
     const rad = place.dc && !place.ac?.nearest?.length ? 5000 : 500;
     map.setView([lat, lon], 15);
     const ac = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#2564df';
-    focusMask(map, lat, lon, rad, 0.28);
-    const circle = L.circle([lat, lon], { radius: rad, color: ac, weight: 2.5, fill: false }).addTo(map);
+    focusMask(map, lat, lon, rad, 0.5, '#ffffff');
+    const circle = L.circle([lat, lon], { radius: rad, color: ac, weight: 2, fillColor: ac, fillOpacity: 0.05 }).addTo(map);
     L.marker([lat, lon], { icon: L.divIcon({ className: 'mk me', html: '', iconSize: [16, 16] }), title: 'You', keyboard: false, interactive: false }).addTo(map);
     let sel = null;
     sites.forEach((x) => {
@@ -4217,7 +4343,7 @@ function siteMap(place) {
   };
   if (window.ResizeObserver) new ResizeObserver(() => el._draw()).observe(el);
   const approx = place.location?.precision && place.location.precision !== 'address';
-  return h('div', { class: 'section' }, el, approx ? h('p', { class: 'note keep' }, icon('info'), ' Your point on the map is approximate: we only know your postal code, so distances are rough.') : null, h('div', { class: 'legend' }, h('span', null, h('i', { class: 'lg-me' }), approx ? 'You (approximate)' : 'You (about)'), h('span', null, h('i', { class: 'lg-ac' }), 'Normal (AC)'), h('span', null, h('i', { class: 'lg-dc' }), 'Fast (DC)'), h('span', null, h('i', { class: 'lg-area' }), '500 m')), info);
+  return h('div', { class: 'section' }, el, h('div', { class: 'legend' }, h('span', null, h('i', { class: 'lg-me' }), approx ? 'You (approximate)' : 'You (about)'), h('span', null, h('i', { class: 'lg-ac' }), 'Normal (AC)'), h('span', null, h('i', { class: 'lg-dc' }), 'Fast (DC)'), h('span', null, h('i', { class: 'lg-area' }), '500 m')), info);
 }
 function costTiles(costs, node) {
   if (!costs) return null;
@@ -4247,10 +4373,10 @@ function chargeBlock(kind, b) {
 function chargeTimes(ct) {
   const m = (t, re) => { const x = re.exec(String(t || '')); return x ? x[1].replace(/\s*-\s*/, '–') : null; };
   const rows = [];
-  if (ct.home_ac) rows.push(['Home wallbox, 11 kW', `${m(ct.home_ac, /(\d+\s*-\s*\d+) times per week/) || '1–2'} times a week, overnight`]);
-  if (ct.public_ac) rows.push(['Public normal charging (AC)', '3–5 hours, or overnight']);
-  if (ct.public_dc) rows.push(['Fast charging (DC)', `${m(ct.public_dc, /(\d+\s*-\s*\d+) minutes/) || '20–30'} minutes`]);
-  return rows.length ? rsec('How long does charging take?', null, h('div', { class: 'tlist' }, rows.map(([a, b]) => h('div', { class: 'trow' }, h('b', null, a), h('span', null, b))))) : null;
+  if (ct.home_ac) rows.push(['Home wallbox, 11 kW', `${m(ct.home_ac, /(\d+\s*-\s*\d+) times per week/) || '1–2'} times a week, overnight`, 'ac']);
+  if (ct.public_ac) rows.push(['Public normal charging (AC)', '3–5 hours, or overnight', 'ac']);
+  if (ct.public_dc) rows.push(['Fast charging (DC)', `${m(ct.public_dc, /(\d+\s*-\s*\d+) minutes/) || '20–30'} minutes`, 'dc']);
+  return rows.length ? rsec('How long does charging take?', null, h('div', { class: 'ctimes' }, rows.map(([a, b, k]) => h('div', { class: 'ctrow ' + k }, h('b', null, a), h('span', null, b))))) : null;
 }
 /** B2 key sentence, worded positively (Christian 19.11). */
 function b2Statement(r, rk) {
@@ -4262,21 +4388,7 @@ function b2Statement(r, rk) {
 function renderB2(r) {
   const sections = [], later = [];
   const rk = r.ranking || [];
-  if (rk.length) {
-    const maxC = Math.max(...rk.map((x) => x.cost_per_100km_chf || 0), 0.01);
-    const target = { home: 'b2-home', work: 'b2-work', public_ac: 'b2-public', public_dc: 'b2-public' };
-    const rankSec = (rsec('Cost per 100 km', null, h('div', { class: 'rank' }, rk.map((x) => { const [tone, txt] = rankStatus(x); return h('button', { class: 'rank-row', type: 'button', onclick: () => { const fa = document.getElementById('fullan'); if (fa && !fa.open) fa.open = true; document.getElementById(target[x.option])?.scrollIntoView({ behavior: 'smooth', block: 'start' }); } },
-      h('div', { class: 'lab' }, h('b', null, RANK_LABEL[x.option] || x.option), h('span', { class: 'pill ' + tone }, txt)),
-      h('div', { class: 'cost' }, x.cost_per_100km_chf != null ? [h('b', null, `CHF ${x.cost_per_100km_chf.toFixed(2)}`), h('span', null, '/ 100 km'), rankSrc(x, r)]
-        : [h('span', { class: 'noprice' }, 'No price data'), x.option === 'work' ? h('small', { class: 'rsrc' }, 'ask your employer') : null]),
-      x.cost_per_100km_chf != null ? h('div', { class: 'cbar', 'aria-hidden': 'true' }, h('span', { style: { width: Math.max(4, (x.cost_per_100km_chf / maxC) * 100) + '%' } })) : null); })),
-      h('p', { class: 'kinfo' }, icon('info'), h('span', null, `Per 100 km with ${r.cost_basis?.kwh_per_100km ?? 17} kWh per 100 km `, h('span', { class: 'srcpill ours' }, 'Our assumption'), ' (an average electric car), without a subscription. The cost varies with where and how you charge: your own charger, public normal or fast charging, and the plan you use.'))));
-    later.push(rankSec);
-  }
-  // Christian 19.11: the map is the first thing you see; ranking, home and work go into the dropdown
-  const hb = chargeBlock('home', r.home), wb = chargeBlock('work', r.work);
-  if (hb) hb.id = 'b2-home'; if (wb) wb.id = 'b2-work';
-  later.push(hb, wb);
+  if (rk.length) later.push(rankSection(r, rk));   // 30 Nov (Simone): one place for the cost, with home and work inside (no repeated At home / At work)
   const pub = r.public;
   if (pub) {
     if (pub.status === 'unavailable') sections.push(rsec('Your charging options', null, h('p', { class: 'muted' }, 'Station data not available right now.')));
@@ -4292,10 +4404,10 @@ function renderB2(r) {
         const dc0 = groupSites(place.dc?.nearest, 'dc')[0];
         sec.replaceChildren(head,
           pub.work ? seg([['home', 'Near home'], ['work', 'Near work']], tab, (v) => v !== ui.b2tab && fill(v)) : null,
-          h('div', { class: 'tlist' },
-            h('div', { class: 'trow' }, h('b', null, nAc ? `${fmt.n(nAc)} normal charging points` : 'No normal charging point'), h('span', null, `within 500 m of ${where}`)),
-            dc0 ? h('div', { class: 'trow' }, h('b', null, `Fast charging ${fmt.dist(dc0.distance_m)} away`), h('span', null, dc0.name)) : null),
-          siteMap(place));
+          siteMap(place),
+          h('div', { class: 'tlist pubcount' },   // 30 Nov (Simone): map first, then the counts in the map's colours
+            h('div', { class: 'trow' }, h('b', null, h('i', { class: 'cdot ac' }), nAc ? `${fmt.n(nAc)} normal charging points` : 'No normal charging point'), h('span', null, `within 500 m of ${where}`)),
+            dc0 ? h('div', { class: 'trow' }, h('b', null, h('i', { class: 'cdot dc' }), `Fast charging ${fmt.dist(dc0.distance_m)} away`), h('span', null, dc0.name)) : null));
         queueMicrotask(() => sec.querySelectorAll('[data-chart]').forEach((el) => el._draw && el._draw()));
       };
       fill(pub[ui.b2tab] ? ui.b2tab : 'home');
@@ -4304,20 +4416,17 @@ function renderB2(r) {
   }
   const mc = mailCard(r); if (mc) sections.unshift(mc);
   if (r.charging_time) sections.push(chargeTimes(r.charging_time));
-  if (r.info_b) sections.push(rsec('Long trips', null,
-    h('div', { class: 'tlist' },
-      r.info_b.hpc_sites != null ? h('div', { class: 'trow' }, h('b', null, `${fmt.n(r.info_b.hpc_sites)} high-power sites in Switzerland`), h('span', null, `${fmt.n(r.info_b.hpc_points)} points, up to ${fmt.n(r.info_b.max_power_kw)} kW`)) : null,
-      ...(r.info_b.tips || []).filter((x) => !/sites in Switzerland/i.test(x)).slice(0, 2).map((x) => h('div', { class: 'trow' }, h('span', null, normNum(x)))))));
-  if (r.info_c) sections.push(rsec('Abroad', h('button', { class: 'btn small', type: 'button', onclick: () => Questions.openEdit('B2') }, icon('edit'), 'Edit your trips'),
-    h('div', { class: 'tlist' }, (r.info_c.countries || []).map((c) => h('div', { class: 'trow' }, h('b', null, c.country), h('span', null, normNum(c.coverage_statement)))),
-      ...(r.info_c.general_tips || []).slice(0, 2).map((x) => h('div', { class: 'trow' }, h('span', null, normNum(x)))))));
+  const ci = store.session.charging_interest || store.results.B2?.session?.charging_interest || [];
+  const trips = longTrips();
+  if (r.info_b || ci.includes('trips_ch')) sections.push(tripSection('Long trips', trips.filter((t) => !t.abroad), r.info_b));
+  if (r.info_c || ci.includes('abroad')) sections.push(tripSection('Abroad', trips.filter((t) => t.abroad), null));
   sections.push(...later);
 
   const actions = [];
-  if (r.home?.email) actions.push({ icon: 'mail', title: { H3: 'Email your landlord' }[r.home.node] || 'Email your property management', run: () => openMail(r.home.email) });
-  if (r.work?.email && r.work.relevant !== false) actions.push({ icon: 'mail', title: 'Email your employer', run: () => openMail(r.work.email) });
-  (r.home?.links || []).slice(0, 1).forEach((l) => safeUrl(l.url) && actions.push({ icon: 'info', title: l.label, href: safeUrl(l.url) }));
+  if (r.home?.email) actions.push({ icon: 'mail', title: { H3: 'Email your landlord' }[r.home.node] || 'Email your property management', run: () => openMail(r.home.email, { title: { H3: 'Ask your landlord', H2: 'Ask the other owners', H1: 'Ask for a wallbox' }[r.home.node] || 'Write email' }) });
   actions.push({ icon: 'plug', title: 'Official charging map (BFE)', href: 'https://www.ich-tanke-strom.ch' });
+  if (r.work?.email && r.work.relevant !== false) actions.push({ icon: 'mail', title: 'Email your employer', run: () => openMail(r.work.email, { title: 'Ask your employer' }) });
+  (r.home?.links || []).slice(0, 1).forEach((l) => safeUrl(l.url) && actions.push({ icon: 'info', title: l.label, href: safeUrl(l.url) }));
   actions.push({ icon: 'calc', title: 'What would charging cost me per year?', desc: 'Costs uses these tariffs for your trips.', to: 'B3', run: () => startBarrier('B3') });
   const st = (o) => rk.find((x) => x.option === o);
   return {
@@ -4327,6 +4436,62 @@ function renderB2(r) {
       ranking: rk.map((x) => ({ option: x.option, available_now: x.available_now, cost_per_100km_chf: x.cost_per_100km_chf })), public_ac_within_500m: r.public?.home?.ac?.count_within_500m ?? null,
       interests: store.session.charging_interest || null },
   };
+}
+/** 30 Nov (Simone): Cost per 100 km is the one place for home, work and public charging. Each row: colour (normal / fast), status,
+    price (or a clear placeholder), source, and for home and work what to do next (subsidy, extra cost, email). */
+const RANK_KIND = { home: 'ac', work: 'ac', public_ac: 'ac', public_dc: 'dc' };
+function rankSection(r, rk) {
+  const maxC = Math.max(...rk.map((x) => x.cost_per_100km_chf || 0), 0.01);
+  const kwh = r.cost_basis?.kwh_per_100km ?? 17;
+  const extra = (x) => {
+    const b = x.option === 'home' ? r.home : x.option === 'work' ? r.work : null;
+    if (!b || b.relevant === false) return null;
+    const out = [];
+    if (b.what) out.push(h('p', { class: 'rk-what' }, b.what));
+    const c = b.costs || {};
+    const money = [c.one_off ? `Installation ${fmt.band(c.one_off, false)} once` : null, c.monthly_extra ? `extra ${fmt.band(c.monthly_extra, false)} a month` : null].filter(Boolean);
+    if (money.length && b.node !== 'H0') out.push(h('p', { class: 'rk-what' }, money.join(', ').replace(/^./, (m) => m.toUpperCase())));
+    const subs = [...(b.subsidies || []).map((sb) => [sb.name_en || sb.name, sb.contributor, sb.url]), ...(b.city_programme ? [[b.city_programme.programme_type || 'Programme', b.city_programme.city, b.city_programme.url]] : [])];
+    subs.filter(([, , u]) => safeUrl(u)).slice(0, 2).forEach(([n, c2, u]) => out.push(h('a', { class: 'rk-link', href: safeUrl(u), target: '_blank', rel: 'noopener noreferrer' }, icon('arrow'), `Subsidy: ${n}${c2 ? ', ' + c2 : ''}`)));
+    if (b.email?.body) out.push(h('button', { class: 'rk-link', type: 'button', onclick: () => openMail(b.email, { title: x.option === 'work' ? 'Ask your employer' : ({ H3: 'Ask your landlord', H2: 'Ask the other owners', H1: 'Ask for a wallbox' }[b.node] || 'Write email') }) }, icon('mail'), 'Write an email'));
+    return out.length ? h('div', { class: 'rk-extra' }, out) : null;
+  };
+  return rsec('Cost per 100 km', null,
+    h('button', { class: 'assumlink', type: 'button', onclick: () => infoPop('Our assumption', `Per 100 km with ${kwh} kWh per 100 km (an average electric car), without a subscription. The cost varies with where and how you charge: your own charger, public normal or fast charging, and the plan you use.`) }, icon('info'), 'Our assumption'),
+    h('div', { class: 'rk' }, rk.map((x) => {
+      const [tone, txt] = rankStatus(x), k = RANK_KIND[x.option] || 'ac', v = x.cost_per_100km_chf;
+      return h('div', { class: 'rk-row' },
+        h('div', { class: 'rk-top' }, h('i', { class: 'cdot ' + k }), h('b', { class: 'rk-lab' }, RANK_LABEL[x.option] || x.option),
+          v != null ? h('span', { class: 'rk-price' }, h('b', null, `CHF ${v.toFixed(2)}`), h('small', null, ' / 100 km')) : h('span', { class: 'rk-price ph' }, '[ No price data ]')),
+        h('div', { class: 'rk-meta' }, h('span', { class: 'pill ' + tone }, txt), v != null ? rankSrc(x, r) : null),
+        v != null ? h('div', { class: 'cbar ' + k, 'aria-hidden': 'true' }, h('span', { style: { width: Math.max(4, (v / maxC) * 100) + '%' } })) : null,
+        extra(x));
+    })));
+}
+/** Your longer trips (from your answers; distance, time and stops from Range when it has run). */
+function longTrips() {
+  const b1 = store.results.B1?.response?.result;
+  const hint = (label) => (b1?.country_hints || []).find((c) => c.label === label);
+  return store.profile.trips.filter((t) => t.trip_type !== 'commute').map((t) => {
+    const x = (b1?.trips || []).find((q) => q.label === t.label) || {};
+    const cc = t.routing?.dest_country;
+    return { label: t.label || 'Trip', dest: x.destination || t.dest_location || null, km: x.one_way_km ?? t.routing?.dist_km ?? t.dest_km, h: x.one_way_h ?? t.routing?.drive_time_h ?? null,
+      stops: x.charging_stops ?? null, atDest: x.charge_at_dest ?? t.charge_at_dest ?? null, abroad: hint(t.label)?.country || (cc && cc !== 'CH' ? cc : null) };
+  }).filter((t) => (t.km || 0) >= 50 || t.abroad);
+}
+const PH = (txt) => h('p', { class: 'ph' }, `[ ${txt} ]`);
+function tripSection(title, trips, infoB) {
+  const ops = (infoB?.top_operators || []).slice(0, 3);
+  return rsec(title, null,
+    infoB?.hpc_sites != null ? h('div', { class: 'tlist' }, h('div', { class: 'trow' }, h('b', null, h('i', { class: 'cdot dc' }), `${fmt.n(infoB.hpc_sites)} high-power sites in Switzerland`), h('span', null, `${fmt.n(infoB.hpc_points)} points, up to ${fmt.n(infoB.max_power_kw)} kW`))) : null,
+    trips.length ? h('div', { class: 'trips2' }, trips.map((t) => h('div', { class: 'trip2' },
+      h('b', null, t.label), t.dest ? h('span', null, t.dest) : null,
+      t.km ? h('span', null, `${fmt.n(t.km)} km one way${t.h ? ', about ' + fmt.hm(t.h) : ''}`) : null,
+      t.stops != null ? h('span', null, t.stops ? `${t.stops} charging stop${t.stops === 1 ? '' : 's'} on the way` : 'No charging stop needed') : h('button', { class: 'rk-link', type: 'button', onclick: () => (store.results.B1 ? showResult('B1') : startBarrier('B1')) }, icon('route'), 'Charging stops: see Range & battery life'),
+      t.atDest === true ? h('span', null, 'You can charge where you arrive') : t.atDest === false ? h('span', null, 'No charging where you arrive: charge before the way back') : null,
+      PH('Charging stations along this route: coming in the next version'))))
+      : h('button', { class: 'addtrip', type: 'button', onclick: () => Questions.openEdit('B2', 'add') }, title === 'Abroad' ? '+ Add a trip abroad' : '+ Add a longer trip'),
+    ops.length ? h('div', { class: 'opsph' }, h('span', { class: 'flabel' }, 'Main fast-charging operators'), ops.map((o) => h('div', { class: 'oprow' }, h('span', null, o.operator), h('span', { class: 'ph' }, '[ price per kWh ]')))) : null);
 }
 /** Source next to a cost per 100 km: ElCom for home, the operator's price list for public charging. */
 function rankSrc(x, r) {
@@ -4339,8 +4504,8 @@ function rankSrc(x, r) {
 }
 /** Write email, shown right under the key card when n8n returns a template (landlord, owners, employer). */
 function mailCard(r) {
-  const home = r.home?.email?.body && r.home.relevant !== false ? r.home : null, work = r.work?.email?.body && r.work.relevant !== false ? r.work : null;
-  const b = home || work; if (!b) return null;
+  const home = r.home?.email?.body && r.home.relevant !== false ? r.home : null, work = null;   // 30 Nov (Simone): asking the employer is a next step, not a card at the top
+  const b = home; if (!b) return null;
   return h('section', { class: 'rsec mailcard' }, h('h2', null, home ? ({ H3: 'Ask your landlord', H2: 'Ask the other owners', H1: 'Ask for a wallbox' }[home.node] || 'Ask for a charging point') : 'Ask your employer'),
     b.next_step ? h('p', { class: 'small' }, b.next_step) : null,
     h('button', { class: 'btn primary block with-icon', type: 'button', onclick: () => openMail(b.email, { title: 'Write email' }) }, icon('mail'), h('span', null, 'Write email')),
@@ -4940,14 +5105,13 @@ function yearChart(years, key, yMin, yMax, unitLabel, ctrl, refs) {
     const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, height: H, role: 'img', 'aria-label': unitLabel + ' by year' });
     for (const t of ticks(yMin, yMax, 4)) svg.append(s('line', { class: 'grid-l', x1: m.l, x2: W - m.r, y1: y(t), y2: y(t) }), s('text', { x: m.l - 8, y: y(t) + 4, 'text-anchor': 'end', text: t + ' %' }));
     for (let n = 1; n <= 8; n++) svg.append(s('text', { x: x(n), y: H - m.b + 18, 'text-anchor': 'middle', text: String(n) }));
-    svg.append(s('text', { class: 'ttl', x: W - m.r, y: H - 4, 'text-anchor': 'end', text: 'Year →' }));
     (refs || []).forEach((rf) => { svg.append(s('path', { d: rf.d(x, y), fill: 'none', stroke: 'var(--ink-2)', 'stroke-width': 1.2, 'stroke-dasharray': rf.dash })); svg.append(s('text', { x: rf.lx(x), y: rf.ly(y), 'text-anchor': 'end', text: rf.label, style: 'fill:var(--ink-2)' })); });
     svg.append(s('polyline', { points: years.map((yy) => `${x(yy.year)},${y(yy[key])}`).join(' '), fill: 'none', stroke: 'var(--s1)', 'stroke-width': 2 }));
     years.forEach((yy) => svg.append(s('circle', { cx: x(yy.year), cy: y(yy[key]), r: 3.5, fill: 'var(--s1)', stroke: 'var(--surface)', 'stroke-width': 2 })));
     const cur = s('g', null); svg.append(cur);
     const tip = h('div', { class: 'tip' });
     const draw = (Y) => { const yy = years.find((q) => q.year === Y) || years[0]; const X = x(Y);
-      const lab = `Year ${Y}: ${fmt.n(yy[key])} %`, anchor = Y <= 2 ? 'start' : Y >= 7 ? 'end' : 'middle', ty = Math.max(m.t + 12, y(yy[key]) - 14);
+      const lab = `${fmt.n(yy[key])} %`, anchor = Y <= 2 ? 'start' : Y >= 7 ? 'end' : 'middle', ty = Math.max(m.t + 12, y(yy[key]) - 14);
       cur.replaceChildren(s('line', { x1: X, x2: X, y1: m.t, y2: H - m.b, stroke: 'var(--s2)', 'stroke-width': 2 }), s('circle', { cx: X, cy: y(yy[key]), r: 6, fill: 'var(--surface)', stroke: 'var(--s2)', 'stroke-width': 2.5 }), s('circle', { class: 'handle', cx: X, cy: H - m.b, r: 7, fill: 'var(--s2)' }),
         s('text', { class: 'ptlab', x: X + (anchor === 'start' ? 8 : anchor === 'end' ? -8 : 0), y: ty, 'text-anchor': anchor, text: lab }));
       tip.hidden = true; };
@@ -5141,7 +5305,7 @@ function assumptionsSection(list) {
   if (!list?.length) return null;
   const ours = (a) => !a.url && /assumption|design decision|placeholder|not included|estimate by/i.test(String(a.source || '')) || !a.source;
   list = list.filter((a) => a.key !== 'all_trips_electric');
-  return more('Sources & our assumptions', h('div', { class: 'srclegend' }, h('span', { class: 'srcpill src' }, 'Source'), h('span', null, 'official data, tap Source to open it'), h('span', { class: 'srcpill ours' }, 'Our assumption'), h('span', null, 'estimate by the HSG team')), h('div', { class: 'assum' }, list.map((a) => {
+  return more('Sources & our assumptions', h('div', { class: 'assum' }, list.map((a) => {
     const vtxt = a.value == null ? '–' : typeof a.value === 'boolean' ? (a.value ? 'yes' : 'no') : `${typeof a.value === 'number' ? dec(a.value, 4) : a.value}${a.unit ? ' ' + a.unit : ''}`;
     const row = h('div', { class: 'as-row' + (vtxt.length > 22 ? ' long' : '') },
       h('span', null, a.label, a.is_user_value ? h('span', { class: 'yours' }, 'your value') : null),
@@ -5238,23 +5402,24 @@ const Results = {
     const steps = b.actions.filter((a) => a && !a.to && (a.href || a.icon === 'mail'));
     return h('div', { class: 'col wide res' },
       h('div', { class: 'rhead' },
-        h('h1', null, BARRIERS[code].question),
+        h('h1', { style: { '--n': String(BARRIERS[code].question.length) } }, BARRIERS[code].question),   // 30 Nov (Simone): one line
         null),
       h('section', { class: 'keycard' + (b.big?.tone ? ' ' + b.big.tone : ''), 'aria-live': 'polite' },
-        h('span', { class: 'keylabel' }, icon('bolt'), 'In short'),
-        b.big ? h('div', { class: 'bigfig' + (b.big.tone ? ' ' + b.big.tone : '') }, h('div', { class: 'bigline' }, h('b', null, b.big.value), b.big.per ? h('em', null, b.big.per) : null), b.big.sub ? h('small', null, b.big.sub) : null, h('span', null, b.big.label)) : null,
+        b.big ? h('div', { class: 'bigfig' + (b.big.tone ? ' ' + b.big.tone : '') }, h('div', { class: 'bigline' }, h('b', null, b.big.value), b.big.per ? h('em', null, b.big.per) : null), b.big.sub ? h('small', null, b.big.sub) : null, h('span', null, b.big.labelNode || b.big.label)) : null,
         b.big ? null : h('p', { class: 'keystat', id: 'keystat' }, highlight(b.statement)),
         b.detail ? h('p', { class: 'keydetail' }, normNum(String(b.detail))) : null,
         b.info ? h('p', { class: 'kinfo' }, icon('info'), h('span', null, b.info)) : null,
         CONFIG.aiSummary ? h('div', { class: 'aislot', id: 'aislot' }, aiSlot(ai)) : null),
       ...top,
       det,
-      Questions.editPanel(code),
       steps.length ? h('section', { class: 'nextband' }, h('h2', null, 'Next steps'),
         h('div', { class: 'actions' }, steps.map(Actions.card)), h('div', { class: 'inline-panel', id: 'action-panel', hidden: true })) : null,
+      // 30 Nov (Simone): the two ways on as tiles, like on the topic page; Continue stays the main button when there is a next topic
       h('div', { class: 'endnav' },
         nxt ? h('button', { class: 'btn primary block with-icon', onclick: () => (store.results[nxt] ? showResult(nxt) : startBarrier(nxt)) }, h('span', null, 'Continue with ' + BARRIERS[nxt].title)) : null,
-        h('button', { class: 'btn block with-icon', onclick: () => go('home') }, icon('home'), h('span', null, 'Check another topic'))));
+        h('div', { class: 'endtiles' },
+          h('button', { class: 'btn block endtile', type: 'button', id: 'editinputs', onclick: () => Questions.openEdit(code) }, icon('edit'), h('span', null, 'Edit your inputs')),
+          h('button', { class: 'btn block endtile', type: 'button', onclick: () => go('home') }, icon('home'), h('span', null, 'Check another topic')))));
   },
 };
 function aiSlot(ai) {

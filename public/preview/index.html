@@ -2559,31 +2559,57 @@ const Landing = {
     if (Motion.off() || !brand) { go('home'); window.scrollTo({ top: 0 }); return; }
     if (Landing._leaving) return; Landing._leaving = true;
     const out = [...root.querySelectorAll('.lp-claim, .lp-qm, .lp-btnm'), document.querySelector('.lp-foot')].filter(Boolean);
-    const anims = out.map((el, i) => el.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(22px)' }],
-      { duration: 360, delay: i * 50, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' }));
+    const anims = out.map((el, i) => el.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(26px)' }],
+      { duration: 560, delay: i * 90, easing: 'cubic-bezier(.45,0,.55,1)', fill: 'forwards' }));
     Promise.all(anims.map((a) => a.finished)).catch(() => {}).then(() => setTimeout(() => {
-      Landing._leaving = false;
-      const r = brand.getBoundingClientRect(), ghost = brand.cloneNode(true);
-      Object.assign(ghost.style, { position: 'fixed', left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', margin: '0', zIndex: '60', pointerEvents: 'none' });
-      document.body.append(ghost); Landing._from = { r, ghost };
-      go('home');
-    }, 140));
+      Landing._leaving = false; Landing._from = Landing.ghost(brand); go('home');
+    }, 220));
+  },
+  /** A copy of the start-page name, one piece per letter, fixed where it is on screen; it then flies into the top bar. */
+  ghost(brand) {
+    const wrap = document.createElement('div'); Object.assign(wrap.style, { position: 'fixed', inset: '0', zIndex: '60', pointerEvents: 'none' });
+    const mk = brand.querySelector('svg'), mr = mk.getBoundingClientRect(), m = mk.cloneNode(true);
+    Object.assign(m.style, { position: 'absolute', left: mr.left + 'px', top: mr.top + 'px', width: mr.width + 'px', height: mr.height + 'px', margin: '0', transformOrigin: '0 0' });
+    wrap.append(m);
+    const sp = brand.querySelector('span'), tn = [...sp.childNodes].find((n) => n.nodeType === 3), cs = getComputedStyle(sp), rg = document.createRange(), letters = [];
+    for (let i = 0; i < tn.textContent.length; i++) {
+      const c = tn.textContent[i]; if (c === ' ') { letters.push(null); continue; }
+      rg.setStart(tn, i); rg.setEnd(tn, i + 1); const r = rg.getBoundingClientRect(), el = document.createElement('span'); el.textContent = c;
+      Object.assign(el.style, { position: 'absolute', left: r.left + 'px', top: r.top + 'px', height: r.height + 'px', lineHeight: r.height + 'px', fontFamily: cs.fontFamily,
+        fontSize: cs.fontSize, fontWeight: cs.fontWeight, color: cs.color, letterSpacing: '0', whiteSpace: 'pre', transformOrigin: '0 0' });
+      wrap.append(el); letters.push({ el, r, fs: parseFloat(cs.fontSize) });
+    }
+    document.body.append(wrap);
+    return { wrap, mark: { el: m, r: mr }, letters };
   },
   arrive() {
-    const { r, ghost } = Landing._from; Landing._from = null;
-    const done = () => ghost.remove();
-    const bw = document.querySelector('.nav .navt .brand-word'); if (!bw) { done(); return Motion.enter('home'); }
-    const t = bw.getBoundingClientRect(), D = 760, E = 'cubic-bezier(.22,.8,.24,1)';
-    const dx = (r.left + r.width / 2) - (t.left + t.width / 2), dy = (r.top + r.height / 2) - (t.top + t.height / 2);
-    ghost.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${-dx}px, ${-dy}px)`, opacity: 0 }], { duration: D * .8, easing: E, fill: 'forwards' }).finished.then(done, done);
-    bw.animate([{ transform: `translate(${dx}px, ${dy}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: D, easing: E, fill: 'backwards' });
-    const cx = t.left + t.width / 2;
+    const g = Landing._from; Landing._from = null;
+    const bw = document.querySelector('.nav .navt .brand-word'), tn = bw && [...bw.childNodes].find((n) => n.nodeType === 3);
+    if (!tn) { g.wrap.remove(); return Motion.enter('home'); }
+    // the top-bar name, one span per letter, so every start-page letter knows where it lands
+    const holder = document.createElement('span'); holder.style.whiteSpace = 'pre';
+    const tl = [...tn.textContent].map((c) => { const s = document.createElement('span'); s.textContent = c; holder.append(s); return s; });
+    tn.replaceWith(holder);
+    const D = 1600, E = 'cubic-bezier(.45,0,.2,1)', OUT = 'cubic-bezier(.2,.7,.2,1)', bcs = getComputedStyle(holder), ft = parseFloat(bcs.fontSize), tcol = bcs.color;
+    const fade = [{ opacity: 0 }, { opacity: 0, offset: .88 }, { opacity: 1 }];
+    g.letters.forEach((L, i) => { if (!L || !tl[i]) return;
+      const t = tl[i].getBoundingClientRect(), k = ft / L.fs;
+      const dx = t.left - L.r.left, dy = (t.top + t.height / 2) - (L.r.top + L.r.height * k / 2);
+      L.el.animate([{ transform: 'none', color: L.el.style.color, opacity: 1 }, { opacity: 1, offset: .88 }, { transform: `translate(${dx}px, ${dy}px) scale(${k})`, color: tcol, opacity: 0 }], { duration: D, easing: E, fill: 'forwards' });
+      tl[i].animate(fade, { duration: D, easing: E, fill: 'backwards' });
+    });
+    const mk = bw.querySelector('svg'), mt = mk.getBoundingClientRect(), mk0 = g.mark.r, km = mt.width / mk0.width;
+    g.mark.el.animate([{ transform: 'none', opacity: 1 }, { opacity: 1, offset: .88 }, { transform: `translate(${mt.left - mk0.left}px, ${mt.top - mk0.top}px) scale(${km})`, opacity: 0 }], { duration: D, easing: E, fill: 'forwards' })
+      .finished.then(() => g.wrap.remove(), () => g.wrap.remove());
+    mk.animate(fade, { duration: D, easing: E, fill: 'backwards' });
+    // icons slide out of the name to the left and right, the page comes down from it, slowly one after the other
+    const tb = bw.getBoundingClientRect(), cx = tb.left + tb.width / 2;
     document.querySelectorAll('.nav .navl > *, .nav .navr > *').forEach((el) => { const b = el.getBoundingClientRect();
-      el.animate([{ transform: `translateX(${cx - (b.left + b.width / 2)}px) scale(.6)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: D, delay: 160, easing: E, fill: 'backwards' }); });
+      el.animate([{ transform: `translateX(${cx - (b.left + b.width / 2)}px) scale(.5)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 1000, delay: D * .72, easing: OUT, fill: 'backwards' }); });
     const main = document.getElementById('main');
     [...main.querySelectorAll('.hook > *, .topicbtn, .cta > *')].filter((e) => e.getBoundingClientRect().top < innerHeight).slice(0, 10)
-      .forEach((el, i) => el.animate([{ opacity: 0, transform: 'translateY(-18px)' }, { opacity: 1, transform: 'none' }], { duration: 640, delay: 160 + i * 70, easing: E, fill: 'backwards' }));
-    const bub = document.querySelector('.bubble'); bub?.animate([{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'none' }], { duration: 480, delay: 700, easing: E, fill: 'backwards' });
+      .forEach((el, i) => el.animate([{ opacity: 0, transform: 'translateY(-40px)' }, { opacity: 1, transform: 'none' }], { duration: 1100, delay: D * .7 + i * 160, easing: OUT, fill: 'backwards' }));
+    document.querySelector('.bubble')?.animate([{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'none' }], { duration: 600, delay: D * .7 + 1500, easing: OUT, fill: 'backwards' });
   },
   /** The outline in real pixels, exactly on the button's edge (25 Nov: the outset frame was drawn crooked). */
   frame(btn) {

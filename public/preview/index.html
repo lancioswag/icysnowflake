@@ -2063,6 +2063,15 @@ dialog.fbsheet[open] > :nth-child(2) { animation-delay: .12s; } dialog.fbsheet[o
 .ttab .tv { white-space: nowrap; }
 .asrc b { flex: none; white-space: nowrap; font-weight: 600; }
 .asrc.plain b { color: var(--ink-2); }
+
+/* 30 Nov (Simone): more air in the Costs analysis, easier to read */
+.res .fa-body .ctab .cl, .res .fa-body .ctab .cv, .res .fa-body .ctab .ch { padding-top: 12px !important; padding-bottom: 12px !important; line-height: 1.4; }
+.ttab .tl, .ttab .tv { padding: 12px 0 !important; line-height: 1.4; }
+.ttab .tsub { margin-top: 20px !important; }
+.cbars { display: flex; flex-direction: column; gap: 14px; margin-bottom: 22px; }
+.cblegend { margin-top: 4px; row-gap: 8px !important; }
+.glance .b3pr, .glance .yslider { margin-top: 14px; }
+.scen .frow { padding: 10px 0; }
 </style>
 <script>/* accent theme before first paint: ?theme=zurich|mbp|duo|pine|ink|petrol|blue */
 (function () { try { var q = new URLSearchParams(location.search).get('theme'); if (q) localStorage.setItem('bevnav.theme86', q); var t = localStorage.getItem('bevnav.theme86'); if (t && t !== 'blue') document.documentElement.setAttribute('data-accent', t); } catch (e) { } })();</script>
@@ -4690,7 +4699,7 @@ function savingChart(lines, N, payback) {
   const pad = (hi - lo) * 0.08 || 1000; lo -= pad; hi += pad;
   const NY = Math.max(2, ...lines.flatMap((l) => l.years.map((yy) => yy.n)));
   return chartBox((el, W) => {
-    const H = 280, m = { l: 66, r: 16, t: 28, b: 40 };
+    const H = 280, m = { l: 44, r: 14, t: 28, b: 40 };   // 30 Nov (Simone): less room on the left, the chart sits in the middle
     const x = (n) => m.l + ((n - 1) / (NY - 1)) * (W - m.l - m.r), y = (v) => m.t + (1 - (v - lo) / (hi - lo)) * (H - m.t - m.b);
     const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, height: H, role: 'img', 'aria-label': noRef ? 'Total cost by years kept' : 'Money saved compared with keeping your car, by years kept' });
     if (!noRef && hi > 0) svg.append(s('rect', { x: m.l, y: y(hi), width: W - m.l - m.r, height: y(0) - y(hi), fill: 'var(--accent-soft)', opacity: '.55' }));
@@ -4698,7 +4707,7 @@ function savingChart(lines, N, payback) {
     for (let n = 1; n <= NY; n++) svg.append(s('text', { x: x(n), y: H - m.b + 18, 'text-anchor': 'middle', text: String(n), style: n === N ? 'fill:var(--ink);font-weight:700' : null }));
     if (!noRef) { svg.append(s('line', { x1: m.l, x2: W - m.r, y1: y(0), y2: y(0), stroke: 'var(--ink)', 'stroke-width': 1.5 })); if (hi > 0) svg.append(s('text', { x: m.l + 6, y: y(0) - 8, text: 'Electric car cheaper ↑', class: 'lbl', style: 'fill:var(--accent)' })); svg.append(s('text', { class: 'lbl', x: m.l + 6, y: y(0) + 16, text: 'Keeping your car cheaper ↓' })); }
     svg.append(s('text', { class: 'ttl', x: W - m.r, y: H - 6, 'text-anchor': 'end', text: 'Years you keep the car →' }));
-    svg.append(s('text', { class: 'ttl', x: 6, y: m.t - 12, text: noRef ? 'Total cost (CHF)' : 'Saved compared with keeping your car (CHF)' }));
+    svg.append(s('text', { class: 'ttl', x: 0, y: m.t - 12, text: noRef ? 'Total cost (CHF)' : 'Saved compared with keeping your car (CHF)' }));
     svg.append(s('line', { x1: x(N), x2: x(N), y1: m.t, y2: H - m.b, stroke: 'var(--line-2)', 'stroke-width': 6, 'stroke-opacity': '.6' }));
     if (!noRef && payback && payback <= NY) {
       svg.append(s('circle', { cx: x(payback), cy: y(0), r: 7, fill: 'none', stroke: 'var(--good)', 'stroke-width': 2.5 }));

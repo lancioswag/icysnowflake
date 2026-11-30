@@ -1791,6 +1791,20 @@ details.datasrc.lp-src > summary span { flex: none; }
 .kinfo.good { border-left-color: var(--good, #15803d); }
 .kinfo.warn { border-left-color: #c2410c; }
 .whatif { margin: 4px 0 0; color: #9a3412; }
+
+/* 30 Nov (Simone) */
+.home .picksub { margin: 10px 0 2px; font-size: 17px; line-height: 1.4; font-weight: 600; color: var(--ink-2); }
+.topiclist.sorting .topicbtn { transition: transform .18s cubic-bezier(.2,.8,.2,1) !important; }
+.topiclist.sorting .topicbtn.drag, .topicbtn.drag { transition: none !important; will-change: transform; }
+.home .cta .btn.block, .home .cta .talk { justify-content: center !important; }
+.home .cta .btn.block:not(.primary), .home .cta .talk { color: var(--ink) !important; }
+.home .cta .btn.block:not(.primary) svg, .home .cta .talk svg { color: currentColor !important; }
+.page:not(.lpmode) main.main { min-height: calc(100svh - 56px); }
+.sitefoot { margin: 0 auto !important; width: 100%; max-width: 560px; border-top: 1px solid rgba(16,41,75,.12) !important; padding: 18px 22px calc(88px + env(safe-area-inset-bottom, 0px)) !important;
+  display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px !important; font-size: 13px !important; line-height: 1.5; }
+.sitefoot p { margin: 0; color: var(--ink-2) !important; font-weight: 400; }
+.sitefoot .sf-links { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 18px; }
+.sitefoot .fblink { align-self: auto; margin: 0; padding: 4px 0; font-size: 13px; font-weight: 600; color: var(--accent); text-decoration: none; }
 </style>
 <script>/* accent theme before first paint: ?theme=zurich|mbp|duo|pine|ink|petrol|blue */
 (function () { try { var q = new URLSearchParams(location.search).get('theme'); if (q) localStorage.setItem('bevnav.theme86', q); var t = localStorage.getItem('bevnav.theme86'); if (t && t !== 'blue') document.documentElement.setAttribute('data-accent', t); } catch (e) { } })();</script>
@@ -2393,11 +2407,12 @@ function sourcesSheet() {
 }
 function renderFoot() {
   if (ui.assistantOpen) return null;
+  // 30 Nov (Simone): same footer as the start page: faint grey line, who is behind it, the two links side by side
   return h('footer', { class: 'sitefoot' },
-    h('p', null, h('b', null, 'Independent tool by the University of St. Gallen (HSG).')),
-    h('button', { class: 'linkbtn fblink', type: 'button', onclick: () => whyNotChat() }, 'Better than ChatGPT?'),
-    h('button', { class: 'linkbtn fblink', type: 'button', onclick: () => askFeedback(true) }, 'Give feedback'),
-    null);
+    h('p', null, 'Powered by the University of St. Gallen (HSG)'),
+    h('div', { class: 'sf-links' },
+      h('button', { class: 'linkbtn fblink', type: 'button', onclick: () => whyNotChat() }, 'Better than ChatGPT?'),
+      h('button', { class: 'linkbtn fblink', type: 'button', onclick: () => askFeedback(true) }, 'Give feedback')));
 }
 function renderView() {
   switch (ui.view) {
@@ -2439,8 +2454,8 @@ function viewTopics() {
   dragSort(list, ord, (a, moved) => { ui.topicOrder = a; const on = new Set([...sel, moved]); set(a.filter((x) => on.has(x))); });
   return h('div', { class: 'flow home' },
     h('section', { class: 'hook' },
-      h('h1', { class: 'bigtitle hometitle' }, 'Find out if you want electric')),   // 24 Nov (Simone): no secondary texts; the landing page explains the tool
-    h('h2', { class: 'pickhead' }, 'What\u2019s holding you back?'),
+      h('h1', { class: 'bigtitle hometitle' }, 'What matters to you?'),   // 30 Nov (Simone)
+      h('p', { class: 'picksub' }, 'Choose one or more topics.')),
     h('section', { class: 'pick', 'aria-label': 'Topics' }, list,
       null),   // 23 Nov: no instruction text; the keys show what to do
     h('div', { class: 'cta' },
@@ -2613,12 +2628,18 @@ function dragSort(box, items, onchange) {
   box.addEventListener('pointerdown', (e) => {
     const grip = e.target.closest('.grip'); if (!grip) return;
     const row = grip.closest('.topicbtn'); const i = items.indexOf(row.dataset.code); if (i < 0) return;
-    e.preventDefault(); e.stopPropagation(); row.setPointerCapture(e.pointerId); row.classList.add('drag');
-    const y0 = e.clientY, step = row.getBoundingClientRect().height + 8;
-    const move = (ev) => { row.style.transform = `translateY(${ev.clientY - y0}px)`; };
-    const up = (ev) => {
-      row.removeEventListener('pointermove', move); row.classList.remove('drag'); row.style.transform = '';
-      const to = Math.max(0, Math.min(items.length - 1, i + Math.round((ev.clientY - y0) / step)));
+    e.preventDefault(); e.stopPropagation(); row.setPointerCapture(e.pointerId); row.classList.add('drag'); box.classList.add('sorting');
+    // 30 Nov (Simone): the rows shook while dragging (a transform transition ran on every move). Now the dragged row follows the
+    // finger without transition, and the other rows slide aside to show where it will land.
+    const rows = [...box.querySelectorAll('.topicbtn')], y0 = e.clientY, step = row.getBoundingClientRect().height + parseFloat(getComputedStyle(box).rowGap || '8');
+    let to = i, raf = 0, dy = 0;
+    const paint = () => { raf = 0; row.style.transform = `translate3d(0, ${dy}px, 0)`;
+      to = Math.max(0, Math.min(items.length - 1, i + Math.round(dy / step)));
+      rows.forEach((r, j) => { if (r === row) return; const sh = i < j && j <= to ? -step : to <= j && j < i ? step : 0; r.style.transform = sh ? `translate3d(0, ${sh}px, 0)` : ''; }); };
+    const move = (ev) => { dy = ev.clientY - y0; if (!raf) raf = requestAnimationFrame(paint); };
+    const up = () => {
+      row.removeEventListener('pointermove', move); if (raf) cancelAnimationFrame(raf);
+      rows.forEach((r) => { r.style.transform = ''; }); row.classList.remove('drag'); box.classList.remove('sorting');
       row.addEventListener('click', (c) => { c.stopPropagation(); c.preventDefault(); }, { capture: true, once: true });
       if (to !== i) { const a = items.slice(); a.splice(to, 0, a.splice(i, 1)[0]); onchange(a, row.dataset.code); }
     };
@@ -5735,29 +5756,9 @@ if (ui.view === 'home' && !location.hash) ui.view = 'landing';   // 24 Nov: ever
 render();
 Example.boot();
 
-/* 23 Nov: on a phone the chat bubble covered controls (e.g. the petrol price switch). It now slides away while you scroll
-   down and comes back when you scroll up or reach the end of the page. */
-(() => { let last = 0; addEventListener('scroll', () => {
-  const b = document.querySelector('.bubble'); if (!b) return; const y = scrollY;
-  const atEnd = innerHeight + y >= document.documentElement.scrollHeight - 40;
-  b.classList.toggle('tuck', innerWidth < 900 && y > last + 4 && y > 120 && !atEnd);
-  if (y < last - 4 || atEnd) b.classList.remove('tuck'); last = y; }, { passive: true }); })();
-/* 25 Nov (Amos, stress test): it still covered a control when the page stood still (e.g. +30 % in Costs at 390 px).
-   It now steps aside (.cover) whenever a button, field or link lies under it, and comes back when the spot is free. */
-function bubbleGuard() {
-  const b = document.querySelector('.bubble'); if (!b) return;
-  if (innerWidth >= 900) { b.classList.remove('cover'); return; }
-  const cs = getComputedStyle(b), w = b.offsetWidth, hh = b.offsetHeight;
-  const L = { left: innerWidth - parseFloat(cs.right) - w - 6, right: innerWidth - parseFloat(cs.right) + 6, top: innerHeight - parseFloat(cs.bottom) - hh - 6, bottom: innerHeight - parseFloat(cs.bottom) + 6 };
-  let hit = false;
-  for (const el of document.querySelectorAll('#main button, #main a[href], #main input, #main select, #main textarea, #main [role="button"]')) {
-    const r = el.getBoundingClientRect(); if (!r.width || r.bottom < L.top || r.top > L.bottom || r.right < L.left || r.left > L.right) continue;
-    if (el.closest('.bubble')) continue; hit = true; break;
-  }
-  b.classList.toggle('cover', hit);
-}
-(() => { let q = 0; const run = () => { if (q) return; q = requestAnimationFrame(() => { q = 0; bubbleGuard(); }); };
-  addEventListener('scroll', run, { passive: true }); addEventListener('resize', run); new MutationObserver(run).observe(document.getElementById('app'), { childList: true, subtree: true }); run(); })();
+/* 30 Nov (Simone): the chat bubble stays put. It used to slide away while scrolling (23 Nov) and to step aside whenever a control
+   lay under it (25 Nov), so on the topic screen it vanished and came back at every tap: that read as a bug. The page has room
+   at the bottom (main padding) so the last controls can always be scrolled clear of it. */
 </script>
 
 </body>

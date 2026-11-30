@@ -1670,7 +1670,7 @@ a.dsname:hover .ul, a.dsname:focus-visible .ul { color: var(--accent); backgroun
 .lp-mask { overflow: hidden; }
 .lp-brand { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 800; letter-spacing: .28em; color: var(--accent); }
 .lp-brand svg { width: 22px; height: 22px; flex: none; }
-.lp-body { margin: auto 0; padding: 24px 0 9vh; display: flex; flex-direction: column; }   /* 25 Nov: a little above the middle */
+.lp-body { margin: auto 0; padding: 24px 0; display: flex; flex-direction: column; }   /* 30 Nov: centred between the name and the footer */
 .lp-claim { margin: 0; display: flex; flex-direction: column; font-size: clamp(40px, 12.6vw, 72px); line-height: .95; font-weight: 800;
   letter-spacing: -0.045em; text-transform: uppercase; color: var(--ink); }
 .lp-line { display: block; overflow: hidden; padding: .03em 0 .08em; white-space: nowrap; }
@@ -1687,7 +1687,7 @@ a.dsname:hover .ul, a.dsname:focus-visible .ul { color: var(--accent); backgroun
 .lp-q-in > span { display: block; white-space: nowrap; text-align: justify; text-align-last: justify; }
 .lp-m { display: block; overflow: hidden; }
 .lp-in, .lp-word { will-change: transform; }
-.lp-btnm { margin-top: 34px; padding: 2px 0; }        /* room for the outline inside the mask */
+.lp-btnm { margin-top: clamp(56px, 220px, 24svh); padding: 2px 0; }   /* 30 Nov (Simone): about 3 button heights lower than before (34 px + 3 x 62 px), less on short screens */
 .lp-aboutm { margin-top: 44px; }
 .lp-aboutm .lp-about { margin: 0 0 0 auto; }
 .lp-srcm { margin-top: 6px; }
@@ -1705,6 +1705,22 @@ a.dsname:hover .ul, a.dsname:focus-visible .ul { color: var(--accent); backgroun
 .lp-go.ready:hover .lp-go-fill::before { background: #245d9f; }
 .lp-go:active .lp-go-fill::before { background: var(--ink); }
 .lp-go:focus-visible { outline: none; }
+.lp-edge { position: absolute; z-index: 3; background: var(--accent); pointer-events: none; will-change: transform; }
+.lp-edge-t { left: 0; top: 0; width: 100%; height: 3px; transform-origin: left center; }
+.lp-edge-r { right: 0; top: 0; width: 3px; height: 100%; transform-origin: center top; }
+.lp-edge-b { left: 0; bottom: 0; width: 100%; height: 3px; transform-origin: right center; }
+.lp-edge-l { left: 0; top: 0; width: 3px; height: 100%; transform-origin: center bottom; }
+.lp-edge-t, .lp-edge-b { transform: scaleX(0); } .lp-edge-r, .lp-edge-l { transform: scaleY(0); }
+.lp-go.ready .lp-edge { transform: none; }
+.lp-foot { margin-top: 8px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; }
+.lp-pow { margin: 0; font-size: 13px; line-height: 1.5; color: var(--ink-2); }
+.lp-links { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; column-gap: 18px; width: 100%; }
+.lp-links .lp-why { margin: 0; }
+.lp-links details.datasrc.lp-src > summary { justify-content: center; }
+.lp-links details.datasrc.lp-src { min-width: 0; max-width: 100%; }
+.lp-links details.datasrc.lp-src[open] { flex: 0 0 100%; width: 100%; text-align: left; }
+.lp-links .lp-src .dsgrid { min-width: 0; }
+.lp-links .lp-src .dsdate { flex-wrap: wrap !important; white-space: normal; justify-content: flex-start; }
 .lp-about { margin: 0 0 0 auto; max-width: 31em; text-align: right; font-style: italic; font-size: 13.5px; line-height: 1.55; color: var(--ink-2); }
 details.datasrc.lp-src { margin: 0; border: 0; border-radius: 0; background: none; padding: 0; }
 details.datasrc.lp-src > summary { min-height: 0; justify-content: flex-end; padding: 4px 0; font-size: 13px; font-weight: 600; color: var(--accent); }
@@ -1714,7 +1730,8 @@ details.datasrc.lp-src > summary { min-height: 0; justify-content: flex-end; pad
 .lp-src .dsdate { margin: 10px 0 2px !important; font-size: 12px !important; }
 .lp-src[open] .dsname .ul { animation: lpUl2 1.4s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i) * 110ms + .15s); }
 @media (min-width: 700px) { .landing { padding-top: 48px; padding-bottom: 48px; } .lp-about { font-size: 14px; } }
-@media (max-height: 640px) { .lp-claim { font-size: clamp(34px, 10.5vw, 60px); } .lp-btnm { margin-top: 24px; } .lp-aboutm { margin-top: 28px; } }
+@media (max-height: 640px) { .lp-claim { font-size: clamp(34px, 10.5vw, 60px); } }
+@media (max-height: 720px), (min-width: 700px) and (max-height: 900px) { .lp-btnm { margin-top: clamp(48px, 14svh, 220px); } }   /* 30 Nov: short phones keep room for the footer */
 @media (prefers-reduced-motion: reduce) { .landing *, .landing { animation: none !important; transition: none !important; } }
 .enbox { margin: 10px 0 4px; padding: 12px 14px; border-radius: 14px; background: var(--surface-2); display: grid; gap: 8px; }
 .enbox h4 { margin: 0; font-size: 14px; } .enbox p { margin: 0; font-size: 14px; line-height: 1.45; } .enbox small { color: var(--ink-2); font-size: 13px; }
@@ -2453,10 +2470,20 @@ const Landing = {
     const dash = () => { draw.style.strokeDasharray = `${P} ${P}`; spin.style.strokeDasharray = `${0.75 * P} ${0.25 * P}`; };
     dash();
     if ('ResizeObserver' in window) new ResizeObserver(() => { P = Landing.frame(btn); dash(); }).observe(btn);
-    if (still) { draw.style.strokeDashoffset = '0'; btn.classList.add('ready'); return; }
-    draw.style.strokeDashoffset = String(P);
-    setTimeout(() => draw.animate([{ strokeDashoffset: P }, { strokeDashoffset: 0 }], { duration: 1400, easing: 'linear', fill: 'forwards' })
-      .finished.then(() => { btn.classList.add('ready'); setTimeout(() => done?.(), 650); }, () => { btn.classList.add('ready'); done?.(); }), Math.max(0, after - performance.now()));
+    if (still) { draw.style.stroke = 'none'; btn.classList.add('ready'); return; }
+    // 30 Nov (Simone): on phones the SVG dash animation stuttered (stroke-dashoffset is repainted on the main thread every frame).
+    // Now four edges grow one after the other with transform only (compositor), at the same speed all round: top left to right,
+    // right side down, bottom right to left, left side up. Then the button fills in as before.
+    draw.style.stroke = 'none';
+    const w = btn.clientWidth, hh = btn.clientHeight, per = 1400 / (2 * w + 2 * hh);
+    const parts = [['t', w, 'scaleX(0)'], ['r', hh, 'scaleY(0)'], ['b', w, 'scaleX(0)'], ['l', hh, 'scaleY(0)']];
+    let at = Math.max(0, after - performance.now()), last = null;
+    for (const [k, len, from] of parts) {
+      const el = btn.querySelector('.lp-edge-' + k), d = Math.max(1, len * per);
+      last = el.animate([{ transform: from }, { transform: 'none' }], { duration: d, delay: at, easing: 'linear', fill: 'both' });
+      at += d;
+    }
+    last.finished.then(() => { btn.classList.add('ready'); setTimeout(() => done?.(), 650); }, () => { btn.classList.add('ready'); done?.(); });
     let run = null;
     btn.addEventListener('pointerenter', (e) => {
       if (e.pointerType === 'touch' || run) return;
@@ -2479,10 +2506,10 @@ const Landing = {
     const seq = [...root.querySelectorAll('.lp-word'), root.querySelector('.lp-qm .lp-in')];
     let t = 250;
     for (const el of seq) { drop(el, t); t += D; }
-    const tail = [root.querySelector('.lp-aboutm .lp-in'), root.querySelector('.lp-srcm .lp-in')];
+    const tail = [root.querySelector('.lp-pow'), root.querySelector('.lp-links')];
     tail.forEach((el) => el && el.animate([{ opacity: 0 }], { duration: 1, fill: 'forwards' }));
     Landing.button(btn, performance.now() + t, false, () => tail.forEach((el) => el && el.animate(
-      [{ opacity: 0, filter: 'blur(6px)', transform: 'translateY(4px)' }, { opacity: 1, filter: 'blur(0)', transform: 'none' }],
+      [{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }],
       { duration: 1100, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'forwards', composite: 'replace' })));
   },
 };
@@ -2521,7 +2548,7 @@ function viewLanding() {
   const frame = document.createElementNS(NS, 'svg'); frame.setAttribute('class', 'lp-frame'); frame.setAttribute('aria-hidden', 'true'); frame.setAttribute('preserveAspectRatio', 'none');
   for (const c of ['lp-line-draw', 'lp-line-hover']) { const r = document.createElementNS(NS, 'rect'); r.setAttribute('class', c); frame.append(r); }
   const line = (kids) => h('span', { class: 'lp-line', 'aria-hidden': 'true' }, h('span', { class: 'lp-word' }, ...kids));
-  // 25 Nov (Simone): claim, the question right under it, the button, then who is behind it and the sources
+  // 25 Nov (Simone): claim, the question right under it, the button. 30 Nov: credits and sources in a footer
   return h('div', { class: 'landing' },
     h('div', { class: 'lp-mask' }, h('div', { class: 'lp-brand' }, brandMark(), h('span', null, 'BEV NAVIGATOR'))),
     h('div', { class: 'lp-body' },
@@ -2530,10 +2557,13 @@ function viewLanding() {
       h('div', { class: 'lp-m lp-qm' }, h('p', { class: 'lp-q-in lp-in' }, h('span', null, 'Should you keep your car or'), h('span', null, 'switch to an electric vehicle?'))),
       // 25 Nov (Simone): the button comes last in the sequence, but stays where it is in the layout
       h('div', { class: 'lp-m lp-btnm' }, h('div', { class: 'lp-in lp-btn-in' },
-        h('button', { class: 'lp-go', type: 'button', onclick: () => Landing.start() }, h('span', { class: 'lp-go-fill' }, h('span', null, 'Let\u2019s Find Out')), frame))),
-      h('div', { class: 'lp-m lp-aboutm' }, h('p', { class: 'lp-in lp-about' }, 'This tool is powered by the University of St. Gallen.', h('br'), 'It combines Swiss data, institutional sources, and AI to guide you through a more informed decision process about electric vehicles.')),
-      h('div', { class: 'lp-m lp-srcm' }, h('div', { class: 'lp-in' },   // 25 Nov: the chatbot question above the data sources
-        h('button', { class: 'linkbtn lp-why', type: 'button', onclick: () => whyNotChat() }, 'Better than ChatGPT?'), dataSources()))));
+        h('button', { class: 'lp-go', type: 'button', onclick: () => Landing.start() }, h('span', { class: 'lp-go-fill' }, h('span', null, 'Let\u2019s Find Out')),
+          // 30 Nov (Simone): the line round the button is four edges grown with transform (smooth on phones), not an SVG dash
+          ...['t', 'r', 'b', 'l'].map((k) => h('span', { class: 'lp-edge lp-edge-' + k, 'aria-hidden': 'true' })), frame)))),
+    // 30 Nov (Simone): who is behind it and the two links move to a footer at the bottom of the page
+    h('footer', { class: 'lp-foot' },
+      h('p', { class: 'lp-pow' }, 'Powered by the University of St. Gallen (HSG)'),
+      h('div', { class: 'lp-links' }, h('button', { class: 'linkbtn lp-why', type: 'button', onclick: () => whyNotChat() }, 'Better than ChatGPT?'), dataSources())));
 }
 /** Drag the grip of a picked topic to change the priority (finger or mouse). */
 function dragSort(box, items, onchange) {

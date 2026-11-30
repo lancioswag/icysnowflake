@@ -1849,6 +1849,12 @@ details.datasrc.lp-src > summary span { flex: none; }
 /* top bar: closer to the page behind it, still see-through and fixed */
 .nav, .nav.at-home { background: color-mix(in srgb, var(--bg) 18%, transparent) !important; }
 body::before { background: color-mix(in srgb, var(--bg) 18%, transparent) !important; }
+
+/* 30 Nov (Simone), round 4 */
+.main .home .bigtitle.hometitle, .home .bigtitle.hometitle { white-space: nowrap; max-width: none; font-size: clamp(26px, 8.3vw, 36px) !important; }
+.clsug { margin: 22px 0 6px; padding: 16px 0 0 !important; border-radius: 0 !important; background: none !important; border: 0 !important; border-top: 1px solid var(--line) !important; }
+.clsug ul { gap: 4px; }
+.clsug li { padding: 6px 0 !important; background: none !important; box-shadow: none !important; border-radius: 0 !important; }
 </style>
 <script>/* accent theme before first paint: ?theme=zurich|mbp|duo|pine|ink|petrol|blue */
 (function () { try { var q = new URLSearchParams(location.search).get('theme'); if (q) localStorage.setItem('bevnav.theme86', q); var t = localStorage.getItem('bevnav.theme86'); if (t && t !== 'blue') document.documentElement.setAttribute('data-accent', t); } catch (e) { } })();</script>
@@ -2387,7 +2393,7 @@ function render() {
   if (ui.assistantOpen) Assistant.afterRender();
   queueMicrotask(() => document.querySelectorAll('[data-chart]').forEach((el) => el._draw && el._draw()));
   const kind = ui.anim; ui.anim = null;
-  if (kind) Motion.enter(kind);
+  if (Landing._from && ui.view === 'home' && !ui.assistantOpen) Landing.arrive(); else if (kind) Motion.enter(kind);
   if (ui.view === 'landing' && !ui.assistantOpen) Landing.animate();
   Nav.afterRender();
 }
@@ -2547,7 +2553,37 @@ const Landing = {
     // 25 Nov (Simone): on a phone the app should fill the screen like an app. Android Chrome allows it after a tap; iPhone only from the home screen (manifest).
     const D = document.documentElement, standalone = matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;
     if (!standalone && matchMedia('(pointer: coarse)').matches && D.requestFullscreen && !document.fullscreenElement) D.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
-    go('home'); window.scrollTo({ top: 0 });
+    // 30 Nov (Simone): everything leaves except the name; after a short pause the name glides into the middle of the top bar,
+    // the topic page comes down from it and the icons slide out of it to the left and right, all at once.
+    const root = document.querySelector('.landing'), brand = root?.querySelector('.lp-brand');
+    if (Motion.off() || !brand) { go('home'); window.scrollTo({ top: 0 }); return; }
+    if (Landing._leaving) return; Landing._leaving = true;
+    const out = [...root.querySelectorAll('.lp-claim, .lp-qm, .lp-btnm'), document.querySelector('.lp-foot')].filter(Boolean);
+    const anims = out.map((el, i) => el.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(22px)' }],
+      { duration: 360, delay: i * 50, easing: 'cubic-bezier(.4,0,1,1)', fill: 'forwards' }));
+    Promise.all(anims.map((a) => a.finished)).catch(() => {}).then(() => setTimeout(() => {
+      Landing._leaving = false;
+      const r = brand.getBoundingClientRect(), ghost = brand.cloneNode(true);
+      Object.assign(ghost.style, { position: 'fixed', left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', margin: '0', zIndex: '60', pointerEvents: 'none' });
+      document.body.append(ghost); Landing._from = { r, ghost };
+      go('home');
+    }, 140));
+  },
+  arrive() {
+    const { r, ghost } = Landing._from; Landing._from = null;
+    const done = () => ghost.remove();
+    const bw = document.querySelector('.nav .navt .brand-word'); if (!bw) { done(); return Motion.enter('home'); }
+    const t = bw.getBoundingClientRect(), D = 760, E = 'cubic-bezier(.22,.8,.24,1)';
+    const dx = (r.left + r.width / 2) - (t.left + t.width / 2), dy = (r.top + r.height / 2) - (t.top + t.height / 2);
+    ghost.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${-dx}px, ${-dy}px)`, opacity: 0 }], { duration: D * .8, easing: E, fill: 'forwards' }).finished.then(done, done);
+    bw.animate([{ transform: `translate(${dx}px, ${dy}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: D, easing: E, fill: 'backwards' });
+    const cx = t.left + t.width / 2;
+    document.querySelectorAll('.nav .navl > *, .nav .navr > *').forEach((el) => { const b = el.getBoundingClientRect();
+      el.animate([{ transform: `translateX(${cx - (b.left + b.width / 2)}px) scale(.6)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: D, delay: 160, easing: E, fill: 'backwards' }); });
+    const main = document.getElementById('main');
+    [...main.querySelectorAll('.hook > *, .topicbtn, .cta > *')].filter((e) => e.getBoundingClientRect().top < innerHeight).slice(0, 10)
+      .forEach((el, i) => el.animate([{ opacity: 0, transform: 'translateY(-18px)' }, { opacity: 1, transform: 'none' }], { duration: 640, delay: 160 + i * 70, easing: E, fill: 'backwards' }));
+    const bub = document.querySelector('.bubble'); bub?.animate([{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'none' }], { duration: 480, delay: 700, easing: E, fill: 'backwards' });
   },
   /** The outline in real pixels, exactly on the button's edge (25 Nov: the outset frame was drawn crooked). */
   frame(btn) {
@@ -2734,9 +2770,9 @@ function trustBlock() {
 // 30 Nov (Simone): shorter titles and answers, no second line, no step counter; the old question 4 ("What would you need to feel
 // clearer about?") is now the postal code, so the topics that follow do not have to ask for it again.
 const COMPASS = [
-  { key: 'stage', title: 'What are you looking for?', options: [['curious', 'I am curious, but not looking to change yet'], ['considering', 'I am considering it, but something holds me back'], ['replacement', 'I may need to replace my car soon'], ['wait', 'I would rather wait for now'], ['no', 'I do not want to switch at the moment']] },
-  { key: 'protect', max: 2, title: 'What do you want to keep?', sub: 'Choose up to two.', options: [['ease', 'An easy routine'], ['freedom', 'Leaving whenever I want'], ['security', 'Financial security'], ['familiar', 'Driving the way I am used to'], ['enjoy', 'A car I enjoy'], ['independent', 'Deciding without pressure']] },
-  { key: 'hesitation', title: '\u2026but right now\u2026', options: [['uncertainty', 'I can\u2019t imagine how it could work'], ['loss', 'I could lose something I like about driving'], ['mistake', 'It could be too expensive'], ['timing', 'I need more time to decide'], ['fit', 'I don\u2019t know which car would suit me'], ['overload', 'I can\u2019t find neutral, reliable information'], ['none', 'I see no reason to change']] },
+  { key: 'stage', title: 'Where are you starting from?', options: [['curious', 'I am curious, but not looking to change yet'], ['considering', 'I am considering it, but something holds me back'], ['replacement', 'I may need to replace my car soon'], ['wait', 'I would rather wait for now'], ['no', 'I do not want to switch at the moment']] },
+  { key: 'protect', max: 2, title: 'What are you looking for?', sub: 'Choose up to two.', options: [['ease', 'An easy routine'], ['freedom', 'Going anywhere without planning'], ['security', 'Costs I can keep under control'], ['familiar', 'A car that fits how I drive today'], ['enjoy', 'A car I enjoy'], ['independent', 'Deciding without pressure']] },
+  { key: 'hesitation', title: '\u2026but electric right now\u2026', options: [['uncertainty', 'I can\u2019t imagine how it could work'], ['loss', 'I could lose something I like about driving'], ['mistake', 'It could be too expensive'], ['timing', 'I need more time to decide'], ['fit', 'I don\u2019t know which car would suit me'], ['overload', 'I can\u2019t find neutral, reliable information'], ['none', 'I see no reason to change']] },
   { key: 'support', max: 2, title: 'What could help you most?', sub: 'Choose up to two.', options: [['evidence', 'A clear and independent answer'], ['compare', 'Comparing switching and keeping my car'], ['experience', 'A test drive'], ['space', 'Time to decide'], ['peer', 'Talking to someone in my situation']] },
   { key: 'plz', data: true, title: 'Where do you live?', sub: 'Last one: for your electricity price and the charging stations near you.' },
 ];
@@ -2766,10 +2802,9 @@ function viewOrient() {
     const codes = compassCodes(a);
     return h('div', { class: 'flow' }, h('div', { class: 'qcard clarity' },
       h('h1', { class: 'qtitle' }, 'Your starting point'),
-      h('p', { class: 'cl-head' }, 'What you told us'),
       h('ul', { class: 'clist' },
         a.stage ? h('li', null, h('span', null, 'Where you are'), h('b', null, lab('stage', a.stage))) : null,
-        a.protect?.length ? h('li', null, h('span', null, 'What you want to keep'), h('b', null, a.protect.map((v) => lab('protect', v)).join('; '))) : null,
+        a.protect?.length ? h('li', null, h('span', null, 'What you are looking for'), h('b', null, a.protect.map((v) => lab('protect', v)).join('; '))) : null,
         a.hesitation ? h('li', null, h('span', null, 'What holds you back'), h('b', null, lab('hesitation', a.hesitation))) : null,
         a.support?.length ? h('li', null, h('span', null, 'What would help you'), h('b', null, a.support.map((v) => lab('support', v)).join('; '))) : null),
       h('div', { class: 'clsug' }, h('p', { class: 'clsug-h' }, icon('spark'), h('span', null, 'Our suggestion')), h('p', { class: 'clsug-t' }, 'Look at these topics first:'),

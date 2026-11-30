@@ -1855,6 +1855,14 @@ body::before { background: color-mix(in srgb, var(--bg) 18%, transparent) !impor
 .clsug { margin: 22px 0 6px; padding: 16px 0 0 !important; border-radius: 0 !important; background: none !important; border: 0 !important; border-top: 1px solid var(--line) !important; }
 .clsug ul { gap: 4px; }
 .clsug li { padding: 6px 0 !important; background: none !important; box-shadow: none !important; border-radius: 0 !important; }
+
+/* 30 Nov (Simone), round 5: the name in the top bar is the start-page name with the letters closer, so the start transition lands on it exactly */
+.nav .navt .brand-word { text-transform: uppercase; font-size: 13px; font-weight: 800; letter-spacing: .14em; color: var(--accent); gap: 7px; padding-left: .14em; }
+.nav .navt .brand-word svg { width: 20px; height: 20px; }
+/* chat bubble a little smaller and lower */
+.bubble { width: 52px !important; height: 52px !important; bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important; }
+.bubble svg { width: 24px; height: 24px; }
+.bubble.up { bottom: calc(92px + env(safe-area-inset-bottom, 0px)) !important; }
 </style>
 <script>/* accent theme before first paint: ?theme=zurich|mbp|duo|pine|ink|petrol|blue */
 (function () { try { var q = new URLSearchParams(location.search).get('theme'); if (q) localStorage.setItem('bevnav.theme86', q); var t = localStorage.getItem('bevnav.theme86'); if (t && t !== 'blue') document.documentElement.setAttribute('data-accent', t); } catch (e) { } })();</script>
@@ -2429,6 +2437,8 @@ function renderTopbar() {
 /** Floating chat button, bottom right (Simone 19.11); sits above the sticky button bar on question pages. */
 function renderBubble() {
   if (ui.assistantOpen || ['loading', 'batch', 'error', 'mail'].includes(ui.view)) return null;
+  // 30 Nov (Simone): on the topic page the bubble sat on top of "Tell us in your own words", which opens the same chat: there the tile is the way in
+  if (['home', 'topics'].includes(ui.view)) return null;
   return h('button', { class: 'bubble' + (['question', 'edit'].includes(ui.view) ? ' up' : ''), type: 'button', 'aria-label': 'Open assistant', onclick: () => Assistant.open() }, icon('chat'));
 }
 /** 24 Nov (Christian C02, Simone): the chatbot comparison as a small pop-up from the footer; the page behind is blurred. */
@@ -2591,15 +2601,15 @@ const Landing = {
     const tl = [...tn.textContent].map((c) => { const s = document.createElement('span'); s.textContent = c; holder.append(s); return s; });
     tn.replaceWith(holder);
     const D = 1600, E = 'cubic-bezier(.45,0,.2,1)', OUT = 'cubic-bezier(.2,.7,.2,1)', bcs = getComputedStyle(holder), ft = parseFloat(bcs.fontSize), tcol = bcs.color;
-    const fade = [{ opacity: 0 }, { opacity: 0, offset: .88 }, { opacity: 1 }];
+    const fade = [{ opacity: 0 }, { opacity: 0, offset: .999 }, { opacity: 1 }];   // same letters: swap only when the copy has landed
     g.letters.forEach((L, i) => { if (!L || !tl[i]) return;
       const t = tl[i].getBoundingClientRect(), k = ft / L.fs;
       const dx = t.left - L.r.left, dy = (t.top + t.height / 2) - (L.r.top + L.r.height * k / 2);
-      L.el.animate([{ transform: 'none', color: L.el.style.color, opacity: 1 }, { opacity: 1, offset: .88 }, { transform: `translate(${dx}px, ${dy}px) scale(${k})`, color: tcol, opacity: 0 }], { duration: D, easing: E, fill: 'forwards' });
+      L.el.animate([{ transform: 'none', color: L.el.style.color }, { transform: `translate(${dx}px, ${dy}px) scale(${k})`, color: tcol }], { duration: D, easing: E, fill: 'forwards' });
       tl[i].animate(fade, { duration: D, easing: E, fill: 'backwards' });
     });
     const mk = bw.querySelector('svg'), mt = mk.getBoundingClientRect(), mk0 = g.mark.r, km = mt.width / mk0.width;
-    g.mark.el.animate([{ transform: 'none', opacity: 1 }, { opacity: 1, offset: .88 }, { transform: `translate(${mt.left - mk0.left}px, ${mt.top - mk0.top}px) scale(${km})`, opacity: 0 }], { duration: D, easing: E, fill: 'forwards' })
+    g.mark.el.animate([{ transform: 'none' }, { transform: `translate(${mt.left - mk0.left}px, ${mt.top - mk0.top}px) scale(${km})` }], { duration: D, easing: E, fill: 'forwards' })
       .finished.then(() => g.wrap.remove(), () => g.wrap.remove());
     mk.animate(fade, { duration: D, easing: E, fill: 'backwards' });
     // icons slide out of the name to the left and right, the page comes down from it, slowly one after the other

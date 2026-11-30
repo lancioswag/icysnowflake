@@ -2565,20 +2565,18 @@ function viewLanding() {
   const frame = document.createElementNS(NS, 'svg'); frame.setAttribute('class', 'lp-frame'); frame.setAttribute('aria-hidden', 'true'); frame.setAttribute('preserveAspectRatio', 'none');
   for (const c of ['lp-line-draw', 'lp-line-hover']) { const r = document.createElementNS(NS, 'rect'); r.setAttribute('class', c); frame.append(r); }
   const line = (kids) => h('span', { class: 'lp-line', 'aria-hidden': 'true' }, h('span', { class: 'lp-word' }, ...kids));
-  // 26 Nov (Christian, slide 3): the user's purpose first (60 % potential: people open to it but not yet decided), the trust
-  // claim smaller and below, then the button "Find my options". Name "Electric Car Explorer" is Christian's proposal: decision for Simone.
-  // "No personal data stored" is not used: answers go to n8n for the calculation and n8n keeps its executions (see the audit).
-  return h('div', { class: 'landing lp7' },
-    h('div', { class: 'lp-mask' }, h('div', { class: 'lp-brand' }, brandMark(), h('span', null, 'ELECTRIC CAR EXPLORER'))),
+  // 30 Nov (Simone): back to the 25 Nov start page (Christian's purpose-first version of 26 Nov removed).
+  // 25 Nov (Simone): claim, the question right under it, the button, then who is behind it and the sources
+  return h('div', { class: 'landing' },
+    h('div', { class: 'lp-mask' }, h('div', { class: 'lp-brand' }, brandMark(), h('span', null, 'BEV NAVIGATOR'))),
     h('div', { class: 'lp-body' },
-      h('h1', { class: 'lp-claim lp-claim7', 'aria-label': 'Is now the right time for me to go electric?' },
-        line(['Is now the']), line(['right time for me']), line(['to go electric?'])),
-      h('div', { class: 'lp-m lp-qm' }, h('p', { class: 'lp-q-in lp-in lp-q7' }, 'Discover how an all-electric car could fit your life and budget, with clear answers on costs, charging and everyday driving.')),
+      h('h1', { class: 'lp-claim', 'aria-label': 'Better data. Neutral. Swiss.' },
+        line(['Better data']), line(['Neutral']), line([h('span', { class: 'lp-swiss' }, 'Swiss'), h('span', { class: 'lp-flag' })])),
+      h('div', { class: 'lp-m lp-qm' }, h('p', { class: 'lp-q-in lp-in' }, h('span', null, 'Should you keep your car or'), h('span', null, 'switch to an electric vehicle?'))),
       // 25 Nov (Simone): the button comes last in the sequence, but stays where it is in the layout
       h('div', { class: 'lp-m lp-btnm' }, h('div', { class: 'lp-in lp-btn-in' },
-        h('button', { class: 'lp-go', type: 'button', onclick: () => Landing.start() }, h('span', { class: 'lp-go-fill' }, h('span', null, 'Find my options')), frame))),
-      h('div', { class: 'lp-m lp-aboutm' }, h('p', { class: 'lp-in lp-trust' }, h('b', null, 'Independent'), h('span', { class: 'dot', 'aria-hidden': 'true' }, '\u00b7'), h('b', null, 'Developed in Switzerland'), h('span', { class: 'dot', 'aria-hidden': 'true' }, '\u00b7'), h('b', null, 'No sign\u2011up needed'),
-        h('br'), 'A project of the University of St. Gallen (HSG). It sells nothing.')),
+        h('button', { class: 'lp-go', type: 'button', onclick: () => Landing.start() }, h('span', { class: 'lp-go-fill' }, h('span', null, 'Let\u2019s Find Out')), frame))),
+      h('div', { class: 'lp-m lp-aboutm' }, h('p', { class: 'lp-in lp-about' }, 'This tool is powered by the University of St. Gallen.', h('br'), 'It combines Swiss data, institutional sources, and AI to guide you through a more informed decision process about electric vehicles.')),
       h('div', { class: 'lp-m lp-srcm' }, h('div', { class: 'lp-in' },   // 25 Nov: the chatbot question above the data sources
         h('button', { class: 'linkbtn lp-why', type: 'button', onclick: () => whyNotChat() }, 'Better than ChatGPT?'), dataSources()))));
 }

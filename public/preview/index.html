@@ -1818,26 +1818,37 @@ details.datasrc.lp-src > summary span { flex: none; }
   background: #fff; color: #b42318; border: 1px solid rgba(180,35,24,.28); border-radius: 999px; box-shadow: 0 1px 3px rgba(16,41,75,.06); }
 .btn.delbtn svg { width: 17px; height: 17px; color: currentColor; }
 .btn.delbtn:hover { background: #fff5f4; border-color: rgba(180,35,24,.45); }
-/* chosen and blue buttons: raised, not pressed into the page */
-.choice[aria-pressed="true"], .tile-opt[aria-pressed="true"] {
-  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 82%, #fff) 0%, var(--accent) 100%) !important; border-color: var(--accent) !important;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.28), 0 6px 14px color-mix(in srgb, var(--accent) 30%, transparent), 0 1px 2px rgba(16,41,75,.18) !important; transform: none !important; }
-.btn.primary, .btn.primary:hover { background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 82%, #fff) 0%, var(--accent) 100%) !important;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.28), 0 8px 18px color-mix(in srgb, var(--accent) 30%, transparent), 0 1px 2px rgba(16,41,75,.18) !important; }
-.btn.primary:hover { filter: brightness(1.04); }
-.btn.primary:active { transform: translateY(1px); box-shadow: inset 0 1px 0 rgba(255,255,255,.2), 0 3px 8px color-mix(in srgb, var(--accent) 30%, transparent) !important; }
-.btn.primary[disabled] { background: #c9d8f2 !important; box-shadow: none !important; }
-/* Keep it short: answers two by two */
+/* blue buttons flat like the chat bubble (one colour, soft shadow underneath); chosen answers lift up, they are not pressed in */
+.choice[aria-pressed="true"], .tile-opt[aria-pressed="true"] { background: var(--accent) !important; border-color: var(--accent) !important;
+  box-shadow: 0 6px 14px color-mix(in srgb, var(--accent) 30%, transparent) !important; transform: translateY(-1px) !important; }
+.btn.primary, .btn.primary:hover { background: var(--accent) !important; border-color: var(--accent) !important; box-shadow: 0 8px 18px color-mix(in srgb, var(--accent) 30%, transparent) !important; }
+.btn.primary:hover { background: var(--accent-hover) !important; }
+.btn.primary:active { transform: scale(.98); box-shadow: 0 4px 10px color-mix(in srgb, var(--accent) 30%, transparent) !important; }
+.btn.primary[disabled] { background: #c9d8f2 !important; border-color: #c9d8f2 !important; box-shadow: none !important; }
+/* Keep it short */
 .compassq .qtitle { margin-bottom: 18px; }
 .compassq .qsub { margin: -8px 0 18px; }
-.choice-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.choice-grid .choice { min-height: 84px; margin: 0; padding: 12px 12px; display: flex; align-items: center; justify-content: center; text-align: center; }
-.choice-grid .choice .ct b { font-size: 15px; line-height: 1.3; font-weight: 700; }
-.choice-grid .choice:last-child:nth-child(odd) { grid-column: 1 / -1; min-height: 64px; }
-.clsug { margin: 18px 0 4px; }
-.clsug p { margin: 0 0 8px; font-size: 14px; color: var(--muted); }
-.clsug ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
-.clsug li { font-weight: 700; font-size: 17px; color: var(--ink); }
+.cl-head { margin: 6px 0 4px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.clsug { margin: 22px 0 6px; padding: 16px 16px 14px; border-radius: 18px; background: var(--accent-soft); border: 1px solid var(--accent-line); }
+.clsug-h { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+.clsug-h svg { width: 16px; height: 16px; }
+.clsug-t { margin: 6px 0 10px; font-size: 15px; color: var(--ink-2); }
+.clsug ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.clsug li { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: #fff; font-weight: 700; font-size: 16px; color: var(--ink); box-shadow: 0 1px 3px rgba(16,41,75,.08); }
+.clsug li svg { width: 20px; height: 20px; color: var(--accent); flex: none; }
+/* home: the actions as tiles, two by two */
+.home .cta.tiles { display: grid !important; grid-template-columns: 1fr 1fr; gap: 10px; }
+.home .cta.tiles > .btn.block, .home .cta.tiles > .talk { flex-direction: column !important; align-items: center !important; justify-content: center !important; gap: 8px; width: auto; margin: 0 !important;
+  min-height: 112px; padding: 14px 10px !important; text-align: center !important; line-height: 1.25; white-space: normal; }
+.home .cta.tiles > .btn.block svg, .home .cta.tiles > .talk svg { width: 24px; height: 24px; margin: 0 !important; flex: none; }
+.home .cta.tiles.odd > :first-child { grid-column: 1 / -1; flex-direction: row !important; min-height: 64px; }
+.home .cta.tiles > .start-fresh { grid-column: 1 / -1; justify-self: center; margin-top: 8px !important; }
+/* footers: links one under the other, centred */
+.sitefoot .sf-links .fblink { padding: 2px 0 !important; }
+.sitefoot .sf-links, .lp-links { flex-direction: column; align-items: center; row-gap: 2px; }
+/* top bar: closer to the page behind it, still see-through and fixed */
+.nav, .nav.at-home { background: color-mix(in srgb, var(--bg) 18%, transparent) !important; }
+body::before { background: color-mix(in srgb, var(--bg) 18%, transparent) !important; }
 </style>
 <script>/* accent theme before first paint: ?theme=zurich|mbp|duo|pine|ink|petrol|blue */
 (function () { try { var q = new URLSearchParams(location.search).get('theme'); if (q) localStorage.setItem('bevnav.theme86', q); var t = localStorage.getItem('bevnav.theme86'); if (t && t !== 'blue') document.documentElement.setAttribute('data-accent', t); } catch (e) { } })();</script>
@@ -2496,11 +2507,11 @@ function viewTopics() {
       h('p', { class: 'picksub' }, 'Choose one or more topics.')),
     h('section', { class: 'pick', 'aria-label': 'Topics' }, list,
       null),   // 23 Nov: no instruction text; the keys show what to do
-    h('div', { class: 'cta' },
+    h('div', { class: 'cta tiles' + (anyDone ? '' : ' odd') },   // 30 Nov (Simone): the four actions as tiles, two by two
       // 25 Nov: back with saved results, the main button opens them; checking again is the second one
       allDone ? h('button', { class: 'btn primary block', type: 'button', onclick: () => go('summary') }, icon('list'), h('span', null, 'Your results')) : null,
       h('button', { class: 'btn block' + (allDone ? '' : ' primary'), type: 'button', onclick: () => (!sel.length ? startQuick() : allDone ? recalcTopics(sel) : startQueue(sel)) },
-        allDone ? icon('refresh') : null, h('span', null, !sel.length ? 'Check all topics' : allDone ? 'Check again' : 'Check topics')),
+        icon(allDone ? 'refresh' : 'arrow'), h('span', null, !sel.length ? 'Check all topics' : allDone ? 'Check again' : 'Check topics')),
       anyDone && !allDone ? h('button', { class: 'btn block', type: 'button', onclick: () => go('summary') }, icon('list'), h('span', null, 'Your results')) : null,
       h('button', { class: 'btn block compassbtn', type: 'button', onclick: () => { ui.compassStep = 0; go('orient'); } }, icon('skip'), h('span', null, 'Keep it short with 5 questions')),
       h('button', { class: 'linkbtn talk', type: 'button', onclick: () => Assistant.open() }, icon('chat'), h('span', null, 'Tell us in your own words')),
@@ -2723,11 +2734,11 @@ function trustBlock() {
 // 30 Nov (Simone): shorter titles and answers, no second line, no step counter; the old question 4 ("What would you need to feel
 // clearer about?") is now the postal code, so the topics that follow do not have to ask for it again.
 const COMPASS = [
-  { key: 'stage', title: 'What are you looking for?', options: [['curious', 'Just curious for now'], ['considering', 'Interested, but something holds me back'], ['replacement', 'My car needs replacing soon'], ['wait', 'I would rather wait'], ['no', 'Not switching right now']] },
-  { key: 'protect', max: 2, title: 'What do you want to keep?', sub: 'Choose up to two.', options: [['ease', 'An easy routine'], ['freedom', 'Leaving whenever I want'], ['security', 'Financial security'], ['familiar', 'Knowing what to expect'], ['enjoy', 'A car I enjoy'], ['independent', 'Deciding without pressure']] },
+  { key: 'stage', title: 'What are you looking for?', options: [['curious', 'I am curious, but not looking to change yet'], ['considering', 'I am considering it, but something holds me back'], ['replacement', 'I may need to replace my car soon'], ['wait', 'I would rather wait for now'], ['no', 'I do not want to switch at the moment']] },
+  { key: 'protect', max: 2, title: 'What do you want to keep?', sub: 'Choose up to two.', options: [['ease', 'An easy routine'], ['freedom', 'Leaving whenever I want'], ['security', 'Financial security'], ['familiar', 'Driving the way I am used to'], ['enjoy', 'A car I enjoy'], ['independent', 'Deciding without pressure']] },
   { key: 'hesitation', title: '\u2026but right now\u2026', options: [['uncertainty', 'I can\u2019t imagine how it could work'], ['loss', 'I could lose something I like about driving'], ['mistake', 'It could be too expensive'], ['timing', 'I need more time to decide'], ['fit', 'I don\u2019t know which car would suit me'], ['overload', 'I can\u2019t find neutral, reliable information'], ['none', 'I see no reason to change']] },
-  { key: 'plz', data: true, title: 'Where do you live?' },
-  { key: 'support', max: 2, title: 'What would help you most?', sub: 'Choose up to two.', options: [['evidence', 'A clear and independent answer'], ['compare', 'Comparing switching and keeping my car'], ['experience', 'A test drive'], ['space', 'Time to decide'], ['peer', 'Talking to someone in my situation']] },
+  { key: 'support', max: 2, title: 'What could help you most?', sub: 'Choose up to two.', options: [['evidence', 'A clear and independent answer'], ['compare', 'Comparing switching and keeping my car'], ['experience', 'A test drive'], ['space', 'Time to decide'], ['peer', 'Talking to someone in my situation']] },
+  { key: 'plz', data: true, title: 'Where do you live?', sub: 'Last one: for your electricity price and the charging stations near you.' },
 ];
 const COMPASS_COND = {
   uncertainty: [['daily', 'Whether it fits my routine without extra effort', ['B1', 'B2']], ['exception', 'What happens on a long or unusual trip', ['B1', 'B4']], ['charging', 'Where and how I would charge', ['B2']]],
@@ -2755,12 +2766,14 @@ function viewOrient() {
     const codes = compassCodes(a);
     return h('div', { class: 'flow' }, h('div', { class: 'qcard clarity' },
       h('h1', { class: 'qtitle' }, 'Your starting point'),
+      h('p', { class: 'cl-head' }, 'What you told us'),
       h('ul', { class: 'clist' },
         a.stage ? h('li', null, h('span', null, 'Where you are'), h('b', null, lab('stage', a.stage))) : null,
         a.protect?.length ? h('li', null, h('span', null, 'What you want to keep'), h('b', null, a.protect.map((v) => lab('protect', v)).join('; '))) : null,
         a.hesitation ? h('li', null, h('span', null, 'What holds you back'), h('b', null, lab('hesitation', a.hesitation))) : null,
         a.support?.length ? h('li', null, h('span', null, 'What would help you'), h('b', null, a.support.map((v) => lab('support', v)).join('; '))) : null),
-      h('div', { class: 'clsug' }, h('p', null, 'We suggest you look at'), h('ul', null, codes.map((c) => h('li', null, BARRIERS[c].title)))),
+      h('div', { class: 'clsug' }, h('p', { class: 'clsug-h' }, icon('spark'), h('span', null, 'Our suggestion')), h('p', { class: 'clsug-t' }, 'Look at these topics first:'),
+        h('ul', null, codes.map((c) => h('li', null, icon(TOPIC_ICON[c] || 'arrow'), h('span', null, BARRIERS[c].title))))),
       h('div', { class: 'qnav' },
         h('button', { class: 'btn primary block with-icon', type: 'button', onclick: () => { saveStore(); startQueue(codes); } }, h('span', null, `Start with ${BARRIERS[codes[0]].title}`)),
         h('button', { class: 'linkbtn', type: 'button', onclick: () => { ui.compassStep = 0; render(); } }, 'Change my answers'))));
@@ -2781,9 +2794,9 @@ function viewOrient() {
   return h('div', { class: 'flow' }, h('div', { class: 'qcard compassq' },
     h('h1', { class: 'qtitle' }, st.title), st.sub ? h('p', { class: 'qsub' }, st.sub) : null,
     st.data ? h('div', { class: 'qpart' }, BLOCKS[1].render(store.profile)) :
-    h('div', { class: 'choice-grid' }, opts.map(([k, t]) => {
+    h('div', { class: 'choice-list' }, opts.map(([k, t]) => {
       const on = st.max ? (val || []).includes(k) : val === k;
-      return h('button', { class: 'choice' + (st.max ? ' multi' : ''), type: 'button', 'aria-pressed': String(on), onclick: () => pick(k) }, h('span', { class: 'ct' }, h('b', null, t)));
+      return h('button', { class: 'choice' + (st.max ? ' multi' : ''), type: 'button', 'aria-pressed': String(on), onclick: () => pick(k) }, st.max ? h('span', { class: 'mark' }) : null, h('span', { class: 'ct' }, h('b', null, t)));
     })),
     h('div', { class: 'qnav' },
       h('button', { class: 'btn primary block with-icon', type: 'button', onclick: () => step(1) }, h('span', null, i === COMPASS.length - 1 ? 'See my starting point' : 'Continue')))));

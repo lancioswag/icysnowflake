@@ -1,0 +1,19 @@
+T (preview sandbox) vs D (live) – node-by-node comparison, export of 1 Dec 2026 ~21:00
+Normalised before comparing: schema prefix (bevtest. / public.), sub-workflow ids (T id -> D id), node labels of sub-workflow calls.
+
+T – API Navigator  vs  D – API Navigator: differs in Test run (form), Test summary, Webhook navigator v2
+T – Module – Alternatives  vs  D – Module – Alternatives: identical
+T – Module – Charging  vs  D – Module – Charging: identical
+T – Module – Trips  vs  D – Module – Trips: identical
+T – Module – Vehicle choice  vs  D – Module – Vehicle choice: differs in Class catalogue
+T – Page – B1 Range  vs  D – Page – B1 Range: identical
+T – Page – B2 Charging  vs  D – Page – B2 Charging: identical
+T – Page – B3 Costs  vs  D – Page – B3 Costs: identical
+T – Page – B4 Choosing the car  vs  D – Page – B4 Choosing the car: identical
+T – Page – B6 Battery & resale  vs  D – Page – B6 Battery & resale: identical
+T – Page – B7 Ecology  vs  D – Page – B7 Ecology: differs in Get vehicle classes
+T – Tool – SQL (sandbox only, run by hand): test only, no D copy (by design)
+T – Train fares (OJP Fare): test only, no D copy (by design)
+
+Expected differences: API Navigator = webhook path (navigator-test vs navigator-claude), "Test run (form)" path and the debug node "Test summary";
+Vehicle choice / B7 = one comment ("T sandbox"). All calculation nodes are identical.

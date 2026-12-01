@@ -2117,6 +2117,11 @@ details.fold > ul { margin-top: 14px; }
 .evline.n3, .evline.n4, .evline.n5 { flex-direction: column; align-items: stretch !important; }
 .evline.n3 .evc, .evline.n4 .evc, .evline.n5 .evc { flex: none; }
 .evline.n3 .evvs, .evline.n4 .evvs, .evline.n5 .evvs { text-align: center; }
+.otypes { display: grid; gap: 12px; }
+.otype { border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; background: var(--card, #fff); display: grid; gap: 2px; }
+.otype .ohead { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+.otype .ohead .carsvg { height: 26px; width: auto; }
+.otype .btn { justify-self: start; margin-top: 8px; }
 </style>
 <script>/* accent theme before first paint: ?theme=zurich|mbp|duo|pine|ink|petrol|blue */
 (function () { try { var q = new URLSearchParams(location.search).get('theme'); if (q) localStorage.setItem('bevnav.theme86', q); var t = localStorage.getItem('bevnav.theme86'); if (t && t !== 'blue') document.documentElement.setAttribute('data-accent', t); } catch (e) { } })();</script>
@@ -5199,6 +5204,16 @@ function renderB4(r) {
     usedWanted ? frow('Used price, about 4 years old', `from about ${fmt.chf100(minPrice(sel))}` + (overBudget(sel) ? ' ⚠' : ''), overBudget(sel) ? 'warn' : null)
       : frow('New price', fmt.band(sel.price_band_chf) + (overBudget(sel) ? ' ⚠' : ''), overBudget(sel) ? 'warn' : null),
     budgetLine(sel)) : null;
+  // 1 Dec (Simone): the other types you picked, each with its smallest class for your trips
+  const others = sel ? opts.filter((o) => SIZE_OF(o.class_id) !== SIZE_OF(sel.class_id) && (store.evSizes || []).concat(store.profile.target_ev?.size || []).includes(SIZE_OF(o.class_id)))
+    .filter((o, i, a) => a.findIndex((x) => SIZE_OF(x.class_id) === SIZE_OF(o.class_id)) === i) : [];
+  const otherCards = others.length ? h('section', { class: 'rsec' }, h('h2', null, 'The other types you picked'),
+    h('div', { class: 'otypes' }, others.map((o) => h('div', { class: 'otype' },
+      h('div', { class: 'ohead' }, h('span', { class: 'carpic sz-' + SIZE_OF(o.class_id) }, carSvg(o.class_id)), h('b', null, SIZE_NAME[SIZE_OF(o.class_id)])),
+      frow('Range', `${fmt.n(o.min_wltp_km)}+ km`),
+      frow('Driving days', days(o)),
+      usedWanted ? frow('Used price', `from about ${fmt.chf100(minPrice(o))}`, overBudget(o) ? 'warn' : null) : frow('New price', fmt.band(o.price_band_chf), overBudget(o) ? 'warn' : null),
+      o.class_id === mineId ? null : h('button', { class: 'btn small ghost', type: 'button', onclick: () => chooseClass(o.class_id) }, 'Make this my choice'))))) : null;
   // 25 Nov (Christian): say which limit applies and, if nothing of your type fits it, why and what would
   function budgetLine(o) {
     const B = budget(); if (B.max == null) return null;
@@ -5222,7 +5237,7 @@ function renderB4(r) {
       ? `You chose ${aT(SIZE_NAME[tgtSize])}. Seats and trips alone would need only ${aT(SIZE_NAME[SIZE_OF(sel.class_id)])}; a bigger car still makes sense for luggage, comfort or towing.`
       : `You chose ${aT(SIZE_NAME[tgtSize])}, but your seats or trips need ${aT(SIZE_NAME[SIZE_OF(sel.class_id)])}.`)) : null;
   const sections = [
-    pick, sizeNote,
+    pick, sizeNote, otherCards,
     h('section', { class: 'rsec' }, h('h2', null, 'Compare the car classes'),
       table,
       null),
@@ -5235,7 +5250,7 @@ function renderB4(r) {
       : { value: SIZE_NAME[SIZE_OF(sel.class_id)] || 'Electric car', label: `${fmt.n(sel.min_wltp_km)}+ km range`, sub: sel.ev_days === sel.total_days ? 'covers all your driving days' : `covers ${fmt.n(sel.ev_days)} of ${fmt.n(sel.total_days)} driving days` }) : null,
     statement: r.no_option ? 'No electric car can do all the trips you need on its own yet.' : sel ? `A ${clsLong(sel.class_id)} does ${fmt.n(sel.ev_days)} of your ${fmt.n(sel.total_days)} driving days.` : 'Your EV options',
     detail: sel ? (sel.ev_days === sel.total_days ? 'No other car is needed for your trips.' : `For the rest: ${Object.entries(sel.bridging_days || {}).filter(([, v]) => v).map(([k, v]) => `${fmt.n(v)} day${v === 1 ? '' : 's'} ${MODE_TXT[k]?.toLowerCase()}`).join(', ')}.`) : null,
-    sections,
+    sections, topN: Math.max(1, [pick, sizeNote, otherCards].filter(Boolean).length),
     actions: [
       sel ? { icon: 'copy', title: 'Copy your requirements for the dealer', run: () => copyText(dealer) } : null,
       { icon: 'calc', title: 'Compare the cost with your car', desc: 'Costs uses these options and their plan for other trips.', to: 'B3', run: () => startBarrier('B3') },

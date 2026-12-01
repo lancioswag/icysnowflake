@@ -2094,6 +2094,28 @@ details.fold > ul { margin-top: 14px; }
 .b7tot .flabel { margin-bottom: 2px; }
 .tlist.roomy2 .trow { padding: 14px 0 !important; }
 .as-row .s { margin-top: 6px !important; }
+
+/* 1 Dec (Simone), round 10 */
+.clstiles.three { grid-template-columns: repeat(3, 1fr); }
+.clstile .carpic { display: block; width: 56px; height: 30px; margin-bottom: 4px; }
+.clstile .carpic svg { width: 100%; height: 100%; }
+.clstile[aria-pressed="true"] .carpic svg { filter: brightness(0) invert(1); }
+.evline { display: flex !important; flex-wrap: wrap; align-items: stretch !important; justify-content: center; gap: 8px !important; margin: 6px 0 18px !important; }
+.evline .evc { flex: 1 1 0; min-width: 100px; display: flex !important; align-items: center; justify-content: center; text-align: center !important; padding: 14px 12px !important;
+  background: var(--surface) !important; border: 1.5px solid var(--line-2); border-radius: 14px !important; box-shadow: 0 2px 0 var(--line-2); }
+.evline .evc.ev { border-color: var(--accent-line); background: var(--accent-soft) !important; }
+.evline .evc b { font-size: 14.5px !important; line-height: 1.3; color: var(--ink); }
+.evline .evvs { align-self: center; font-size: 12px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.assumlink.warn { color: var(--warn, #b54708); }
+/* sources: even more air */
+.as-row { padding: 18px 0 !important; line-height: 1.55; }
+.as-row .s { margin-top: 8px !important; }
+.as-row.long .v, .as-row.long .vbtn { line-height: 1.6; margin-top: 4px; }
+
+.evline.n2 { flex-wrap: nowrap; }
+.evline.n3, .evline.n4, .evline.n5 { flex-direction: column; align-items: stretch !important; }
+.evline.n3 .evc, .evline.n4 .evc, .evline.n5 .evc { flex: none; }
+.evline.n3 .evvs, .evline.n4 .evvs, .evline.n5 .evvs { text-align: center; }
 </style>
 <script>/* accent theme before first paint: ?theme=zurich|mbp|duo|pine|ink|petrol|blue */
 (function () { try { var q = new URLSearchParams(location.search).get('theme'); if (q) localStorage.setItem('bevnav.theme86', q); var t = localStorage.getItem('bevnav.theme86'); if (t && t !== 'blue') document.documentElement.setAttribute('data-accent', t); } catch (e) { } })();</script>
@@ -2515,6 +2537,7 @@ async function calculate(code, opts = {}) {
   store.results[code] = { response: resp, request_id: requestId, at: new Date().toISOString(), session: clone(store.session), sig: inputSig(store.profile, code) };
   if (!store.visited.includes(code)) store.visited.push(code);
   saveStore(); saveResults();
+  if (code === 'B3' && ui.thenSummary) { ui.thenSummary = false; saveResults?.(); go('summary'); return; }
   ui.view = 'result'; if (ui.resultOf !== code) { ui.b3N = null; ui.b6Y = null; ui.b7 = null; } else if (!opts.keepView) ui.b7 = null; ui.resultOf = code;
   ui.anim = 'result';
   render();
@@ -2583,7 +2606,10 @@ function nextBarrier(code) {
   if (code === 'B2' && (store.results.B2?.session?.charging_interest || []).some((x) => x !== 'everyday')) list.push('B4');
   return list.find((c) => !store.visited.includes(c)) || null;
 }
-function go(view) { if (ui.view === 'loading' || ui.view === 'batch') { store.rev++; inflight?.abort(); } if (view !== 'result') ui.editOpen = null; ui.view = view; ui.anim = { home: 'home', topics: 'home', summary: 'summary', orient: 'question', settings: 'question', reset: 'question' }[view] || 'soft'; render(); window.scrollTo({ top: 0 }); }
+function go(view) {
+  // 1 Dec (Simone): going to the Summary without the costs asks the cost questions first (once a session), then shows the Summary
+  if (view === 'home') ui.thenSummary = false;
+  if (view === 'summary' && !store.results.B3 && !ui.costsAsked && Object.keys(store.results).some((c) => c !== 'B6')) { ui.costsAsked = true; ui.thenSummary = true; startBarrier('B3'); return; } if (ui.view === 'loading' || ui.view === 'batch') { store.rev++; inflight?.abort(); } if (view !== 'result') ui.editOpen = null; ui.view = view; ui.anim = { home: 'home', topics: 'home', summary: 'summary', orient: 'question', settings: 'question', reset: 'question' }[view] || 'soft'; render(); window.scrollTo({ top: 0 }); }
 
 /* ---------- history: back = the page you saw before (also the phone's back gesture) ---------- */
 const Nav = {
@@ -3821,16 +3847,20 @@ const CARS = {
   versions(b, m) { if (CARS.data) return CARS.data[`${b}|${m}`] || null; if (!CARS.p) CARS.p = fetch('/cars.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({})).then((d) => { CARS.data = d; if (ui.view === 'question' || ui.view === 'edit' || ui.editOpen) render(); }); return undefined; },
 };
 const numOk = (n) => { const A = TAS.numbers(); return /^[0-9A-Z]{6}$/.test(n || '') && (!A || A.has(n)); };
+/** Full names of brands that the type-approval list writes with initials or in another form (keys and values without spaces). */
+const BRAND_FULL = { VOLKSWAGEN: ['VW'], BAYERISCHEMOTORENWERKE: ['BMW'], MORRISGARAGES: ['MG'], DSAUTOMOBILES: ['DS'], BUILDYOURDREAMS: ['BYD'],
+  GUANGZHOU: ['GAC'], DONGFENG: ['DFM', 'DFSK', 'DONGFENG'], JIANGHUAI: ['JAC'], LONDONTAXI: ['LTI'], LEVC: ['LTI'], MERCEDES: ['MERCEDESBENZ', 'MERCEDESAMG'],
+  AMG: ['MERCEDESAMG'], KGM: ['KGMOBILITY'], SSANGYONG: ['KGMOBILITY', 'SSANGYONG'], SMART: ['SMART', 'MICROCOMPACTCAR'], CHEVY: ['CHEVROLET'], MOTORS: ['GENERALMOTORS'] };
 /** Searchable dropdown: text input + list of options; pick() gets the chosen value. */
 function combo(id, label, options, value, onpick, placeholder, disabled) {
   const inp = h('input', { class: 'input search', id, value: value || '', placeholder, autocomplete: 'off', 'aria-label': label, disabled, role: 'combobox', 'aria-expanded': 'false' });
   const list = h('div', { class: 'suggest combo', role: 'listbox' }); list.hidden = true;
   const fill = (all) => {
-    const norm = (t) => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+    // 1 Dec (Simone): accents, spaces and hyphens do not matter ("mclaren", "rolls-royce"), and brands known by their initials
+    // are found by their full name too ("Volkswagen" finds VW, "Morris Garages" finds MG)
+    const norm = (t) => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9]/g, '');
     const q = all ? '' : norm(inp.value.trim());
-    // 1 Dec (Simone): "Volkswagen" finds VW
-    const ALIAS = { VOLKSWAGEN: 'VW', 'MERCEDES BENZ': 'MERCEDES-BENZ', CHEVY: 'CHEVROLET', 'LAND ROVER': 'LAND ROVER', BMW: 'BMW' };
-    const al = q.length >= 3 ? Object.entries(ALIAS).filter(([k]) => k.startsWith(q) || q.startsWith(k)).map(([, v]) => v) : [];
+    const al = q.length >= 3 ? Object.entries(BRAND_FULL).filter(([k]) => k.startsWith(q) || q.startsWith(k)).flatMap(([, v]) => v) : [];
     const hits = options.filter((o) => !q || norm(o).includes(q) || al.includes(norm(o))).sort((a, b) => (q && a.toUpperCase().startsWith(q) ? 0 : 1) - (q && b.toUpperCase().startsWith(q) ? 0 : 1)).slice(0, 60);
     list.replaceChildren(...(hits.length ? hits.map((o) => h('button', { type: 'button', role: 'option', onmousedown: (e) => e.preventDefault(), onclick: () => { inp.value = o; list.hidden = true; onpick(o); } }, o)) : [h('div', { class: 'nomatch' }, 'No match')]));
     list.hidden = false; inp.setAttribute('aria-expanded', 'true');
@@ -4021,8 +4051,8 @@ const BLOCKS = {
       const buys = t.purchase === 'any' ? ['new', 'used'] : ['new', 'used'].includes(t.purchase) ? [t.purchase] : [];
       const togBuy = (k) => { const v = buys.includes(k) ? buys.filter((x) => x !== k) : [...buys, k]; t.purchase = v.length === 2 ? 'any' : v[0] || null; render(); };
       // 1 Dec (Simone): every type can be picked; the body styles show what each type covers
-      const TYPES = [['S', 'City car', 'small car, up to 4 seats'], ['M', 'Sedan, station wagon, SUV', '5 seats'], ['L', 'Minivan', '6 to 7 seats']];
-      return [h('div', { class: 'qpart' }, h('div', { class: 'qq' }, 'Type'), h('div', { class: 'choice-list' }, TYPES.map(([k, l, sub]) => choice(l, sub, sizes.includes(k), () => togSize(k), true)))),
+      return [h('div', { class: 'qpart' }, h('div', { class: 'qq' }, 'Type'), h('div', { class: 'clstiles three' }, ['S', 'M', 'L'].map((k) =>
+          h('button', { class: 'clstile', type: 'button', 'aria-pressed': String(sizes.includes(k)), onclick: () => togSize(k) }, h('span', { class: 'carpic sz-' + k }, carSvg(k + '1')), h('b', null, SIZE_NAME[k]))))),
         h('div', { class: 'qpart' }, h('div', { class: 'qq' }, 'New or used?'), h('div', { class: 'chips' }, [['new', 'New'], ['used', 'Used']].map(([k, l]) => chip(l, buys.includes(k), () => togBuy(k))))),
         chfField('ev-price', 'Price of the electric car (optional)', t.price_chf, (v) => { t.price_chf = v; refreshNav(); }, 300000),
         // 25 Nov (Christian): the car's price is not the cash you have. Extra cash = what you can add on top of the sale of your car.
@@ -5164,10 +5194,10 @@ function renderB4(r) {
   function budgetLine(o) {
     const B = budget(); if (B.max == null) return null;
     const lim = B.by === 'cash' ? `Your budget today: ${fmt.chf(B.max)} (${B.saleSrc === 'estimate' ? 'our estimate of your car' : 'sale of your car'} ${fmt.chf(B.sale)} + extra cash ${fmt.chf(B.extra)})` : `Most you would pay: ${fmt.chf(B.max)}`;
-    if (!overBudget(o)) return h('p', { class: 'kinfo good' }, icon('check'), h('span', null, `${lim}. A ${usedWanted ? 'used ' : ''}${SIZE_NAME[SIZE_OF(o.class_id)].toLowerCase()} fits it.`));
-    const gap = minPrice(o) - B.max;
-    return h('p', { class: 'kinfo warn' }, icon('info'), h('span', null, `${lim}. A ${usedWanted ? 'used ' : 'new '}${SIZE_NAME[SIZE_OF(o.class_id)].toLowerCase()} starts at about ${fmt.chf100(minPrice(o))}, so none of our cars of this type fits. `
-      + `About ${fmt.chf100(gap)} more, ${usedWanted ? '' : 'a used car, '}a smaller type or keeping your car a few years longer would close the gap.`));
+    // 1 Dec (Simone): one line you can open, not a paragraph
+    const txt = !overBudget(o) ? `${lim}. A ${usedWanted ? 'used ' : ''}${SIZE_NAME[SIZE_OF(o.class_id)].toLowerCase()} fits it.`
+      : `${lim}. A ${usedWanted ? 'used ' : 'new '}${SIZE_NAME[SIZE_OF(o.class_id)].toLowerCase()} starts at about ${fmt.chf100(minPrice(o))}, so none of our cars of this type fits. About ${fmt.chf100(minPrice(o) - B.max)} more, ${usedWanted ? '' : 'a used car, '}a smaller type or keeping your car a few years longer would close the gap.`;
+    return h('button', { class: 'assumlink' + (overBudget(o) ? ' warn' : ''), type: 'button', onclick: () => infoPop('Your budget', txt) }, icon('info'), overBudget(o) ? 'Above your budget' : 'Fits your budget');
   }
   const table = h('div', { class: 'b4wrap', role: 'region', 'aria-label': 'Car classes side by side', tabindex: '0' }, h('table', { class: 'b4t' },
     h('thead', null, h('tr', null, h('th', null, ''), ...cols.map(({ o }) => h('th', { class: o.selected ? 'sel' : null }, h('span', { class: 'carpic sz-' + (o.class_id || 'M')[0] }, carSvg(o.class_id)), h('b', null, (o.size_label || clsShort(o.class_id)).replace(/\s*\(.*$/, '')), o.class_id === mineId ? h('span', { class: 'pill good' }, 'Your choice') : [o.selected ? h('span', { class: 'pill plain' }, 'Suggested') : null, h('button', { class: 'btn small', type: 'button', onclick: () => chooseClass(o.class_id) }, 'Choose')])))),
@@ -5185,7 +5215,6 @@ function renderB4(r) {
   const sections = [
     pick, sizeNote,
     h('section', { class: 'rsec' }, h('h2', null, 'Compare the car classes'),
-      opts.some(overBudget) ? h('p', { class: 'kinfo' }, icon('info'), h('span', null, `Orange price: ${usedWanted ? 'used, it ' : ''}starts above your budget (${fmt.chf(bmax)}).`)) : null,
       table,
       null),
   ];
@@ -5475,10 +5504,11 @@ function evChoiceLine(opts = {}) {
   const t = store.profile.target_ev || {};
   if (!t.size && !store.profile.selected_class_id) return null;
   const cur = store.profile.current_car?.targa_id && !['skipped', 'none'].includes(store.profile.current_car.targa_id) ? carName(store.profile.current_car.targa_id) : null;
-  return h('div', { class: 'evline' },
-    cur ? h('span', { class: 'evc now' }, h('small', null, 'Your car'), h('b', null, cur)) : null,
-    cur ? h('span', { class: 'evvs', 'aria-hidden': 'true' }, 'vs') : null,
-    h('span', { class: 'evc ev' }, h('small', null, 'Electric car you are looking at'), h('b', null, evChoiceText())),
+  // 1 Dec (Simone): just the cars, side by side, each type you picked, "vs" in between
+  const more = (store.evSizes || []).filter((k) => k !== t.size && SIZE_NAME[k]).map((k) => `Electric ${SIZE_NAME[k].toLowerCase()}`);
+  const cards = [...(cur ? [[cur, 'now']] : []), [evChoiceText(), 'ev'], ...more.map((x) => [x, 'ev'])];
+  return h('div', { class: 'evline n' + cards.length },
+    cards.map(([txt, k], i) => [i ? h('span', { class: 'evvs', 'aria-hidden': 'true' }, 'vs') : null, h('span', { class: 'evc ' + k }, h('b', null, txt))]),
     null);   // 30 Nov (Simone): no Change here
 }
 /** B4: picking an option makes it your choice; the topics that depend on it are recalculated in the background. */

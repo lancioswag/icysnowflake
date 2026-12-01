@@ -775,6 +775,7 @@ main.main { padding-left: 22px; padding-right: 22px; padding-block: 8px 120px; }
 .carpic.big .carsvg { width: auto; max-width: 100%; height: 56px; }
 .carpic.big.sz-S .carsvg { height: 44px; } .carpic.big.sz-L .carsvg { height: 64px; }
 .carsvg { width: 100%; height: 100%; }
+.carsvg .crl { stroke: var(--s1); stroke-width: 2; stroke-linecap: round; fill: none; } .carsvg .csl { stroke: var(--ink); stroke-width: 3; opacity: .35; fill: none; }
 .carsvg .cb { fill: var(--s1); } .carsvg .cw { fill: #fff; opacity: .85; } .carsvg .ct { fill: var(--ink); } .carsvg .ch { fill: #cfd8e3; }
 .ocard.sel .carsvg .cb, .b4col.sel .carsvg .cb { fill: var(--accent); }
 /* Choosing the car: requirements + options side by side, swipe */
@@ -2098,9 +2099,9 @@ details.fold > ul { margin-top: 14px; }
 /* 1 Dec (Simone), round 10 */
 .clstiles.three { grid-template-columns: repeat(3, 1fr); }
 .clstiles.four { grid-template-columns: repeat(2, 1fr); }
-.clstile .carpic { display: block; width: 56px; height: 30px; margin-bottom: 4px; }
+.clstile .carpic { display: block; width: 96px; height: 40px; margin-bottom: 6px; }
 .clstile .carpic svg { width: 100%; height: 100%; }
-.clstile[aria-pressed="true"] .carpic svg { filter: brightness(0) invert(1); }
+.clstile[aria-pressed="true"] .carsvg .cb, .clstile[aria-pressed="true"] .carsvg .ct { fill: #fff; } .clstile[aria-pressed="true"] .carsvg .cw { fill: var(--accent); opacity: 1; } .clstile[aria-pressed="true"] .carsvg .ch { fill: var(--accent); } .clstile[aria-pressed="true"] .carsvg .crl { stroke: #fff; } .clstile[aria-pressed="true"] .carsvg .csl { stroke: #fff; opacity: .5; }
 .evline { display: flex !important; flex-wrap: wrap; align-items: stretch !important; justify-content: center; gap: 8px !important; margin: 6px 0 18px !important; }
 .evline .evc { flex: 1 1 0; min-width: 100px; display: flex !important; align-items: center; justify-content: center; text-align: center !important; padding: 14px 12px !important;
   background: var(--surface) !important; border: 1.5px solid var(--line-2); border-radius: 14px !important; box-shadow: 0 2px 0 var(--line-2); }
@@ -2122,6 +2123,11 @@ details.fold > ul { margin-top: 14px; }
 .otype .ohead { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
 .otype .ohead .carsvg { height: 26px; width: auto; }
 .otype .btn { justify-self: start; margin-top: 8px; }
+/* 1 Dec (Simone): Delete – the two buttons at the bottom of the screen, not right under the text */
+.qcard.resetq { min-height: calc(100dvh - 150px); display: flex; flex-direction: column; }
+.qcard.resetq .qnav { margin-top: auto; border-top: 0; background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; }
+/* 1 Dec (Simone): the page stops at the footer, no rubber band past it */
+html, body { overscroll-behavior-y: none; }
 </style>
 <script>/* accent theme before first paint: ?theme=zurich|mbp|duo|pine|ink|petrol|blue */
 (function () { try { var q = new URLSearchParams(location.search).get('theme'); if (q) localStorage.setItem('bevnav.theme86', q); var t = localStorage.getItem('bevnav.theme86'); if (t && t !== 'blue') document.documentElement.setAttribute('data-accent', t); } catch (e) { } })();</script>
@@ -2517,6 +2523,9 @@ function adoptProfile(resp) {
 }
 async function calculate(code, opts = {}) {
   ui.barrier = code;
+  // 1 Dec (Simone): after "Your answers" the session was empty, the server answered "error" and Try again sent the same
+  // empty session again. The session always belongs to the topic we calculate.
+  if (BARRIERS[code] && store.session?.barrier !== BARRIERS[code].name) store.session = { barrier: BARRIERS[code].name, ...(QUICK_SESSION[code] || {}), ...(code === 'B2' && store.session?.charging_interest ? { charging_interest: store.session.charging_interest.slice() } : {}) };
   const myRev = ++store.rev;
   const requestId = uid();
   ui.view = 'loading'; render();
@@ -2703,7 +2712,7 @@ function renderTopbar() {
   return h('header', { class: 'nav' + (atHome ? ' at-home' : '') }, h('div', { class: 'nav-in' },
     // 30 Nov (Simone): "Your answers" sits on the left (next to the arrow), the name in the middle, account and home on the right
     h('span', { class: 'navl' }, atHome ? null : h('button', { class: 'iconbtn', onclick: navBack, 'aria-label': 'Go back to where you were' }, icon('back')),
-      !ui.assistantOpen && ui.view !== 'answers' && (profileLines(store.profile).length || topicCount) ? h('button', { class: 'iconbtn ans', type: 'button', onclick: () => go('answers'), 'aria-label': `Your answers, ${topicCount} topics selected` }, icon('list'), topicCount ? h('span', { class: 'badge' }, String(topicCount)) : null) : null),
+      !ui.assistantOpen && ui.view !== 'answers' && (profileLines(store.profile).length || topicCount) ? h('button', { class: 'iconbtn ans', type: 'button', onclick: () => go('answers'), 'aria-label': `Your answers, ${topicCount} topics selected` }, icon('list')) : null),   // 1 Dec (Simone): no number bubble
     h('span', { class: 'navt' }, atHome || navTitle() === 'BEV Navigator' ? h('span', { class: 'brand-word' }, brandMark(), 'BEV Navigator') : navTitle()),
     h('span', { class: 'navr' },
       Account.on() ? h('button', { class: 'iconbtn', type: 'button', onclick: () => go('account'), 'aria-label': Account.user ? 'Your account' : 'Log in' }, icon('user')) : null,
@@ -3588,7 +3597,7 @@ function viewSettings() {
 }
 function viewReset() {
   const signedIn = !!Account.user;
-  return h('div', { class: 'col' }, h('div', { class: 'qcard' },
+  return h('div', { class: 'col' }, h('div', { class: 'qcard resetq' },
     h('div', { class: 'qtitle' }, 'Delete your answers?'),
     h('p', { class: 'muted' }, signedIn ? 'Deletes them in this browser and in your account.' : 'Deletes them in this browser. This cannot be undone.'),
     h('div', { class: 'qnav' }, h('button', { class: 'btn ghost', onclick: () => appBack() }, 'Keep them'),
@@ -5138,16 +5147,24 @@ function sohScale(v) {
 /** Generic side view of a small / medium / large car (no brand, no model). */
 function carSvg(id) {
   const k = (id || 'M')[0];
+  // 1 Dec (Simone): four shapes you recognise – city car (short hatch), sedan (three-box), SUV (high, big wheels, roof rails), minivan (one-box)
   const P = {
-    S: { body: 'M14 37 V29 Q15 24 24 23 L36 14 Q39 12 45 12 H70 Q76 12 80 17 L86 23 Q99 24 102 29 V37 Z', win: 'M38 22 L46 15 H58 V22 Z M61 15 H69 Q73 15 76 19 L79 22 H61 Z', w: [30, 86] },
-    M: { body: 'M10 38 V28 Q11 23 20 22 L30 12 Q33 10 40 10 H78 Q85 10 89 15 L95 22 Q107 23 109 28 V38 Z', win: 'M32 21 L41 13 H58 V21 Z M61 13 H77 Q82 13 85 17 L88 21 H61 Z', w: [28, 92] },
-    U: { body: 'M10 37 V24 Q11 19 19 18 L29 9 Q32 6 39 6 H82 Q89 6 92 11 L98 18 Q108 19 110 24 V37 Z', win: 'M31 17 L39 10 H58 V17 Z M61 10 H80 Q85 10 88 13 L92 17 H61 Z', w: [29, 91] },
-    L: { body: 'M8 39 V16 Q8 9 15 9 H88 Q96 9 101 15 L109 25 Q113 27 113 32 V39 Z', win: 'M15 13 H36 V22 H15 Z M40 13 H62 V22 H40 Z M66 13 H87 Q92 13 95 17 L99 22 H66 Z', w: [27, 95] },
+    S: { body: 'M26 39 V24 Q26 14 34 12 Q44 9 56 9 H63 Q70 9 74 13 L82 21 Q92 22.5 95 27 Q96.5 30 96.5 33 V39 Z',
+      win: 'M32 21 V18 Q32 14.5 36 13.5 Q44 12 52 12 V21 Z M55 12 H62.5 Q67.5 12 70.5 15 L75.5 21 H55 Z', w: [38, 84] },
+    M: { body: 'M8 39 V30 Q8 25 14 24 L26 23 L38 13 Q42 10 48 10 H72 Q79 10 84 14 L94 22 Q108 23 112 28 Q114 31 114 34 V39 Z',
+      win: 'M40 21 L48 14 Q50 13 53 13 H61 V21 Z M64 13 H71 Q76 13 79 16 L84 21 H64 Z', w: [28, 94] },
+    U: { body: 'M14 31 V13 Q14 6 21 6 H73 Q78.5 6 81.5 9 L89 17.5 Q103 18.5 107 22 Q109 25 109 28 V31 Z',
+      win: 'M20 16.5 V11.5 Q20 9.5 22.5 9.5 H44 V16.5 Z M47 16.5 V9.5 H65 V16.5 Z M68 9.5 H73 Q76.5 9.5 78.8 12 L83 16.5 H68 Z',
+      rails: 'M25 3.4 H70', sill: 'M24 31.5 H100', w: [33, 91], wy: 37, r: 9.5 },
+    L: { body: 'M7 39 V12 Q7 5 14 5 H80 Q88 5 93 10 L104 20 Q112 22 114 27 Q115 30 115 34 V39 Z',
+      win: 'M13 18 V11 Q13 9 15 9 H33 V18 Z M37 18 V9 H58 V18 Z M62 18 V9 H80 Q85 9 88 12 L95 18 Z', w: [27, 96] },
   }[k] || null;
   if (!P) return null;
   const svg = s('svg', { viewBox: '0 0 120 48', class: 'carsvg', 'aria-hidden': 'true' });
   svg.append(s('path', { d: P.body, class: 'cb' }), s('path', { d: P.win, class: 'cw' }));
-  P.w.forEach((x) => { svg.append(s('circle', { cx: x, cy: 38, r: 7.5, class: 'ct' }), s('circle', { cx: x, cy: 38, r: 3, class: 'ch' })); });
+  if (P.rails) svg.append(s('path', { d: P.rails, class: 'crl' }));
+  if (P.sill) svg.append(s('path', { d: P.sill, class: 'csl' }));
+  P.w.forEach((x) => { svg.append(s('circle', { cx: x, cy: P.wy || 39, r: P.r || 7.5, class: 'ct' }), s('circle', { cx: x, cy: P.wy || 39, r: (P.r || 7.5) * 0.4, class: 'ch' })); });
   return svg;
 }
 function renderB4(r) {

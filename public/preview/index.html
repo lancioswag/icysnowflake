@@ -2097,6 +2097,7 @@ details.fold > ul { margin-top: 14px; }
 
 /* 1 Dec (Simone), round 10 */
 .clstiles.three { grid-template-columns: repeat(3, 1fr); }
+.clstiles.four { grid-template-columns: repeat(2, 1fr); }
 .clstile .carpic { display: block; width: 56px; height: 30px; margin-bottom: 4px; }
 .clstile .carpic svg { width: 100%; height: 100%; }
 .clstile[aria-pressed="true"] .carpic svg { filter: brightness(0) invert(1); }
@@ -2303,7 +2304,7 @@ const TRIP_KEYS = ['trip_type', 'label', 'dest_location', 'dest_km', 'freq_n', '
 /** The profile as n8n gets it: without display-only fields (trips[].people). */
 /* Street without postal code is geocoded anywhere in CH (Weiherstrasse 2 → Landquart instead of Wetzikon): add PLZ and place. */
 const withPlz = (addr, plz) => { if (!addr || !plz || /\b\d{4}\b/.test(addr)) return addr; const city = (placeName(plz) || '').split(' / ')[0].replace(/\s*\(.*$/, '').replace(/\s+[A-Z]{2}$/, ''); return `${addr}, ${plz} ${city}`.trim(); };
-const wireProfile = (p) => { const o = { ...p, home_address: withPlz(p.home_address, p.postal_code), work_address: withPlz(p.work_address, p.work_postal_code), trips: (p.trips || []).map((t) => { const x = { ...t }; delete x.people; return x; }) }; delete o.budget; return o; };
+const wireProfile = (p) => { const o = { ...p, target_ev: wireEv(p.target_ev), home_address: withPlz(p.home_address, p.postal_code), work_address: withPlz(p.work_address, p.work_postal_code), trips: (p.trips || []).map((t) => { const x = { ...t }; delete x.people; return x; }) }; delete o.budget; return o; };
 /** Keep only fields of the question catalogue (section 3.2.4) + routing cache – whatever n8n returns. */
 function sanitizeProfile(p) {
   const base = emptyProfile();
@@ -2354,7 +2355,7 @@ function loadStore() {
     store.profile = sanitizeProfile(d.profile);
     store.queue = Array.isArray(d.queue) ? d.queue.filter((c) => BARRIERS[c]) : [];
     store.visited = Array.isArray(d.visited) ? d.visited.filter((c) => BARRIERS[c]) : [];
-    store.carLabels = d.carLabels && typeof d.carLabels === 'object' ? d.carLabels : {}; store.carAuto = d.carAuto || {}; store.carAutoNote = d.carAutoNote || {}; store.evSizes = (Array.isArray(d.evSizes) ? d.evSizes : [d.evSize2]).filter((x) => ['S', 'M', 'L'].includes(x)); store.yearsKept = Number(d.yearsKept) || null; store.example = d.example || null;
+    store.carLabels = d.carLabels && typeof d.carLabels === 'object' ? d.carLabels : {}; store.carAuto = d.carAuto || {}; store.carAutoNote = d.carAutoNote || {}; store.evSizes = (Array.isArray(d.evSizes) ? d.evSizes : [d.evSize2]).filter((x) => ['S', 'M', 'U', 'L'].includes(x)); store.yearsKept = Number(d.yearsKept) || null; store.example = d.example || null;
     store.compass = d.compass && typeof d.compass === 'object' ? d.compass : null;
     if (d.settings) store.settings = { ...store.settings, ...d.settings };
     store.settings.demo = !!window.BEV_PREVIEW;
@@ -2507,7 +2508,7 @@ function blocksForMissing(missing, code) {
 
 /** n8n returns the profile with routed trips: keep it, so the next call skips routing. */
 function adoptProfile(resp) {
-  if (resp && resp.profile) { const p = sanitizeProfile(resp.profile); const old = store.profile.trips || []; p.trips.forEach((t, i) => { const o = old[i]; if (o && o.label === t.label && o.people != null && t.people == null) t.people = o.people; }); p.budget = store.profile.budget; store.profile = p; dropStaleResults(); saveStore(); }
+  if (resp && resp.profile) { const p = sanitizeProfile(resp.profile); const old = store.profile.trips || []; p.trips.forEach((t, i) => { const o = old[i]; if (o && o.label === t.label && o.people != null && t.people == null) t.people = o.people; }); p.budget = store.profile.budget; p.target_ev = clone(store.profile.target_ev || p.target_ev); store.profile = p; dropStaleResults(); saveStore(); }
 }
 async function calculate(code, opts = {}) {
   ui.barrier = code;
@@ -3476,7 +3477,7 @@ function budget(p = store.profile) {
 }
 const budgetMax = () => budget().max;
 // used price of a class in Lifestyle match: new price × value share at 4 years (BFE/EBP 2023, Figure 2; same table as Costs)
-const USED_SHARE = { S: 0.39, M: 0.409, L: 0.409 };
+const USED_SHARE = { S: 0.39, M: 0.409, U: 0.409, L: 0.409 };
 function profileLines(p) {
   const c = commuteOf(p); const L = [];
   if (p.postal_code) L.push(['Home', p.home_address ? withPlz(p.home_address, p.postal_code) : [p.postal_code, placeName(p.postal_code)].filter(Boolean).join(' ')]);
@@ -4046,12 +4047,12 @@ const BLOCKS = {
     render: (d) => {
       const t = d.target_ev; if (!d.second_car.targa_id) d.second_car.targa_id = 'none';
       // 30 Nov (Simone): pick one or two types, new and / or used; no "Not sure". The first type is the one we calculate with.
-      const sizes = [t.size, ...(store.evSizes || [])].filter((x, i, a) => ['S', 'M', 'L'].includes(x) && a.indexOf(x) === i);
+      const sizes = [t.size, ...(store.evSizes || [])].filter((x, i, a) => ['S', 'M', 'U', 'L'].includes(x) && a.indexOf(x) === i);
       const togSize = (k) => { const v = sizes.includes(k) ? sizes.filter((x) => x !== k) : [...sizes, k]; t.size = v[0] || null; store.evSizes = v.slice(1); render(); };
       const buys = t.purchase === 'any' ? ['new', 'used'] : ['new', 'used'].includes(t.purchase) ? [t.purchase] : [];
       const togBuy = (k) => { const v = buys.includes(k) ? buys.filter((x) => x !== k) : [...buys, k]; t.purchase = v.length === 2 ? 'any' : v[0] || null; render(); };
       // 1 Dec (Simone): every type can be picked; the body styles show what each type covers
-      return [h('div', { class: 'qpart' }, h('div', { class: 'qq' }, 'Type'), h('div', { class: 'clstiles three' }, ['S', 'M', 'L'].map((k) =>
+      return [h('div', { class: 'qpart' }, h('div', { class: 'qq' }, 'Type'), h('div', { class: 'clstiles four' }, ['S', 'M', 'U', 'L'].map((k) =>
           h('button', { class: 'clstile', type: 'button', 'aria-pressed': String(sizes.includes(k)), onclick: () => togSize(k) }, h('span', { class: 'carpic sz-' + k }, carSvg(k + '1')), h('b', null, SIZE_NAME[k]))))),
         h('div', { class: 'qpart' }, h('div', { class: 'qq' }, 'New or used?'), h('div', { class: 'chips' }, [['new', 'New'], ['used', 'Used']].map(([k, l]) => chip(l, buys.includes(k), () => togBuy(k))))),
         chfField('ev-price', 'Price of the electric car (optional)', t.price_chf, (v) => { t.price_chf = v; refreshNav(); }, 300000),
@@ -4319,18 +4320,25 @@ function secTitle(title) { const ic = (SEC_ICONS.find(([re]) => re.test(String(t
 function rsec(title, right, ...body) {
   return h('section', { class: 'rsec' }, h('div', { class: 'section-head' }, h('h2', null, ...secTitle(title)), right ? (typeof right === 'string' ? h('span', { class: 'small muted' }, right) : right) : null), ...body);
 }
-/* Electric car classes (n8n Data Table vehicle_classes, 31 Oct 2026): size, minimum WLTP range, example models. */
+/* Electric car classes (bevtest.vehicle_classes_v2, data 31 Oct 2026; SUVs split from the mid-size cars on 1 Dec): minimum WLTP range, example models. */
 const CLASSES = {
   S0: [150, 'Dacia Spring · Fiat 500e'], S1: [250, 'Citroën ë-C3 · Renault 5'], S2: [350, 'Renault 5 · Peugeot e-208'], S3: [450, 'Volvo EX30 · Hyundai Kona'],
-  M1: [250, 'Citroën ë-Berlingo · MG S5'], M2: [350, 'VW ID.3 · Cupra Born · Škoda Elroq'], M3: [450, 'VW ID.4 · BMW iX1 · Audi Q4 e-tron'], M4: [550, 'Tesla Model Y · Škoda Enyaq'],
+  M1: [250, 'Citroën ë-Berlingo · Renault Kangoo'], M2: [350, 'VW ID.3 · Cupra Born · Peugeot e-308'], M3: [450, 'Tesla Model 3 · BMW i4 · Hyundai IONIQ 6'], M4: [550, 'Tesla Model 3 · Mercedes CLA · Polestar 2'],
+  U2: [350, 'VW ID.4 · Škoda Elroq · Hyundai IONIQ 5'], U3: [450, 'Tesla Model Y · Audi Q4 e-tron · BMW iX1'], U4: [550, 'Škoda Enyaq · Tesla Model Y · Audi Q6 e-tron'],
   L1: [250, 'Ford e-Tourneo · Citroën ë-Berlingo XL'], L2: [350, 'VW ID. Buzz · Kia PV5'], L3: [450, 'Peugeot e-5008 · Kia EV9'], L4: [550, 'Volvo EX90 · Hyundai IONIQ 9'],
 };
 // 25 Nov (Simone, Christian): body types say more than small / medium / large
-const SIZE_NAME = { S: 'City car', M: 'Mid-size car', L: 'Minivan' };
-const SIZE_SEATS = { S: 'up to 4 seats', M: '5 seats', L: '6 to 7 seats' };
+// 1 Dec (Simone): the SUV is its own type (classes U2–U4 in the T sandbox, size M = 5 seats, body SUV)
+const SIZE_NAME = { S: 'City car', M: 'Sedan or estate', U: 'SUV', L: 'Minivan' };
+const SIZE_SEATS = { S: 'up to 4 seats', M: '5 seats', U: '5 seats', L: '6 to 7 seats' };
+const lcT = (t) => (t === 'SUV' ? t : String(t ?? '').toLowerCase());
+const aT = (t) => (/^[aeiou]/i.test(lcT(t)) || t === 'SUV' ? 'an ' : 'a ') + lcT(t);
+/** What the server reads: type U = size M with an SUV body; types = every type picked, the first is the main one. */
+const wireEv = (t) => { const types = [t?.size, ...(store.evSizes || [])].filter((x, i, a) => ['S', 'M', 'U', 'L'].includes(x) && a.indexOf(x) === i);
+  return { ...(t || {}), size: t?.size === 'U' ? 'M' : t?.size ?? null, body: t?.size === 'U' ? 'suv' : t?.size === 'M' ? 'car' : null, types }; };
 /** "Small · 250 km+" – never the internal class code. */
 function clsShort(id) { const c = CLASSES[id]; return c ? `${SIZE_NAME[id[0]]}, ${c[0]}+ km` : 'Electric car'; }
-function clsLong(id) { const c = CLASSES[id]; return c ? `electric ${SIZE_NAME[id[0]].toLowerCase()} with ${c[0]} km range` : 'electric car'; }
+function clsLong(id) { const c = CLASSES[id]; return c ? `electric ${lcT(SIZE_NAME[id[0]])} with ${c[0]} km range` : 'electric car'; }
 const clsExamples = (id) => (CLASSES[id] ? 'e.g. ' + CLASSES[id][1] : '');
 
 /** Editable email: the person changes the text here, then opens it in the mail app, Gmail or Outlook, or copies it. Nothing goes through n8n. */
@@ -4715,7 +4723,7 @@ function b3Pick(r) {
   const classes = [...new Set(opts.map((l) => l.class_id))];
   const selCls = opts.find((l) => l.selected)?.class_id || classes[0];
   const tgt = store.profile.target_ev || {};
-  const tgtCls = ['S', 'M', 'L'].includes(tgt.size) ? (String(selCls || '')[0] === tgt.size ? selCls : classes.find((c) => c[0] === tgt.size)) : null;
+  const tgtCls = ['S', 'M', 'U', 'L'].includes(tgt.size) ? (String(selCls || '')[0] === tgt.size ? selCls : classes.find((c) => c[0] === tgt.size)) : null;
   const mineCls = tgtCls || selCls;
   // 30 Nov: what you try on the Costs page (car, fuel price, where you charge) stays on that page; Summary and PDF use your answers
   const onPage = ui.view === 'result' && ui.barrier === 'B3';
@@ -5128,6 +5136,7 @@ function carSvg(id) {
   const P = {
     S: { body: 'M14 37 V29 Q15 24 24 23 L36 14 Q39 12 45 12 H70 Q76 12 80 17 L86 23 Q99 24 102 29 V37 Z', win: 'M38 22 L46 15 H58 V22 Z M61 15 H69 Q73 15 76 19 L79 22 H61 Z', w: [30, 86] },
     M: { body: 'M10 38 V28 Q11 23 20 22 L30 12 Q33 10 40 10 H78 Q85 10 89 15 L95 22 Q107 23 109 28 V38 Z', win: 'M32 21 L41 13 H58 V21 Z M61 13 H77 Q82 13 85 17 L88 21 H61 Z', w: [28, 92] },
+    U: { body: 'M10 37 V24 Q11 19 19 18 L29 9 Q32 6 39 6 H82 Q89 6 92 11 L98 18 Q108 19 110 24 V37 Z', win: 'M31 17 L39 10 H58 V17 Z M61 10 H80 Q85 10 88 13 L92 17 H61 Z', w: [29, 91] },
     L: { body: 'M8 39 V16 Q8 9 15 9 H88 Q96 9 101 15 L109 25 Q113 27 113 32 V39 Z', win: 'M15 13 H36 V22 H15 Z M40 13 H62 V22 H40 Z M66 13 H87 Q92 13 95 17 L99 22 H66 Z', w: [27, 95] },
   }[k] || null;
   if (!P) return null;
@@ -5181,7 +5190,7 @@ function renderB4(r) {
   const frow = (l, v, cls) => h('div', { class: 'frow' }, h('span', null, l), h('b', { class: cls || null }, v));
   const clsName = (o) => `${SIZE_NAME[SIZE_OF(o.class_id)] || 'Electric car'} (${fmt.n(o.min_wltp_km)}+ km)`;
   const days = (o) => (o.ev_days === o.total_days ? 'All' : `${fmt.n(o.ev_days)} of ${fmt.n(o.total_days)}`);
-  const tgtSz = ['S', 'M', 'L'].includes(store.profile.target_ev?.size) ? store.profile.target_ev.size : null;
+  const tgtSz = ['S', 'M', 'U', 'L'].includes(store.profile.target_ev?.size) ? store.profile.target_ev.size : null;
   const ids = opts.map((o) => o.class_id), pc = store.profile.selected_class_id;
   const mineId = pc && ids.includes(pc) && (!tgtSz || SIZE_OF(pc) === tgtSz) ? pc : sel && (!tgtSz || SIZE_OF(sel.class_id) === tgtSz) ? sel.class_id : ids.find((id) => SIZE_OF(id) === tgtSz) || null;
   const pick = sel ? h('section', { class: 'factcard' }, h('h2', null, icon('car'), mineId === sel.class_id ? 'Your choice' : 'Suggested for your trips'),
@@ -5195,8 +5204,8 @@ function renderB4(r) {
     const B = budget(); if (B.max == null) return null;
     const lim = B.by === 'cash' ? `Your budget today: ${fmt.chf(B.max)} (${B.saleSrc === 'estimate' ? 'our estimate of your car' : 'sale of your car'} ${fmt.chf(B.sale)} + extra cash ${fmt.chf(B.extra)})` : `Most you would pay: ${fmt.chf(B.max)}`;
     // 1 Dec (Simone): one line you can open, not a paragraph
-    const txt = !overBudget(o) ? `${lim}. A ${usedWanted ? 'used ' : ''}${SIZE_NAME[SIZE_OF(o.class_id)].toLowerCase()} fits it.`
-      : `${lim}. A ${usedWanted ? 'used ' : 'new '}${SIZE_NAME[SIZE_OF(o.class_id)].toLowerCase()} starts at about ${fmt.chf100(minPrice(o))}, so none of our cars of this type fits. About ${fmt.chf100(minPrice(o) - B.max)} more, ${usedWanted ? '' : 'a used car, '}a smaller type or keeping your car a few years longer would close the gap.`;
+    const txt = !overBudget(o) ? `${lim}. ${usedWanted ? 'A used ' + lcT(SIZE_NAME[SIZE_OF(o.class_id)]) : aT(SIZE_NAME[SIZE_OF(o.class_id)]).replace(/^a/, 'A')} fits it.`
+      : `${lim}. A ${usedWanted ? 'used ' : 'new '}${lcT(SIZE_NAME[SIZE_OF(o.class_id)])} starts at about ${fmt.chf100(minPrice(o))}, so none of our cars of this type fits. About ${fmt.chf100(minPrice(o) - B.max)} more, ${usedWanted ? '' : 'a used car, '}a smaller type or keeping your car a few years longer would close the gap.`;
     return h('button', { class: 'assumlink' + (overBudget(o) ? ' warn' : ''), type: 'button', onclick: () => infoPop('Your budget', txt) }, icon('info'), overBudget(o) ? 'Above your budget' : 'Fits your budget');
   }
   const table = h('div', { class: 'b4wrap', role: 'region', 'aria-label': 'Car classes side by side', tabindex: '0' }, h('table', { class: 'b4t' },
@@ -5208,21 +5217,21 @@ function renderB4(r) {
       h('tr', null, h('th', null, 'Driving days'), ...cols.map(({ o }) => h('td', null, days(o)))),
       ...trips.map((rt) => h('tr', null, h('th', null, rt.label), ...cols.map(({ o }) => { const t = (o.trips || []).find((x) => x.trip_id === rt.trip_id); return h('td', null, !t || t.covered ? h('span', { class: 'pill good' }, 'Electric') : h('span', { class: 'pill warn' }, MODE_TXT[t.plan?.key] || 'Other')); }))))));
   const tgtSize = store.profile.target_ev?.size;
-  const sizeNote = sel && ['S', 'M', 'L'].includes(tgtSize) && SIZE_OF(sel.class_id) !== tgtSize
-    ? h('p', { class: 'kinfo' }, icon('info'), h('span', null, 'SML'.indexOf(tgtSize) > 'SML'.indexOf(SIZE_OF(sel.class_id))
-      ? `You chose a ${SIZE_NAME[tgtSize].toLowerCase()}. Seats and trips alone would need only a ${SIZE_NAME[SIZE_OF(sel.class_id)].toLowerCase()}; a bigger car still makes sense for luggage, comfort or towing.`
-      : `You chose a ${SIZE_NAME[tgtSize].toLowerCase()}, but your seats or trips need a ${SIZE_NAME[SIZE_OF(sel.class_id)].toLowerCase()}.`)) : null;
+  const sizeNote = sel && ['S', 'M', 'U', 'L'].includes(tgtSize) && SIZE_OF(sel.class_id) !== tgtSize
+    ? h('p', { class: 'kinfo' }, icon('info'), h('span', null, 'SMUL'.indexOf(tgtSize) > 'SMUL'.indexOf(SIZE_OF(sel.class_id))
+      ? `You chose ${aT(SIZE_NAME[tgtSize])}. Seats and trips alone would need only ${aT(SIZE_NAME[SIZE_OF(sel.class_id)])}; a bigger car still makes sense for luggage, comfort or towing.`
+      : `You chose ${aT(SIZE_NAME[tgtSize])}, but your seats or trips need ${aT(SIZE_NAME[SIZE_OF(sel.class_id)])}.`)) : null;
   const sections = [
     pick, sizeNote,
     h('section', { class: 'rsec' }, h('h2', null, 'Compare the car classes'),
       table,
       null),
   ];
-  const dealer = sel ? `Electric car, ${(SIZE_NAME[SIZE_OF(sel.class_id)] || '').toLowerCase()}\n- Range: at least ${fmt.n(sel.min_wltp_km)} km (WLTP)\n- Seats: ${sel.seats}\n- Towbar: ${TOW[sel.towbar] || 'not needed'}\n- Typical new price: ${fmt.band(sel.price_band_chf)}\n(From the BEV Navigator – a class, not a specific model.)` : '';
+  const dealer = sel ? `Electric car, ${lcT((SIZE_NAME[SIZE_OF(sel.class_id)] || ''))}\n- Range: at least ${fmt.n(sel.min_wltp_km)} km (WLTP)\n- Seats: ${sel.seats}\n- Towbar: ${TOW[sel.towbar] || 'not needed'}\n- Typical new price: ${fmt.band(sel.price_band_chf)}\n(From the BEV Navigator – a class, not a specific model.)` : '';
   return {
     // 25 Nov (Simone): if you chose a type, the headline is your choice; the smallest type for your trips is the note under it
     big: sel ? (tgtSz && SIZE_OF(sel.class_id) !== tgtSz
-      ? { value: SIZE_NAME[tgtSz], sub: 'your choice', label: `Smallest type for your trips: ${SIZE_NAME[SIZE_OF(sel.class_id)].toLowerCase()} (${SIZE_SEATS[SIZE_OF(sel.class_id)]}, ${fmt.n(sel.min_wltp_km)}+ km)` }
+      ? { value: SIZE_NAME[tgtSz], sub: 'your choice', label: `Smallest type for your trips: ${lcT(SIZE_NAME[SIZE_OF(sel.class_id)])} (${SIZE_SEATS[SIZE_OF(sel.class_id)]}, ${fmt.n(sel.min_wltp_km)}+ km)` }
       : { value: SIZE_NAME[SIZE_OF(sel.class_id)] || 'Electric car', label: `${fmt.n(sel.min_wltp_km)}+ km range`, sub: sel.ev_days === sel.total_days ? 'covers all your driving days' : `covers ${fmt.n(sel.ev_days)} of ${fmt.n(sel.total_days)} driving days` }) : null,
     statement: r.no_option ? 'No electric car can do all the trips you need on its own yet.' : sel ? `A ${clsLong(sel.class_id)} does ${fmt.n(sel.ev_days)} of your ${fmt.n(sel.total_days)} driving days.` : 'Your EV options',
     detail: sel ? (sel.ev_days === sel.total_days ? 'No other car is needed for your trips.' : `For the rest: ${Object.entries(sel.bridging_days || {}).filter(([, v]) => v).map(([k, v]) => `${fmt.n(v)} day${v === 1 ? '' : 's'} ${MODE_TXT[k]?.toLowerCase()}`).join(', ')}.`) : null,
@@ -5378,7 +5387,7 @@ function renderB7(r) {
   const noEq = (t) => String(t || '').replace(/CO2/g, 'CO2').replace(/\s*\((?=[^)]*\d{4})[^)]*\)/g, '');
   const b2 = v.block2 ? { ...v.block2, statement: (() => { const x = v.block2; const t = fmt.n(x.saving_t_per_year, 1);
     if (x.type === '2a') return x.verdict === 'switch_pays_off' ? `Compared with keeping your ${car0?.name || 'current car'}: switching now saves about ${t} t CO2 a year.` : `Compared with keeping your ${car0?.name || 'current car'} until it is worn out, switching now does not save greenhouse gases yet – building a new car causes emissions too.`;
-    return (x.saving_t_per_year || 0) > 0 ? `A new electric ${(SZ0[v.size] || 'car').toLowerCase()} instead of a new ${v.reference_fuel === 'diesel' ? 'diesel' : 'petrol'} car saves about ${t} t CO2 a year.` : `For your use, a new electric car does not save greenhouse gases compared with a new ${v.reference_fuel === 'diesel' ? 'diesel' : 'petrol'} car.`; })() } : null;
+    return (x.saving_t_per_year || 0) > 0 ? `A new electric ${lcT((SZ0[v.size] || 'car'))} instead of a new ${v.reference_fuel === 'diesel' ? 'diesel' : 'petrol'} car saves about ${t} t CO2 a year.` : `For your use, a new electric car does not save greenhouse gases compared with a new ${v.reference_fuel === 'diesel' ? 'diesel' : 'petrol'} car.`; })() } : null;
   const SZ = SIZE_NAME;
   const setSize = (sz) => { const list = byClass[st.size] || []; const pos = Math.max(0, list.indexOf(st.cls)); st.size = sz; st.cls = (byClass[sz] || [])[pos] ?? (byClass[sz] || [])[0]; render(); };
   const median = (cid) => (r.variants || []).find((x) => x.class_id === cid)?.wltp_range_median_km;
@@ -5391,7 +5400,7 @@ function renderB7(r) {
   const sections = [
     h('section', { class: 'rsec' }, h('h2', null, 'Compare'),
       h('div', { class: 'ctrls' },
-        h('div', { class: 'ctrl' }, h('span', { class: 'flabel' }, 'Size'), seg((r.controls?.sizes || ['S', 'M', 'L']).map((z) => [z, SZ[z]]), st.size, setSize, true)),
+        h('div', { class: 'ctrl' }, h('span', { class: 'flabel' }, 'Type'), seg((r.controls?.sizes || ['S', 'M', 'L']).map((z) => [z, SZ[z]]), st.size, setSize, true)),
         (() => { const rs = (byClass[st.size] || []).filter((c) => median(c) != null);   // never a "– km" button
           return h('div', { class: 'ctrl' }, h('span', { class: 'flabel' }, 'Range'),
             rs.length > 1 ? seg(rs.map((c) => [c, `${fmt.n(median(c))} km`]), st.cls, (c) => { st.cls = c; render(); }, true)
@@ -5399,11 +5408,11 @@ function renderB7(r) {
         h('div', { class: 'ctrl' }, h('span', { class: 'flabel' }, 'Charged with'), seg([['consumer_mix', 'Swiss electricity mix'], ['renewable_product', '100 % renewable']], el, (x) => { if (x === el) return; if ((r.variants || []).some((q) => q.electricity_product === x)) { st.el = x; render(); } else setField('electricity_product', x); }, true))),
       h('div', { class: 'cmpbars', role: 'img', 'aria-label': `Greenhouse gases over the whole life: ${fuelW} car ${fmt.n(refT)} t, electric car ${fmt.n(evT)} t` },
         h('span', { class: 'flabel' }, `Greenhouse gases over the whole life (${fmt.n(LIFE_KM)} km), both cars new`),
-        h('div', { class: 'cb' }, h('span', null, `${cap(fuelW)} ${SZ[v.size].toLowerCase()}`), h('i', { style: { width: '100%' } }), h('b', null, `${fmt.n(refT)} t`)),
-        h('div', { class: 'cb ev' }, h('span', null, `Electric ${SZ[v.size].toLowerCase()}`), h('i', { style: { width: `${Math.max(4, b1.ev_share_pct)}%` } }), h('b', null, `${fmt.n(evT)} t`)))),
+        h('div', { class: 'cb' }, h('span', null, `${cap(fuelW)} ${lcT(SZ[v.size])}`), h('i', { style: { width: '100%' } }), h('b', null, `${fmt.n(refT)} t`)),
+        h('div', { class: 'cb ev' }, h('span', null, `Electric ${lcT(SZ[v.size])}`), h('i', { style: { width: `${Math.max(4, b1.ev_share_pct)}%` } }), h('b', null, `${fmt.n(evT)} t`)))),
     rsec('Where the emissions come from', null,
-      bar(`New ${fuelW} ${SZ[v.size].toLowerCase()}`, refT, b1.ref_stages_pct_of_ref, 100),
-      bar(`New electric ${SZ[v.size].toLowerCase()}`, evT, b1.ev_stages_pct_of_ref, b1.ev_share_pct),
+      bar(`New ${fuelW} ${lcT(SZ[v.size])}`, refT, b1.ref_stages_pct_of_ref, 100),
+      bar(`New electric ${lcT(SZ[v.size])}`, evT, b1.ev_stages_pct_of_ref, b1.ev_share_pct),
       h('div', { class: 'legend roomy' }, STAGES.map(([k, c]) => h('span', null, h('i', { style: { background: c } }), r.stage_labels?.[k] || k)))),
     b2 ? h('section', { class: 'rsec' }, b2.type === '2a' ? h('h2', null, ...secTitle('Keep your car or switch now?')) : null,
       h('p', { class: 'lead2', style: { color: good ? 'var(--ink)' : 'var(--ink-2)' } }, b2.statement),
@@ -5423,7 +5432,7 @@ function renderB7(r) {
       ['Electricity', el === 'renewable_product' ? '100 % renewable' : 'Swiss average mix'], ['Life of the car', `${fmt.n(LIFE_KM)} km`]].filter(Boolean).map(([a, b]) => h('div', { class: 'trow kv' }, h('span', null, a), h('b', null, b))))),
   ];
   return {
-    big: b1.ev_share_pct != null ? { value: `−${fmt.n(100 - b1.ev_share_pct)} %`, label: `greenhouse gases: a new electric ${SZ[v.size].toLowerCase()} compared with a new ${fuelW} ${SZ[v.size].toLowerCase()}, over the whole life${refT != null ? ` (${fmt.n(evT)} t instead of ${fmt.n(refT)} t)` : ''}`, tone: 'good' } : null,
+    big: b1.ev_share_pct != null ? { value: `−${fmt.n(100 - b1.ev_share_pct)} %`, label: `greenhouse gases: a new electric ${lcT(SZ[v.size])} compared with a new ${fuelW} ${lcT(SZ[v.size])}, over the whole life${refT != null ? ` (${fmt.n(evT)} t instead of ${fmt.n(refT)} t)` : ''}`, tone: 'good' } : null,
     statement: b1.headline, detail: b2?.verdict === 'switch_pays_off' ? b2.statement : (b2?.statement || null), sections,
     actions: [
       el !== 'renewable_product' ? { icon: 'plug', title: 'See the effect of renewable electricity', desc: 'Recalculates with a renewable electricity product for charging.', run: () => setField('electricity_product', 'renewable_product') } : null,
@@ -5484,7 +5493,7 @@ function assumptionsSection(list) {
 const SIZE_OF = (cid) => (cid ? String(cid)[0] : null);
 function evChoiceText(p = store.profile) {
   const t = p.target_ev || {};
-  const cls = p.selected_class_id && (!['S', 'M', 'L'].includes(t.size) || SIZE_OF(p.selected_class_id) === t.size) ? p.selected_class_id : null;
+  const cls = p.selected_class_id && (!['S', 'M', 'U', 'L'].includes(t.size) || SIZE_OF(p.selected_class_id) === t.size) ? p.selected_class_id : null;
   const size = cls ? clsShort(cls) : (SIZE_NAME[t.size] || 'Type open');
   return [size, ['new', 'used'].includes(t.purchase) ? t.purchase : null, t.price_chf ? `about ${fmt.chf(t.price_chf)}` : null, t.extra_cash_chf != null ? `extra cash ${fmt.chf(t.extra_cash_chf)}` : null].filter(Boolean).join(', ');
 }
@@ -5505,7 +5514,7 @@ function evChoiceLine(opts = {}) {
   if (!t.size && !store.profile.selected_class_id) return null;
   const cur = store.profile.current_car?.targa_id && !['skipped', 'none'].includes(store.profile.current_car.targa_id) ? carName(store.profile.current_car.targa_id) : null;
   // 1 Dec (Simone): just the cars, side by side, each type you picked, "vs" in between
-  const more = (store.evSizes || []).filter((k) => k !== t.size && SIZE_NAME[k]).map((k) => `Electric ${SIZE_NAME[k].toLowerCase()}`);
+  const more = (store.evSizes || []).filter((k) => k !== t.size && SIZE_NAME[k]).map((k) => `Electric ${lcT(SIZE_NAME[k])}`);
   const cards = [...(cur ? [[cur, 'now']] : []), [evChoiceText(), 'ev'], ...more.map((x) => [x, 'ev'])];
   return h('div', { class: 'evline n' + cards.length },
     cards.map(([txt, k], i) => [i ? h('span', { class: 'evvs', 'aria-hidden': 'true' }, 'vs') : null, h('span', { class: 'evc ' + k }, h('b', null, txt))]),
@@ -5772,7 +5781,7 @@ const ChatNav = {
     const odo = num(p.car_mileage_km, 0, 600000); if (odo != null && d.current_car.targa_id && d.current_car.targa_id !== 'skipped') { d.current_car.odometer_km = odo; n++; }
     const yr = num(p.car_first_registration_year, 1995, new Date().getFullYear()); if (yr) { d.current_car.first_registration = `${yr}-${yr === new Date().getFullYear() ? '01' : '06'}`; n++; }
     const sale = num(p.car_sale_price_chf, 0, 400000); if (sale != null && d.current_car.targa_id && d.current_car.targa_id !== 'skipped') { d.current_car.value_today_chf = sale; n++; }
-    const evSize = { small: 'S', medium: 'M', mid: 'M', large: 'L', s: 'S', m: 'M', l: 'L' }[String(p.ev_size || '').toLowerCase()]; if (evSize) { d.target_ev.size = evSize; n++; }
+    const evSize = { small: 'S', medium: 'M', mid: 'M', sedan: 'M', estate: 'M', suv: 'U', large: 'L', minivan: 'L', s: 'S', m: 'M', u: 'U', l: 'L' }[String(p.ev_size || '').toLowerCase()]; if (evSize) { d.target_ev.size = evSize; n++; }
     if (['new', 'used'].includes(p.ev_purchase)) { d.target_ev.purchase = p.ev_purchase; n++; }
     const evp = num(p.ev_price_chf, 3000, 300000); if (evp != null) { d.target_ev.price_chf = evp; n++; }
     const xc = num(p.ev_extra_cash_chf, 0, 300000); if (xc != null) { d.target_ev.extra_cash_chf = xc; n++; }
@@ -6054,7 +6063,7 @@ const Report = {
     return [R.table(['Electric car', 'Examples', 'Seats', 'Towbar', 'New price', 'Days electric'], opts.map((o) => [clsShort(o.class_id) + (o._ref ? ' (covers all trips)' : o.selected ? ' (your choice)' : ''), (CLASSES[o.class_id] || [])[1] || '–', o.seats, TOW[o.towbar] || '–', o.price_band_chf ? fmt.band({ min: o.price_band_chf.min, max: o.price_band_chf.max }) : '–', `${fmt.n(o.ev_days)} of ${fmt.n(o.total_days)}`]), ['auto', '*', 'auto', 'auto', 'auto', 'auto']),
       sel ? R.h3(`Trips with the ${clsShort(sel.class_id)}`) : null,
       sel ? R.table(['Trip', 'How often', 'By electric car', 'Otherwise'], (sel.trips || []).map((t) => [t.label, t.frequency, t.covered ? 'yes' : `${fmt.n(t.days)} of ${fmt.n(t.of_days)} days not`, t.covered ? '–' : `${BR[t.plan?.key] || t.plan?.key || '–'}${t.plan?.effort ? ' (' + t.plan.effort + ')' : ''}`])) : null,
-      sel ? R.note(`For the dealer: an electric car, ${(SIZE_NAME[sel.size] || '').toLowerCase()} size, at least ${fmt.n(sel.min_wltp_km)} km official range (WLTP), ${sel.seats} seats, towbar: ${TOW[sel.towbar] || 'not needed'}.`) : null]; },
+      sel ? R.note(`For the dealer: an electric car, ${lcT((SIZE_NAME[SIZE_OF(sel.class_id)] || ''))} size, at least ${fmt.n(sel.min_wltp_km)} km official range (WLTP), ${sel.seats} seats, towbar: ${TOW[sel.towbar] || 'not needed'}.`) : null]; },
 
   B6(r) { const R = Report;
     if (r.mode === 'assessment') return [R.kv([['First registration', r.listing?.first_registration], ['Mileage', r.listing?.odometer_km != null ? `${fmt.n(r.listing.odometer_km)} km` : null], ['Age', r.listing?.age_years != null ? `${fmt.n(r.listing.age_years, 1)} years` : null], ['Estimated battery health today', r.soh_today_pct != null ? `${fmt.n(r.soh_today_pct)} %` : null]])];

@@ -18,6 +18,7 @@ const summaryText = async () => { go('summary'); await sleep(1500); return txt()
 const pdfText = () => JSON.stringify(Report.doc(Summary.codes())).replace(/\\u00a0| | /g, ' ');
 const num = (s) => (s == null ? null : Number(String(s).replace(/[’'\s]/g, '')));
 const firstCHF = (t, re) => { const m = t.match(re); return m ? num(m[1]) : null; };
+const loadCars = async () => { if (!CARS.data) { CARS.versions('X', 'Y'); await CARS.p; } return CARS.data; };
 const carId = (keyRe, yearWanted) => {
   const k = Object.keys(CARS.data).find((x) => keyRe.test(x)); if (!k) return null;
   const vs = CARS.data[k]; const y = (l) => Number((String(l).match(/approved (\d{4})/) || [])[1] || 0);
@@ -63,6 +64,7 @@ export const SCEN = {
   },
   // 2 – Climate: Summary line = Climate page, right fuel, no "0.0 t"; diesel and petrol at 3'000 / 8'000 / 15'000 km
   async N2() {
+    await loadCars();
     const golf = carId(/^VW\|GOLF \(petrol\)$|^VOLKSWAGEN\|GOLF \(petrol\)$|GOLF \(petrol\)/i, 2016);
     const cars = [['diesel', '1BB439', 'BMW 530xd', 2015], ['petrol', golf?.id, golf?.label || 'VW Golf', 2016]];
     const rows = [], checks = [];
@@ -190,6 +192,7 @@ export const SCEN = {
   },
   // 8 – Car database: the most common cars in Switzerland are in the list
   async N8() {
+    await loadCars();
     const want = [['VW', 'GOLF'], ['VW', 'TIGUAN'], ['VW', 'POLO'], ['VW', 'PASSAT'], ['VW', 'ID.3'], ['VW', 'ID.4'], ['SKODA', 'OCTAVIA'], ['SKODA', 'KODIAQ'], ['SKODA', 'KAROQ'], ['SKODA', 'FABIA'], ['SKODA', 'SUPERB'], ['SKODA', 'ENYAQ'],
       ['TESLA', 'MODEL 3'], ['TESLA', 'MODEL Y'], ['TOYOTA', 'YARIS'], ['TOYOTA', 'COROLLA'], ['TOYOTA', 'RAV4'], ['TOYOTA', 'C-HR'], ['FORD', 'KUGA'], ['FORD', 'FOCUS'], ['FORD', 'FIESTA'],
       ['BMW', '320'], ['BMW', 'X1'], ['BMW', 'X3'], ['BMW', '530'], ['MERCEDES', 'A'], ['MERCEDES', 'C'], ['MERCEDES', 'GLC'], ['AUDI', 'A3'], ['AUDI', 'A4'], ['AUDI', 'A6'], ['AUDI', 'Q3'], ['AUDI', 'Q5'],

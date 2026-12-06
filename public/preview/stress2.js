@@ -279,10 +279,36 @@ export const SCEN = {
       if (/hybrid \(|petrol, |diesel, /.test(name) && !/plug-in/.test(name)) checks.push([`${name}: the keep-your-car line is computed`, !!cur && y6?.items?.energy > 0, row]);
       if (/plug-in/.test(name)) checks.push([`${name}: costs are compared (not "out of scope")`, !!cur, row]);
       if (/plug-in|hybrid \(/.test(name)) checks.push([`${name}: climate compares keep vs switch`, b2t === '2a', row]);
-      if (/natural gas/.test(name)) checks.push([`${name}: says plainly that gas cars cannot be compared yet`, /cannot compare/.test(V?.title || ''), row]);
+      // 6 Dec (second round): natural gas is now compared, in kg of gas at the price of Swiss CNG stations
+      if (/natural gas/.test(name)) { checks.push([`${name}: costs are compared, gas counted in kg`, !!cur && y6?.items?.energy > 0 && cur.energy_detail?.unit === 'kg', { ...row, unit: cur?.energy_detail?.unit, kg100: cur?.energy_detail?.l_per_100km }]);
+        checks.push([`${name}: the Costs page says kg and gas price`, /kg per 100 km/.test(costs) && /Gas price|Natural gas price/.test(costs), null]); }
+      if (/plug-in/.test(name)) checks.push([`${name}: the electricity it charges is counted`, (res('B3')?.assumptions || []).some((a) => a.key === 'current_car_consumption' && /electricity it charges: [\d.]+ kWh/.test(a.source || '')), (res('B3')?.assumptions || []).find((a) => a.key === 'current_car_consumption')?.source]);
+      if (re && !/electric/.test(name)) { const tx = (res('B3')?.assumptions || []).find((a) => a.key === 'tax_current'); checks.push([`${name}: tax from the canton tariff for this car`, /tariff for your car|scaled to your car/.test(tx?.source || ''), { tax: tx?.value, src: tx?.source }]); }
       if (/electric/.test(name)) checks.push([`${name}: says you already drive an electric car`, /already drive an electric car/.test(V?.title || ''), row]);
     }
     return log('N11 Tipo di auto attuale', checks, info);
+  },
+  // 17 – Tax of the same BMW 530xd in 12 cantons (exact tariff or TCS estimate), and Charging opened before Costs
+  async N17() {
+    const places = [['8620', 'ZH', 668], ['3011', 'BE', 493], ['4051', 'BS', null], ['1201', 'GE', null], ['1003', 'VD', 792], ['5000', 'AG', 367], ['9000', 'SG', 632], ['6003', 'LU', null], ['6900', 'TI', null], ['7000', 'GR', null], ['2000', 'NE', null], ['8750', 'GL', 583]];
+    const checks = [], info = [];
+    for (const [plz, ct, expect] of places) {
+      const p = christianReal(); p.postal_code = plz; p.home_address = null; p.trips.push(everyday(9400)); seed(p);
+      await runAll(['B3'], { quiet: true });
+      const tx = (res('B3')?.assumptions || []).find((a) => a.key === 'tax_current');
+      const row = { plz, ct, tax: tx?.value, src: tx?.source };
+      info.push(row);
+      checks.push([`${ct} (${plz}): tax of this car, not the size average`, /tariff for your car|scaled to your car/.test(tx?.source || '') && tx?.value > 0, row]);
+      if (expect) checks.push([`${ct}: CHF ${expect} as in the canton tariff`, Math.abs((tx?.value || 0) - expect) <= 2, row]);
+    }
+    // Charging before Costs: the consumption must become the one of Costs without opening Costs
+    const p = christianReal(); p.trips.push(everyday(9400)); seed(p);
+    await runAll(['B2'], { quiet: true }); delete store.results.B3; showResult('B2');
+    for (let i = 0; i < 40 && !store.results.B3; i++) await new Promise((z) => setTimeout(z, 500));
+    const own = (store.results.B3?.response?.result?.lines || []).find((l) => l.selected)?.energy_detail?.kwh_per_100km;
+    const b2 = b2WithOwnKwh(store.results.B2?.response?.result || {});
+    checks.push(['Charging opened first: Costs is fetched and Charging uses its consumption', !!own && Math.abs((b2.cost_basis?.kwh_per_100km || 0) - Math.round(own * 10) / 10) < 0.1, { own, b2: b2.cost_basis?.kwh_per_100km }]);
+    return log('N17 Tassa per cantone e Charging prima di Costs', checks, info);
   },
   // 12 – Extreme yearly km: none, 500, 60'000, 150'000
   async N12() {

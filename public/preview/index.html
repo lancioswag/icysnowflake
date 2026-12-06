@@ -2628,9 +2628,11 @@ function b6Card(part) {
   const pick = [b6Horizon(r), last].filter((y, i, a) => a.indexOf(y) === i && years.some((q) => q.year === y));
   const row = (l, v) => h('div', { class: 'frow' }, h('span', null, l), h('b', null, v));
   const w = r.checks?.warranty || { min_pct: 70, years: 8, km: 160000 };
-  if (part === 'soh') return h('section', { class: 'factcard' }, h('h2', null, icon('battery'), 'Battery health'),
-    ...pick.map((Y) => row(`After ${Y} years`, `${fmt.n(at(Y).soh_pct)} %`)),
-    null);
+  // 6 Dec (Lilian, point 41): one reassuring sentence instead of a list of percentages
+  if (part === 'soh') { const Y = pick[pick.length - 1]; const ok = at(Y).soh_pct >= w.min_pct;
+    return h('section', { class: 'factcard' }, h('h2', null, icon('battery'), 'Car battery health'),
+      h('p', { class: 'small' }, ok ? `Fine for your use: after ${Y} years the battery still has about ${fmt.n(at(Y).soh_pct)} % of its capacity. Most electric cars have a battery warranty of ${w.years} years or ${fmt.n(w.km)} km.`
+        : `After ${Y} years the battery has about ${fmt.n(at(Y).soh_pct)} % of its capacity, below the usual warranty limit of ${w.min_pct} %: check the warranty of the car you buy.`)); }
   const val = (p) => (p < 5 ? 'under 5 %' : `${fmt.n(p)} %`);
   return h('section', { class: 'factcard' }, h('h2', null, icon('wallet'), 'Value of your car over the years'),
     ...[3, b6Horizon(r)].filter((Y, i, a) => a.indexOf(Y) === i && years.some((q) => q.year === Y)).sort((a, b) => a - b).map((Y) => row(`After ${Y} years`, val(at(Y).resale_pct))),
@@ -4480,8 +4482,8 @@ function renderB1(r) {
   ];
   if (r.country_hints?.length) sections.push(rsec('Charging abroad', null, h('ul', { class: 'clean' }, r.country_hints.map((c) => h('li', null, h('b', null, `${c.country} (${c.label}): `), c.text)))));
   return {
-    big: r100 != null ? { value: `${fmt.n(rare ? r90 : r100)} km`, label: rare ? 'real range covers 9 of 10 driving days' : 'real range covers all your trips', sub: rare ? `${fmt.n(r100)} km for every trip` : null,
-      labelNode: [h('button', { class: 'termlink', type: 'button', onclick: () => infoPop('Real range', 'What an electric car really does in everyday driving: motorway, heating or air conditioning, cold days. It is lower than the range in the brochure (WLTP).') }, 'Real range'), rare ? ' covers 9 of 10 driving days' : ' covers all your trips'] } : null,
+    big: r100 != null ? { value: `${fmt.n(rare ? r90 : r100)} km`, label: rare ? 'real range is enough for 9 of your 10 driving days' : 'real range is enough for all your trips', sub: rare ? `Your longest trip needs ${fmt.n(r100)} km: charge once on the way.` : null,
+      labelNode: [h('button', { class: 'termlink', type: 'button', onclick: () => infoPop('Real range', 'What an electric car really does in everyday driving: motorway, heating or air conditioning, cold days. It is lower than the range in the brochure (WLTP).') }, 'Real range'), rare ? ' is enough for 9 of your 10 driving days' : ' is enough for all your trips'] } : null,
     statement: r100 == null ? r.key_statement : rare ? `A real range of ${fmt.n(r90)} km covers 9 out of 10 of your driving days, ${fmt.n(r100)} km covers all of them.` : `A real range of ${fmt.n(r100)} km covers all your trips.`,
     info: null, sections,
     actions: [
@@ -4585,7 +4587,7 @@ function siteMap(place) {
   };
   if (window.ResizeObserver) new ResizeObserver(() => el._draw()).observe(el);
   const approx = place.location?.precision && place.location.precision !== 'address';
-  return h('div', { class: 'section' }, el, h('div', { class: 'legend' }, h('span', null, h('i', { class: 'lg-me' }), approx ? 'You (approximate)' : 'You (about)'), h('span', null, h('i', { class: 'lg-ac' }), 'Normal (AC)'), h('span', null, h('i', { class: 'lg-dc' }), 'Fast (DC)'), h('span', null, h('i', { class: 'lg-area' }), '500 m')), info);
+  return h('div', { class: 'section' }, el, h('div', { class: 'legend' }, h('span', null, h('i', { class: 'lg-me' }), approx ? 'You (approximate)' : 'You (about)'), h('span', null, h('i', { class: 'lg-ac' }), 'Normal charging'), h('span', null, h('i', { class: 'lg-dc' }), 'Fast charging'), h('span', null, h('i', { class: 'lg-area' }), '500 m')), info);
 }
 function costTiles(costs, node) {
   if (!costs) return null;
@@ -4642,13 +4644,13 @@ function renderB2(r) {
         ui.b2tab = tab;
         const place = pub[tab] || {};
         const where = tab === 'home' ? 'home' : 'work';
-        const nAc = place.ac?.count_within_500m || 0;
+        const nAc = place.ac?.count_within_500m || 0; const nSites = place.ac?.sites_within_500m ?? null;
         const dc0 = groupSites(place.dc?.nearest, 'dc')[0];
         sec.replaceChildren(head,
           pub.work ? seg([['home', 'Near home'], ['work', 'Near work']], tab, (v) => v !== ui.b2tab && fill(v)) : null,
           siteMap(place),
           h('div', { class: 'tlist pubcount' },   // 30 Nov (Simone): map first, then the counts in the map's colours
-            h('div', { class: 'trow' }, h('b', null, h('i', { class: 'cdot ac' }), nAc ? `${fmt.n(nAc)} normal charging points` : 'No normal charging point'), h('span', null, `within 500 m of ${where}`)),
+            h('div', { class: 'trow' }, h('b', null, h('i', { class: 'cdot ac' }), nAc ? (nSites ? `${fmt.n(nSites)} charging station${nSites === 1 ? '' : 's'} (${fmt.n(nAc)} plug${nAc === 1 ? '' : 's'})` : `${fmt.n(nAc)} normal charging plugs`) : 'No normal charging station'), h('span', null, `within 500 m of ${where}`)),
             dc0 ? h('div', { class: 'trow' }, h('b', null, h('i', { class: 'cdot dc' }), `Fast charging ${fmt.dist(dc0.distance_m)} away`), h('span', null, dc0.name)) : null));
         queueMicrotask(() => sec.querySelectorAll('[data-chart]').forEach((el) => el._draw && el._draw()));
       };
@@ -6116,7 +6118,7 @@ const Report = {
     const pub = r.public;
     for (const [k, where] of [['home', 'home'], ['work', 'work']]) {
       const pl = pub?.[k]; if (!pl) continue;
-      out.push(R.h3(`Public charging near ${where}`), { text: `${fmt.n(pl.ac?.count_within_500m || 0)} normal charging points within 500 m.`, margin: [0, 0, 0, 4] });
+      out.push(R.h3(`Public charging near ${where}`), { text: pl.ac?.sites_within_500m ? `${fmt.n(pl.ac.sites_within_500m)} charging stations (${fmt.n(pl.ac.count_within_500m || 0)} plugs) within 500 m.` : `${fmt.n(pl.ac?.count_within_500m || 0)} normal charging plugs within 500 m.`, margin: [0, 0, 0, 4] });
       const price = (s, dc) => { const o = (s.tariff_options || [])[0]; if (!o) return '–'; const v = dc ? (o.dc_23_99_min_chf_kwh ?? o.dc_100plus_min_chf_kwh ?? o.adhoc_dc_min_chf_kwh) : (o.ac_min_chf_kwh ?? o.adhoc_ac_min_chf_kwh); return v != null ? `from CHF ${v.toFixed(2)}/kWh` : 'price not known'; };
       const rows = [...groupSites(pl.ac?.nearest, 'ac').slice(0, 3).map((s) => ['Normal', s.name, fmt.dist(s.distance_m), `${fmt.n(s.max_power_kw)} kW`, price(s, false)]), ...groupSites(pl.dc?.nearest, 'dc').slice(0, 2).map((s) => ['Fast', s.name, fmt.dist(s.distance_m), `${fmt.n(s.max_power_kw)} kW`, price(s, true)])];
       out.push(R.table(['Type', 'Site', 'Distance', 'Power', 'Price'], rows, ['auto', '*', 'auto', 'auto', 'auto']));

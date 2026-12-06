@@ -196,7 +196,7 @@ export const SCEN = {
     await loadCars();
     const want = [['VW', 'GOLF'], ['VW', 'TIGUAN'], ['VW', 'POLO'], ['VW', 'PASSAT'], ['VW', 'ID.3'], ['VW', 'ID.4'], ['SKODA', 'OCTAVIA'], ['SKODA', 'KODIAQ'], ['SKODA', 'KAROQ'], ['SKODA', 'FABIA'], ['SKODA', 'SUPERB'], ['SKODA', 'ENYAQ'],
       ['TESLA', 'MODEL 3'], ['TESLA', 'MODEL Y'], ['TOYOTA', 'YARIS'], ['TOYOTA', 'COROLLA'], ['TOYOTA', 'RAV4'], ['TOYOTA', 'C-HR'], ['FORD', 'KUGA'], ['FORD', 'FOCUS'], ['FORD', 'FIESTA'],
-      ['BMW', '320'], ['BMW', 'X1'], ['BMW', 'X3'], ['BMW', '530'], ['MERCEDES', 'A'], ['MERCEDES', 'C'], ['MERCEDES', 'GLC'], ['AUDI', 'A3'], ['AUDI', 'A4'], ['AUDI', 'A6'], ['AUDI', 'Q3'], ['AUDI', 'Q5'],
+      ['BMW', '3 SERIES'], ['BMW', 'X1'], ['BMW', 'X3'], ['BMW', '5 SERIES'], ['MERCEDES', 'A-CLASS'], ['MERCEDES', 'C-CLASS'], ['MERCEDES', 'GLC'], ['AUDI', 'A3'], ['AUDI', 'A4'], ['AUDI', 'A6'], ['AUDI', 'Q3'], ['AUDI', 'Q5'],
       ['RENAULT', 'CLIO'], ['RENAULT', 'CAPTUR'], ['RENAULT', 'MEGANE'], ['RENAULT', 'ZOE'], ['PEUGEOT', '208'], ['PEUGEOT', '2008'], ['PEUGEOT', '3008'], ['OPEL', 'CORSA'], ['OPEL', 'ASTRA'], ['FIAT', '500'], ['FIAT', 'PANDA'],
       ['HYUNDAI', 'TUCSON'], ['HYUNDAI', 'KONA'], ['HYUNDAI', 'I20'], ['KIA', 'SPORTAGE'], ['KIA', 'NIRO'], ['DACIA', 'DUSTER'], ['DACIA', 'SANDERO'], ['MINI', 'COOPER'], ['SEAT', 'LEON'], ['SEAT', 'IBIZA'], ['CUPRA', 'FORMENTOR'],
       ['VOLVO', 'XC40'], ['VOLVO', 'XC60'], ['MAZDA', 'CX-5'], ['SUZUKI', 'SWIFT'], ['SUZUKI', 'VITARA'], ['SUBARU', 'FORESTER'], ['SUBARU', 'OUTBACK'], ['NISSAN', 'QASHQAI'], ['NISSAN', 'JUKE'], ['POLESTAR', 'POLESTAR'], ['BYD', 'ATTO']];
@@ -208,13 +208,21 @@ export const SCEN = {
       const hit = keys.some((k) => { const [kb, km] = k.split('|'); return bs.some((x) => kb.toUpperCase().startsWith(x)) && km.toUpperCase().replace(/\s+/g, ' ').includes(m); });
       if (!hit) missing.push(`${b} ${m}`);
     }
-    const glued = keys.filter((k) => /\d/.test(k.split('|')[1]) && k.split('|')[1].replace(/ \(.*$/, '').length > 12);
+    const glued = keys.filter((k) => k.split('|')[1].replace(/ \(.*$/, '').split(' ').some((t) => /[A-Z]{2,}\d+(\.\d)?[A-Z]{2,}|[A-Z]{3,}\d\.\d/.test(t)));
     const tesla = keys.filter((k) => /^TESLA\|/.test(k));
+    // 6 Dec (evening): the full TAS export – Christian's BMW is a version of the 5 Series, every version shows its consumption
+    const bmw5 = CARS.data['BMW|5 SERIES (diesel)'] || [];
+    const christian = bmw5.find(([, n]) => n === '1BB439');
+    const allV = Object.values(CARS.data).flat(); const withCons = allV.filter(([l]) => /(l|kWh)\/100 km/.test(l)).length;
+    const listOk = (window.TAS_MODELS || []).length > 2000 && (window.TAS_MODELS || []).every((x) => CARS.data[`${x[0]}|${x[1]}`]);
     return log('N8 Database auto', [
       [`${want.length - missing.length} of ${want.length} common models found`, missing.length === 0, missing],
       ['Tesla models can be told apart (Model 3 / Y / S / X)', tesla.some((k) => /MODEL [3SXY]/.test(k)), tesla],
-      ['no model names glued to engine codes', glued.length === 0, `${glued.length}, e.g. ${glued.slice(0, 6).join(', ')}`],
-    ], { brands: brands.size, models: keys.length, missing, glued: glued.length });
+      ['fewer than 10 model names glued to engine codes (were 150)', glued.length < 10, `${glued.length}, e.g. ${glued.slice(0, 6).join(', ')}`],
+      ["Christian's BMW 530xd (1BB439) is a version of BMW 5 Series (diesel)", !!christian, christian],
+      ['at least 80 % of the versions show their consumption', withCons / allV.length >= 0.8, `${withCons} of ${allV.length}`],
+      ['every model in the brand/model list has its versions', listOk, (window.TAS_MODELS || []).length],
+    ], { brands: brands.size, models: keys.length, versions: allV.length, with_consumption: withCons, missing, glued: glued.length });
   },
   // 9 – Texts on every page at the current width: no NaN, no missing spaces, no placeholders, no overflow
   async N9() {

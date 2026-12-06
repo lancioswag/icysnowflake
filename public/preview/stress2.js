@@ -281,7 +281,7 @@ export const SCEN = {
       if (/plug-in|hybrid \(/.test(name)) checks.push([`${name}: climate compares keep vs switch`, b2t === '2a', row]);
       // 6 Dec (second round): natural gas is now compared, in kg of gas at the price of Swiss CNG stations
       if (/natural gas/.test(name)) { checks.push([`${name}: costs are compared, gas counted in kg`, !!cur && y6?.items?.energy > 0 && cur.energy_detail?.unit === 'kg', { ...row, unit: cur?.energy_detail?.unit, kg100: cur?.energy_detail?.l_per_100km }]);
-        checks.push([`${name}: the Costs page says kg and gas price`, /kg per 100 km/.test(costs) && /Gas price|Natural gas price/.test(costs), null]); }
+        checks.push([`${name}: the Costs page counts kg of gas and shows the gas price`, /kg per 100 km/.test(energyText(cur) || '') && /Gas price/.test(costs), energyText(cur)]); }
       if (/plug-in/.test(name)) checks.push([`${name}: the electricity it charges is counted`, (res('B3')?.assumptions || []).some((a) => a.key === 'current_car_consumption' && /electricity it charges: [\d.]+ kWh/.test(a.source || '')), (res('B3')?.assumptions || []).find((a) => a.key === 'current_car_consumption')?.source]);
       if (re && !/electric/.test(name)) { const tx = (res('B3')?.assumptions || []).find((a) => a.key === 'tax_current'); checks.push([`${name}: tax from the canton tariff for this car`, /tariff for your car|scaled to your car/.test(tx?.source || ''), { tax: tx?.value, src: tx?.source }]); }
       if (/electric/.test(name)) checks.push([`${name}: says you already drive an electric car`, /already drive an electric car/.test(V?.title || ''), row]);

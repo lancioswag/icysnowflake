@@ -180,7 +180,7 @@ export const SCEN = {
       const n = placeName(plz); info.push([plz, n]); checks.push([`${plz} is known`, !!n, n]);
     }
     for (const bad of ['9999', '0000', '123', '80001']) checks.push([`${bad} is refused`, !placeName(bad)]);
-    for (const [plz, street, town] of [['8620', 'Weiherstrasse 2', 'Wetzikon'], ['9000', 'Weiherstrasse 2', 'St. Gallen'], ['8001', 'Bahnhofstrasse 1', 'Zürich'], ['6900', 'Via Nassa 1', 'Lugano'], ['3920', 'Bahnhofstrasse 1', 'Zermatt']]) {
+    for (const [plz, street, town] of [['8620', 'Weiherstrasse 2', 'Wetzikon'], ['9000', 'Rorschacher Strasse 46', 'St. Gallen'], ['8001', 'Bahnhofstrasse 1', 'Zürich'], ['6900', 'Via Nassa 1', 'Lugano'], ['3920', 'Bahnhofstrasse 1', 'Zermatt']]) {
       try {
         const q = encodeURIComponent(`${street} ${plz}`);
         const j = await (await fetch(`https://api3.geo.admin.ch/rest/services/api/SearchServer?searchText=${q}&type=locations&origins=address&limit=3`)).json();

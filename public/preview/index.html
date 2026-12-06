@@ -4538,7 +4538,7 @@ function siteInfo(x) {
     h('span', { class: 'sub' }, [x.address, opInName ? null : x.operator].filter(Boolean).join(' · ')),
     h('span', { class: 'sub' }, `${x.k === 'dc' ? 'Fast' : 'Normal'} · ${fmt.n(x.max_power_kw)} kW · ${fmt.n(x.points)} point${x.points === 1 ? '' : 's'}`),
     p ? h('span', { class: 'sub price' }, h('b', null, `CHF ${p.v.toFixed(2)} / kWh`), p.fee ? ` · CHF ${Number(p.fee).toFixed(2)} a month` : '')
-      : operatorLink(x) ? h('a', { class: 'noprice', href: operatorLink(x), target: '_blank', rel: 'noopener noreferrer' }, 'No price data', icon('arrow')) : h('span', { class: 'sub' }, 'No price data'));
+      : operatorLink(x) ? h('a', { class: 'noprice', href: operatorLink(x), target: '_blank', rel: 'noopener noreferrer' }, 'Price set by the station: see the operator', icon('arrow')) : h('span', { class: 'sub' }, 'Price set by the station'));
 }
 /** 23 Nov (evening): calm grey map with a spotlight on the area that matters (everything outside it is dimmed). */
 function focusMask(map, lat, lon, radiusM, dim = 0.32, colour = '#0f1e33') {
@@ -4704,12 +4704,16 @@ function rankSection(r, rk) {
       const [tone, txt] = rankStatus(x), k = RANK_KIND[x.option] || 'ac', v = x.cost_per_100km_chf;
       return h('div', { class: 'rk-row' },
         h('div', { class: 'rk-top' }, h('i', { class: 'cdot ' + k }), h('b', { class: 'rk-lab' }, RANK_LABEL[x.option] || x.option),
-          v != null ? h('span', { class: 'rk-price' }, h('b', null, `CHF ${v.toFixed(2)}`), h('small', null, ' / 100 km')) : h('span', { class: 'rk-price ph' }, '[ No price data ]')),
-        h('div', { class: 'rk-meta' }, h('span', { class: 'pill ' + tone }, txt), v != null ? rankSrc(x, r) : null),
+          v != null ? h('span', { class: 'rk-price' }, h('b', null, `CHF ${v.toFixed(2)}`), h('small', null, ' / 100 km'))
+            : TYPICAL_KWH[x.option] && Number(kwh) > 0 ? h('span', { class: 'rk-price' }, h('b', null, `≈ CHF ${(TYPICAL_KWH[x.option] * Number(kwh)).toFixed(2)}`), h('small', null, ' / 100 km')) : null),
+        h('div', { class: 'rk-meta' }, h('span', { class: 'pill ' + tone }, txt), v != null ? rankSrc(x, r)
+          : TYPICAL_KWH[x.option] ? h('small', { class: 'rsrc' }, h('a', { class: 'srcpill src', href: 'https://www.tcs.ch/de/testberichte-ratgeber/ratgeber/elektromobilitaet/elektroauto-unterwegs-laden.php', target: '_blank', rel: 'noopener noreferrer' }, 'Source', icon('link')), ` No published price near you: typical Swiss price, CHF ${TYPICAL_KWH[x.option].toFixed(2)} per kWh (TCS 2026)`) : null),
         v != null ? h('div', { class: 'rkbar ' + k, 'aria-hidden': 'true' }, h('span', { style: { width: Math.max(4, (v / maxC) * 100) + '%' } })) : null,
         extra(x));
     })));
 }
+/* 6 Dec (stress test): instead of "[ No price data ]", the typical Swiss price (TCS reference values 2026: public AC average 0.50, DC average 0.59 CHF/kWh). */
+const TYPICAL_KWH = { public_ac: 0.5, public_dc: 0.59 };
 /** Your longer trips (from your answers; distance, time and stops from Range when it has run). */
 function longTrips() {
   const b1 = store.results.B1?.response?.result;
@@ -4733,7 +4737,7 @@ function tripSection(title, trips, infoB) {
       t.atDest === true ? h('span', null, 'You can charge where you arrive') : t.atDest === false ? h('span', null, 'No charging where you arrive: charge before the way back') : null,
       PH('Charging stations along this route: coming in the next version'))))
       : h('button', { class: 'addtrip', type: 'button', onclick: () => Questions.openEdit('B2', 'add') }, title === 'Abroad' ? '+ Add a trip abroad' : '+ Add a longer trip'),
-    ops.length ? h('div', { class: 'opsph' }, h('span', { class: 'flabel' }, 'Main fast-charging operators'), ops.map((o) => h('div', { class: 'oprow' }, h('span', null, o.operator), h('span', { class: 'ph' }, '[ price per kWh ]')))) : null);
+    ops.length ? h('div', { class: 'opsph' }, h('span', { class: 'flabel' }, 'Main fast-charging operators'), ops.map((o) => { const u = operatorLink({ operator: o.operator }); return h('div', { class: 'oprow' }, h('span', null, o.operator), u ? h('a', { class: 'rk-link', href: u, target: '_blank', rel: 'noopener noreferrer' }, 'Prices', icon('arrow')) : h('span', { class: 'sub' }, 'Prices in the operator’s app')); })) : null);
 }
 /** Source next to a cost per 100 km: ElCom for home, the operator's price list for public charging. */
 function rankSrc(x, r) {

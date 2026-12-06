@@ -277,8 +277,10 @@ export const SCEN = {
       checks.push([`${name}: Costs, Climate, Summary without NaN`, noNaN(costs) && noNaN(clim) && noNaN(sum), row]);
       checks.push([`${name}: a verdict, and no broken "Tell us your current car is…" sentence`, !!V?.title && !/Tell us (your current car is|we have no)/.test(sum), { title: V?.title, why: V?.why }]);
       if (/hybrid \(|petrol, |diesel, /.test(name) && !/plug-in/.test(name)) checks.push([`${name}: the keep-your-car line is computed`, !!cur && y6?.items?.energy > 0, row]);
-      if (/plug-in|natural gas/.test(name)) checks.push([`${name}: costs are compared (not "out of scope")`, !!cur, row]);
-      if (/plug-in|natural gas|hybrid \(/.test(name)) checks.push([`${name}: climate compares keep vs switch`, b2t === '2a', row]);
+      if (/plug-in/.test(name)) checks.push([`${name}: costs are compared (not "out of scope")`, !!cur, row]);
+      if (/plug-in|hybrid \(/.test(name)) checks.push([`${name}: climate compares keep vs switch`, b2t === '2a', row]);
+      if (/natural gas/.test(name)) checks.push([`${name}: says plainly that gas cars cannot be compared yet`, /cannot compare/.test(V?.title || ''), row]);
+      if (/electric/.test(name)) checks.push([`${name}: says you already drive an electric car`, /already drive an electric car/.test(V?.title || ''), row]);
     }
     return log('N11 Tipo di auto attuale', checks, info);
   },

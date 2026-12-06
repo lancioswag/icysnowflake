@@ -18,7 +18,7 @@ const summaryText = async () => { go('summary'); await sleep(1500); return txt()
 const pdfText = () => JSON.stringify(Report.doc(Summary.codes())).replace(/\\u00a0| | /g, ' ');
 const num = (s) => (s == null ? null : Number(String(s).replace(/[’'\s]/g, '')));
 const firstCHF = (t, re) => { const m = t.match(re); return m ? num(m[1]) : null; };
-const loadCars = async () => { if (!CARS.data) { CARS.versions('X', 'Y'); await CARS.p; } return CARS.data; };
+const loadCars = async () => { await CARS.loadAll(); return CARS.data; };
 const carId = (keyRe, yearWanted) => {
   const k = Object.keys(CARS.data).find((x) => keyRe.test(x)); if (!k) return null;
   const vs = CARS.data[k]; const y = (l) => Number((String(l).match(/approved (\d{4})/) || [])[1] || 0);

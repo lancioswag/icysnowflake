@@ -4638,7 +4638,20 @@ function b2Statement(r, rk) {
   if (r.home?.what) return `${r.home.what}${pubNear ? ' Public charging is close by.' : ''}`;
   return r.info_c ? 'Here is what to know about charging on trips.' : 'Your charging options.';
 }
-function renderB2(r) {
+/* 6 Dec (edge test N16): Charging counted every car with 17 kWh per 100 km, Costs with the consumption of your electric car
+   (e.g. 23). When Costs has run, Charging uses the same consumption, so cost per 100 km and cost per year agree. */
+function b2WithOwnKwh(r) {
+  const base = Number(r?.cost_basis?.kwh_per_100km) || 17;
+  const sel = (store.results.B3?.response?.result?.lines || []).find((l) => l.selected && l.energy_detail?.kwh_per_100km);
+  const own = Number(sel?.energy_detail?.kwh_per_100km) || null;
+  if (!own || Math.abs(own - base) < 0.05) return r;
+  const f = own / base;
+  return { ...r, cost_basis: { ...(r.cost_basis || {}), kwh_per_100km: Math.round(own * 10) / 10, own: true },
+    ranking: (r.ranking || []).map((x) => (x.cost_per_100km_chf != null ? { ...x, cost_per_100km_chf: Math.round(x.cost_per_100km_chf * f * 100) / 100 } : x)),
+    assumptions: (r.assumptions || []).map((a) => (/consumption/i.test(`${a.key || ''} ${a.label || ''}`) ? { ...a, label: 'Consumption of your electric car (as in Costs)', value: Math.round(own * 10) / 10, source: 'class of your electric car, adjusted for your speed and winter heating' } : a)) };
+}
+function renderB2(r0) {
+  const r = b2WithOwnKwh(r0);
   const sections = [], later = [];
   const rk = r.ranking || [];
   if (rk.length) later.push(rankSection(r, rk));   // 30 Nov (Simone): one place for the cost, with home and work inside (no repeated At home / At work)
@@ -4710,7 +4723,7 @@ function rankSection(r, rk) {
     return out.length ? h('div', { class: 'rk-extra' }, out) : null;
   };
   return rsec('Cost per 100 km', null,
-    h('button', { class: 'assumlink', type: 'button', onclick: () => infoPop('Our assumption', `Per 100 km with ${kwh} kWh per 100 km (an average electric car), without a subscription. The cost varies with where and how you charge: your own charger, public normal or fast charging, and the plan you use.`) }, icon('info'), 'Our assumption'),
+    h('button', { class: 'assumlink', type: 'button', onclick: () => infoPop('Our assumption', `Per 100 km with ${kwh} kWh per 100 km (${r.cost_basis?.own ? 'your electric car, as in Costs' : 'an average electric car'}), without a subscription. The cost varies with where and how you charge: your own charger, public normal or fast charging, and the plan you use.`) }, icon('info'), 'Our assumption'),
     h('div', { class: 'rk' }, rk.map((x) => {
       const [tone, txt] = rankStatus(x), k = RANK_KIND[x.option] || 'ac', v = x.cost_per_100km_chf;
       return h('div', { class: 'rk-row' },

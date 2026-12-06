@@ -365,11 +365,11 @@ export const SCEN = {
     await runAll(['B4', 'B3', 'B2', 'B1', 'B6', 'B7'], { quiet: true });
     const r3 = res('B3'), r7 = res('B7'), r2 = res('B2'), r4 = res('B4');
     const cur = r3?.lines?.find((l) => l.kind === 'current_car'); const ev = (r3?.lines || []).find((l) => l.selected);
-    const b2cons = (r2?.assumptions || []).find((a) => /consumption/i.test(`${a.key || ''} ${a.label || ''}`))?.value;
+    const b2cons = (b2WithOwnKwh(r2 || {}).assumptions || []).find((a) => /consumption/i.test(`${a.key || ''} ${a.label || ''}`))?.value ?? b2WithOwnKwh(r2 || {}).cost_basis?.kwh_per_100km;
     const row = { km3: cur?.energy_detail?.km_per_year, km7: r7?.calculated_for?.annual_km, car3: cur?.label, car7: r7?.calculated_for?.current_car?.name, cls3: ev?.class_id, cls7: r7?.start?.class_id,
       kwh3: ev?.energy_detail?.kwh_per_100km, kwh2: b2cons, l3: cur?.energy_detail?.l_per_100km, l7: r7?.calculated_for?.current_car?.consumption_l_100km };
     const sum = await summaryText(); const costs = await show('B3'); const clim = await show('B7');
-    const M = b3Model(r3); const sv = M.saving != null ? fmt.chf100(Math.abs(M.saving)) : null;
+    const M = b3Model(r3); const sv = M.saving != null ? fmt.chf10(Math.abs(M.saving)) : null;
     return log('N16 Coerenza tra le pagine', [
       ['same km a year in Costs and Climate', Math.abs((row.km3 || 0) - (row.km7 || 0)) <= 100, row],
       ['same car name in Costs and Climate', /530/i.test(String(row.car3 || '')) && /530/i.test(String(row.car7 || '')), row],

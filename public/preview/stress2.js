@@ -148,8 +148,9 @@ export const SCEN = {
       3: (p, v) => { p.trips_source = 'user'; p.trips = [presetTrip(TRIP_PRESETS.find((x) => x[0] === 'day'))]; if (v.commute) p.trips.push(presetTrip(TRIP_PRESETS.find((x) => x[0] === 'commute'))); },
       4: () => { }, 5: (p) => { p.home_charging_status = 'yes'; p.fixed_parking = 'yes'; p.housing_type = 'house_owner'; },
       6: () => { store.session.charging_interest = ['everyday']; },
-      7: (p) => { p.current_car = { ...p.current_car, targa_id: '1BB439', first_registration: '2015-06', odometer_km: 150000 }; },
-      8: (p) => { p.current_car.value_today_chf = 15000; }, 9: (p) => { p.target_ev = { size: 'M', purchase: 'used', price_chf: 20000 }; }, 10: (p) => { p.target_ev.extra_cash_chf = 0; },
+      // block 7 only picks the car; block 8 asks registration, mileage and value (as in the real form)
+      7: (p) => { p.current_car = { ...p.current_car, targa_id: '1BB439' }; },
+      8: (p) => { p.current_car.first_registration = '2015-06'; p.current_car.odometer_km = 150000; p.current_car.value_today_chf = 15000; }, 9: (p) => { p.target_ev = { size: 'M', purchase: 'used', price_chf: 20000 }; }, 10: (p) => { p.target_ev.extra_cash_chf = 0; },
       11: () => { }, 12: () => { },
     };
     const checks = [], info = [];

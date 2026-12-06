@@ -199,7 +199,7 @@ export const SCEN = {
       ['BMW', '3 SERIES'], ['BMW', 'X1'], ['BMW', 'X3'], ['BMW', '5 SERIES'], ['MERCEDES', 'A-CLASS'], ['MERCEDES', 'C-CLASS'], ['MERCEDES', 'GLC'], ['AUDI', 'A3'], ['AUDI', 'A4'], ['AUDI', 'A6'], ['AUDI', 'Q3'], ['AUDI', 'Q5'],
       ['RENAULT', 'CLIO'], ['RENAULT', 'CAPTUR'], ['RENAULT', 'MEGANE'], ['RENAULT', 'ZOE'], ['PEUGEOT', '208'], ['PEUGEOT', '2008'], ['PEUGEOT', '3008'], ['OPEL', 'CORSA'], ['OPEL', 'ASTRA'], ['FIAT', '500'], ['FIAT', 'PANDA'],
       ['HYUNDAI', 'TUCSON'], ['HYUNDAI', 'KONA'], ['HYUNDAI', 'I20'], ['KIA', 'SPORTAGE'], ['KIA', 'NIRO'], ['DACIA', 'DUSTER'], ['DACIA', 'SANDERO'], ['MINI', 'COOPER'], ['SEAT', 'LEON'], ['SEAT', 'IBIZA'], ['CUPRA', 'FORMENTOR'],
-      ['VOLVO', 'XC40'], ['VOLVO', 'XC60'], ['MAZDA', 'CX-5'], ['SUZUKI', 'SWIFT'], ['SUZUKI', 'VITARA'], ['SUBARU', 'FORESTER'], ['SUBARU', 'OUTBACK'], ['NISSAN', 'QASHQAI'], ['NISSAN', 'JUKE'], ['POLESTAR', 'POLESTAR'], ['BYD', 'ATTO']];
+      ['VOLVO', 'XC40'], ['VOLVO', 'XC60'], ['MAZDA', 'CX-5'], ['SUZUKI', 'SWIFT'], ['SUZUKI', 'VITARA'], ['SUBARU', 'FORESTER'], ['SUBARU', 'OUTBACK'], ['NISSAN', 'QASHQAI'], ['NISSAN', 'JUKE'], ['POLESTAR', '2'], ['BYD', 'ATTO']];
     const keys = Object.keys(CARS.data || {}); const brands = new Set(keys.map((k) => k.split('|')[0]));
     const alias = { VW: ['VW', 'VOLKSWAGEN'], MERCEDES: ['MERCEDES-BENZ', 'MERCEDES'] };
     const missing = [];
@@ -270,14 +270,15 @@ export const SCEN = {
       seed(p, car ? `${car.key.split('|')[0]} ${car.key.split('|')[1]}` : '—', car ? car.id : 'skipped');
       const b = await runAll(['B4', 'B3', 'B7'], { quiet: true });
       const r3 = res('B3'), r7 = res('B7'); const cur = r3?.lines?.find((l) => l.kind === 'current_car'); const y6 = cur?.years?.find((q) => q.n === 6);
+      const v7 = (r7?.variants || []).find((x) => x.class_id === r7?.start?.class_id) || (r7?.variants || [])[0]; const b2t = r7?.block2?.type ?? v7?.block2?.type ?? null;
       const costs = await show('B3'); const clim = await show('B7'); const sum = await summaryText(); const V = overallVerdict();
-      const row = { name, id: car?.id, label: car?.label, need: b?.need, noRef: r3?.no_reference ?? null, block2: r7?.block2?.type ?? null, v_title: V?.title, v_why: V?.why, tax6: y6?.items?.tax, energy6: y6?.items?.energy, clim: (clim.match(/About the same|No saving yet|[\d.]+ t\s*CO2 a year/) || [])[0] };
+      const row = { name, id: car?.id, label: car?.label, need: b?.need, noRef: r3?.no_reference ?? null, block2: b2t, v_title: V?.title, v_why: V?.why, tax6: y6?.items?.tax, energy6: y6?.items?.energy, clim: (clim.match(/About the same|No saving yet|[\d.]+ t\s*CO2 a year/) || [])[0] };
       info.push(row);
       checks.push([`${name}: Costs, Climate, Summary without NaN`, noNaN(costs) && noNaN(clim) && noNaN(sum), row]);
       checks.push([`${name}: a verdict, and no broken "Tell us your current car is…" sentence`, !!V?.title && !/Tell us (your current car is|we have no)/.test(sum), { title: V?.title, why: V?.why }]);
       if (/hybrid \(|petrol, |diesel, /.test(name) && !/plug-in/.test(name)) checks.push([`${name}: the keep-your-car line is computed`, !!cur && y6?.items?.energy > 0, row]);
       if (/plug-in|natural gas/.test(name)) checks.push([`${name}: costs are compared (not "out of scope")`, !!cur, row]);
-      if (/plug-in|natural gas|hybrid \(/.test(name)) checks.push([`${name}: climate compares keep vs switch`, r7?.block2?.type === '2a', row]);
+      if (/plug-in|natural gas|hybrid \(/.test(name)) checks.push([`${name}: climate compares keep vs switch`, b2t === '2a', row]);
     }
     return log('N11 Tipo di auto attuale', checks, info);
   },

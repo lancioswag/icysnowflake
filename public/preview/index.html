@@ -3447,6 +3447,15 @@ function overallVerdict() {
   const M = b3Model(b3), V = b3Verdict(M);
   const cost = M.saving != null && !M.noRef ? (M.saving >= 0 ? `Over ${yrsTxt(M.N)}, a ${evPhrase(M.ev)}, costs about ${fmt.chf10(M.saving)} less than keeping your ${M.refName}; you pay ${fmt.chf10(M.net)} upfront after selling it.` : `Over ${yrsTxt(M.N)}, keeping your ${M.refName} costs about ${fmt.chf10(-M.saving)} less than a ${evPhrase(M.ev)}: with the electric car you would lose money.`) : null;
   if (cost) lines.unshift(cost);
+  if (V.kind === 'nocompare') {
+    const lab = String(store.carLabels?.[store.profile.current_car?.targa_id] || '');
+    const isEv = /\(electric\)/i.test(lab) || R('B7')?.calculated_for?.current_car?.drive === 'bev';
+    const perYear = M.evTot != null && M.N ? M.evTot / M.N : null;
+    const evCost = perYear != null ? `A ${evPhrase(M.ev)} costs about ${fmt.chf100(perYear)} a year, value loss included.` : null;
+    if (V.why === 'no_current_car') return { kind: 'close', title: 'What an electric car would cost you', why: evCost || 'You have no current car, so there is nothing to compare with.', lines, based: ['B3'] };
+    if (isEv) return { kind: 'close', title: 'You already drive an electric car', why: `There is no petrol or diesel car to compare costs with.${evCost ? ' ' + evCost : ''}`, lines, based: ['B3'] };
+    return { kind: 'close', title: 'We cannot compare the costs of your car yet', why: `Your car runs on gas or another fuel we do not cover yet.${evCost ? ' ' + evCost : ''}`, lines, based: ['B3'] };
+  }
   if (V.kind === 'missing') return { kind: 'missing', title: 'One more figure and we can decide', why: `Tell us ${V.why}.`, lines, todo: M.noRef || M.missing.length ? 'B3' : null, based: ['B3'] };
   if (V.kind === 'close') return { kind: 'close', title: 'About the same cost', why: M.saving >= 0
       ? `What the two cars are worth in ${yrsTxt(M.N)} decides it: if the electric car keeps less value than we expect, keeping your ${M.refName || 'current car'} is cheaper.`
@@ -5007,7 +5016,8 @@ function b3Verdict(M) {
   // the cost part of the verdict: same numbers as the Costs page
   if (!M.ev) return { kind: 'missing', why: 'no electric car option was calculated' };
   if (M.missing.includes('everyday_price')) return { kind: 'missing', why: 'we have no electricity price for where you would charge' };
-  if (M.noRef) return { kind: 'missing', why: M.r.no_reference === 'out_of_scope' ? 'your current car is not petrol or diesel, so we cannot compare costs' : 'we have no current car to compare with' };
+  // 6 Dec (edge test N11): no current car, or one that is not petrol / diesel, is not "a missing figure"; own verdict below
+  if (M.noRef) return { kind: 'nocompare', why: M.r.no_reference };
   if (M.saving == null) return { kind: 'missing', why: `we have no cost data for ${yrsTxt(M.N)}` };
   // 6 Dec (stress test): on the edge (the resale scenarios point both ways) is not a missing figure: own verdict
   if (M.scen?.flips) return { kind: 'close', saving: M.saving };

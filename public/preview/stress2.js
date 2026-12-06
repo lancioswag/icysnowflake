@@ -78,8 +78,11 @@ export const SCEN = {
         seed(p, label, id);
         await runAll(['B7'], { quiet: true });
         const r = res('B7'); const f = renderB7(r)?.facts || {}; const ks = f.keep_vs_switch || {};
-        const page = await show('B7'); const sum = await summaryText();
-        const ls = sum.split('\n').map((l) => l.trim()); const ci = ls.indexOf('Climate impact'); const line = ci < 0 ? '' : (ls.slice(ci + 1, ci + 4).find((l) => l && l !== '›') || '');
+        const page = await show('B7'); let sum = await summaryText();
+        // 6 Dec (night): the Summary text can arrive a moment later (twice "" in a full run, fine alone) – wait up to 5 s for the line
+        const lineOf = (t) => { const ls = t.split('\n').map((l) => l.trim()); const ci = ls.indexOf('Climate impact'); return ci < 0 ? '' : (ls.slice(ci + 1, ci + 4).find((l) => l && l !== '›') || ''); };
+        for (let k = 0; k < 10 && !lineOf(sum); k++) { await sleep(500); sum = txt(); }
+        const line = lineOf(sum);
         rows.push({ fuel, km, kmUsed: r?.calculated_for?.annual_km, refFuel: (r?.variants || [])[0]?.reference_fuel, saving: ks.saving_t_per_year, line });
         checks.push([`${fuel} ${km} km: no "0.0 t"`, !/0\.0 t/.test(page) && !/0\.0 t/.test(sum)]);
         checks.push([`${fuel} ${km} km: page names the right fuel`, new RegExp(`new ${fuel}`).test(page), page.slice(0, 300)]);

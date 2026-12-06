@@ -44,7 +44,7 @@ export const SCEN = {
     const M = b3Model(res('B3')); const V = overallVerdict();
     const sum1 = await summaryText(); const costs1 = await show('B3');
     const kmBefore = res('B3')?.lines?.find((l) => l.kind === 'current_car')?.energy_detail?.km_per_year;
-    const hasBtn = [...document.querySelectorAll('main button')].find((x) => /Add .* km a year of everyday driving/.test(x.textContent));
+    const hasBtn = [...document.querySelectorAll('main button')].find((x) => /Add .*km a year of everyday driving/.test(x.textContent));
     const info = { flips: !!M.scen?.flips, saving: M.saving, kind: V.kind, title: V.title, why: V.why, kmBefore };
     let kmAfter = null, sum2 = '', V2 = null;
     if (hasBtn) { hasBtn.click(); for (let i = 0; i < 120 && !(store.results.B3); i++) await sleep(500); await sleep(1500);

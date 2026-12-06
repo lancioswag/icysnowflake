@@ -252,6 +252,132 @@ export const SCEN = {
       ['PDF same figures', pdf.includes('41’090') && pdf.includes('29’950') && pdf.includes('11’140') && pdf.includes('5’000')],
     ]);
   },
+  // ===== Round 3 (6 Dec, evening): edge cases =====
+  // 11 – The kind of current car: electric, plug-in, hybrid, gas, very old, brand new, none
+  async N11() {
+    await loadCars();
+    const cases = [
+      ['electric (Tesla Model 3)', /^TESLA\|MODEL 3 \(electric\)$/, 2021], ['plug-in hybrid (VW Golf)', /^VW\|GOLF \(petrol plug-in\)$/, 2020],
+      ['petrol hybrid (Toyota Yaris)', /^TOYOTA\|YARIS \(petrol hybrid\)$/, 2021], ['natural gas (Skoda Octavia)', /^SKODA\|OCTAVIA \(natural gas\)$/, 2018],
+      ['petrol, 1996 (VW Golf)', /^VW\|GOLF \(petrol\)$/, 1996], ['diesel, 2025 (Skoda Octavia)', /^SKODA\|OCTAVIA \(diesel\)$/, 2025], ['no car', null, null]];
+    const checks = [], info = [];
+    for (const [name, re, y] of cases) {
+      const p = christianReal(); p.trips.push(everyday(10000));
+      let car = null;
+      if (re) { car = carId(re, y); if (!car) { checks.push([`${name}: in the car database`, false]); continue; }
+        p.current_car = { ...p.current_car, targa_id: car.id, first_registration: `${y}-06`, odometer_km: Math.max(3000, (2026 - y) * 12000), value_today_chf: y < 2000 ? 800 : y > 2024 ? 32000 : 15000, approval_year: y }; }
+      else p.current_car = { ...p.current_car, targa_id: 'skipped' };
+      seed(p, car ? `${car.key.split('|')[0]} ${car.key.split('|')[1]}` : '—', car ? car.id : 'skipped');
+      const b = await runAll(['B4', 'B3', 'B7'], { quiet: true });
+      const r3 = res('B3'), r7 = res('B7'); const cur = r3?.lines?.find((l) => l.kind === 'current_car'); const y6 = cur?.years?.find((q) => q.n === 6);
+      const costs = await show('B3'); const clim = await show('B7'); const sum = await summaryText(); const V = overallVerdict();
+      const row = { name, id: car?.id, label: car?.label, need: b?.need, noRef: r3?.no_reference ?? null, block2: r7?.block2?.type ?? null, v_title: V?.title, v_why: V?.why, tax6: y6?.items?.tax, energy6: y6?.items?.energy, clim: (clim.match(/About the same|No saving yet|[\d.]+ t\s*CO2 a year/) || [])[0] };
+      info.push(row);
+      checks.push([`${name}: Costs, Climate, Summary without NaN`, noNaN(costs) && noNaN(clim) && noNaN(sum), row]);
+      checks.push([`${name}: a verdict, and no broken "Tell us your current car is…" sentence`, !!V?.title && !/Tell us (your current car is|we have no)/.test(sum), { title: V?.title, why: V?.why }]);
+      if (/hybrid \(|petrol, |diesel, /.test(name) && !/plug-in/.test(name)) checks.push([`${name}: the keep-your-car line is computed`, !!cur && y6?.items?.energy > 0, row]);
+      if (/plug-in|natural gas/.test(name)) checks.push([`${name}: costs are compared (not "out of scope")`, !!cur, row]);
+      if (/plug-in|natural gas|hybrid \(/.test(name)) checks.push([`${name}: climate compares keep vs switch`, r7?.block2?.type === '2a', row]);
+    }
+    return log('N11 Tipo di auto attuale', checks, info);
+  },
+  // 12 – Extreme yearly km: none, 500, 60'000, 150'000
+  async N12() {
+    const cases = [['no trips', []], ['500 km a year', [everyday(500)]], ['60’000 km a year', [everyday(60000)]], ['150’000 km a year', [everyday(150000)]]];
+    const checks = [], info = [];
+    for (const [name, trips] of cases) {
+      const p = christianReal(); p.trips = trips; seed(p);
+      const b = await runAll(['B4', 'B3', 'B7', 'B6'], { quiet: true });
+      const M = b3Model(res('B3') || {}); const r7 = res('B7'); const costs = await show('B3'); const clim = await show('B7'); const bat = await show('B6'); const sum = await summaryText();
+      const row = { name, need: b?.need, saving: M.saving, evTot: M.evTot, refTot: M.refTot, km: res('B3')?.lines?.find((l) => l.kind === 'current_car')?.energy_detail?.km_per_year, b7km: r7?.calculated_for?.annual_km, sav7: r7?.block2?.saving_t_per_year, st3: store.results.B3?.response?.status, st7: store.results.B7?.response?.status };
+      info.push(row);
+      checks.push([`${name}: no NaN on Costs, Climate, Battery, Summary`, noNaN(costs) && noNaN(clim) && noNaN(bat) && noNaN(sum), row]);
+      if (trips.length) checks.push([`${name}: totals are finite and positive`, Number.isFinite(M.evTot) && M.evTot > 0 && Number.isFinite(M.refTot) && M.refTot > 0, row]);
+      else checks.push([`${name}: the app asks for trips instead of showing numbers`, !Number.isFinite(M.saving) || /trip/i.test(sum), row]);
+      if (trips.length) checks.push([`${name}: Costs and Climate use the same km a year`, Math.abs((row.km || 0) - (row.b7km || 0)) <= 200, row]);
+    }
+    const s = info.filter((x) => Number.isFinite(x.sav7)).map((x) => x.sav7);
+    checks.push(['climate saving grows with km', s.every((x, i) => i === 0 || x >= s[i - 1]), s]);
+    const sv = info.filter((x) => Number.isFinite(x.saving)).map((x) => x.saving);
+    checks.push(['cost saving of the EV grows with km', sv.every((x, i) => i === 0 || x >= sv[i - 1]), sv]);
+    return log('N12 Km estremi', checks, info);
+  },
+  // 13 – Extreme money: car worth 0 or 250'000, EV for 1'000 or 300'000
+  async N13() {
+    const cases = [['your car worth CHF 0', { value_today_chf: 0 }, null], ['your car worth CHF 250’000', { value_today_chf: 250000 }, null],
+      ['EV for CHF 1’000', null, 1000], ['EV for CHF 300’000', null, 300000]];
+    const checks = [], info = [];
+    for (const [name, cc, price] of cases) {
+      const p = christianReal(); p.trips.push(everyday(10000)); if (cc) Object.assign(p.current_car, cc); if (price) p.target_ev = { ...p.target_ev, price_chf: price };
+      seed(p); await runAll(['B4', 'B3'], { quiet: true });
+      const M = b3Model(res('B3') || {}); const costs = await show('B3'); const sum = await summaryText(); const V = overallVerdict();
+      const evLoss = M.e?.items?.vehicle, curLoss = M.c?.items?.vehicle;
+      const row = { name, saving: M.saving, net: M.net, price: M.price, sale: M.sale, evEnd: M.evEnd, refEnd: M.refEnd, evLoss, curLoss, v: V?.title };
+      info.push(row);
+      checks.push([`${name}: no NaN, a verdict`, noNaN(costs) && noNaN(sum) && !!V?.title, row]);
+      checks.push([`${name}: value loss never negative`, !(evLoss < 0) && !(curLoss < 0), row]);
+      checks.push([`${name}: value after the years not above the value today`, !(M.evEnd > (M.price || Infinity) + 1) && !((M.sale || 0) > 0 && M.refEnd > M.sale + 1), row]);
+    }
+    const r1 = info.find((x) => /1’000/.test(x.name)), r3 = info.find((x) => /300’000/.test(x.name));
+    checks.push(['cheap EV → electric clearly cheaper; very expensive EV → keeping is cheaper', r1?.saving > 0 && r3?.saving < 0, [r1?.saving, r3?.saving]]);
+    return log('N13 Soldi estremi', checks, info);
+  },
+  // 14 – Places all over Switzerland: tax, home electricity price, stations
+  async N14() {
+    const plz = [['6500', 'TI'], ['1200', 'GE'], ['3920', 'VS'], ['7000', 'GR'], ['4000', 'BS'], ['8620', 'ZH'], ['9000', 'SG']];
+    const checks = [], info = [];
+    for (const [pc, kt] of plz) {
+      const p = christianReal(); p.postal_code = pc; p.home_address = ''; p.trips.push(everyday(10000)); seed(p);
+      const b = await runAll(['B4', 'B3', 'B2'], { quiet: true });
+      const r3 = res('B3'), r2 = res('B2'); const A = (k) => (r3?.assumptions || []).find((a) => a.key === k);
+      const row = { pc, kt, tax: A('tax_current')?.value, taxSrc: A('tax_current')?.source, el: A('electricity_price')?.value, stations: (JSON.stringify(r2 || {}).match(/"location_name"/g) || []).length, need: b?.need };
+      info.push(row);
+      checks.push([`${pc} ${kt}: tax of your car known`, Number.isFinite(row.tax) && row.tax > 0, row]);
+      checks.push([`${pc} ${kt}: electricity price known (0.15–0.50 CHF/kWh)`, row.el >= 0.15 && row.el <= 0.5, row]);
+      checks.push([`${pc} ${kt}: charging stations found`, row.stations > 0, row]);
+    }
+    const zh = info.find((x) => x.kt === 'ZH');
+    checks.push(['Zurich: tax from engine size and weight (CHF 668 for the BMW 530xd)', zh?.tax === 668, zh]);
+    return log('N14 Luoghi', checks, info);
+  },
+  // 15 – Strange answers: registration in the future, 0 or 2 million km, absurd consumption, fuel price 0
+  async N15() {
+    const cases = [['registration in the future', { first_registration: '2031-01' }, {}], ['odometer 0 km', { odometer_km: 0 }, {}], ['odometer 2’000’000 km', { odometer_km: 2000000 }, {}],
+      ['consumption 0.1 l/100 km', { consumption: 0.1 }, {}], ['consumption 40 l/100 km', { consumption: 40 }, {}], ['fuel price CHF 0', {}, { fuel_price_chf_l: 0 }]];
+    const checks = [], info = [];
+    for (const [name, cc, ca] of cases) {
+      const p = christianReal(); p.trips.push(everyday(10000)); Object.assign(p.current_car, cc); p.cost_assumptions = { ...(p.cost_assumptions || {}), ...ca }; seed(p);
+      const b = await runAll(['B4', 'B3', 'B7'], { quiet: true });
+      const M = b3Model(res('B3') || {}); const costs = await show('B3'); const clim = await show('B7'); const sum = await summaryText();
+      const row = { name, need: b?.need, saving: M.saving, refTot: M.refTot, sav7: res('B7')?.block2?.saving_t_per_year, fuel6: M.c?.items?.energy, v: overallVerdict()?.title };
+      info.push(row);
+      checks.push([`${name}: no NaN and no crash`, noNaN(costs) && noNaN(clim) && noNaN(sum), row]);
+      checks.push([`${name}: numbers stay finite`, [M.saving, M.refTot, row.sav7].every((x) => x == null || Number.isFinite(x)), row]);
+    }
+    return log('N15 Risposte strane', checks, info);
+  },
+  // 16 – The same figure everywhere: km a year, car name, EV class, consumption, Summary vs pages
+  async N16() {
+    const p = christianReal(); p.trips.push(everyday(9400, 'Other everyday driving')); seed(p);
+    await runAll(['B4', 'B3', 'B2', 'B1', 'B6', 'B7'], { quiet: true });
+    const r3 = res('B3'), r7 = res('B7'), r2 = res('B2'), r4 = res('B4');
+    const cur = r3?.lines?.find((l) => l.kind === 'current_car'); const ev = (r3?.lines || []).find((l) => l.selected);
+    const b2cons = (r2?.assumptions || []).find((a) => /consumption/i.test(`${a.key || ''} ${a.label || ''}`))?.value;
+    const row = { km3: cur?.energy_detail?.km_per_year, km7: r7?.calculated_for?.annual_km, car3: cur?.label, car7: r7?.calculated_for?.current_car?.name, cls3: ev?.class_id, cls7: r7?.start?.class_id,
+      kwh3: ev?.energy_detail?.kwh_per_100km, kwh2: b2cons, l3: cur?.energy_detail?.l_per_100km, l7: r7?.calculated_for?.current_car?.consumption_l_100km };
+    const sum = await summaryText(); const costs = await show('B3'); const clim = await show('B7');
+    const M = b3Model(r3); const sv = M.saving != null ? fmt.chf100(Math.abs(M.saving)) : null;
+    return log('N16 Coerenza tra le pagine', [
+      ['same km a year in Costs and Climate', Math.abs((row.km3 || 0) - (row.km7 || 0)) <= 100, row],
+      ['same car name in Costs and Climate', /530/i.test(String(row.car3 || '')) && /530/i.test(String(row.car7 || '')), row],
+      ['same fuel use of your car in Costs and Climate', Math.abs((row.l3 || 0) - (row.l7 || 0)) < 0.05, row],
+      ['same electric car class in Costs and Climate', row.cls3 === row.cls7, row],
+      ['Charging and Costs use the same EV consumption (±10 %)', !row.kwh2 || Math.abs(row.kwh2 - row.kwh3) / row.kwh3 <= 0.1, row],
+      ['Summary shows the Costs saving', !sv || sum.includes(sv.replace('CHF ', '')), [sv, sum.slice(0, 300)]],
+      ['Climate page and Summary agree on keep vs switch', /About the same/.test(clim) === /About the same/.test(sum), [clim.slice(0, 200), sum.slice(0, 200)]],
+    ], row);
+  },
+
 };
 export async function run(name) { const f = SCEN[name]; if (!f) return 'unknown ' + name; try { return await f(); } catch (e) { return log(name + ' CRASH', [['no exception', false, e.stack || e.message]]); } }
 export function results() { return JSON.parse(sessionStorage.getItem('stress2.log') || '[]'); }

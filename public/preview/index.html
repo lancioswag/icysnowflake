@@ -5479,8 +5479,17 @@ function renderB7(r) {
   const refT = b1.ref_total_g_km != null ? Math.round(b1.ref_total_g_km * LIFE_KM / 1e6) : null, evT = b1.ev_total_g_km != null ? Math.round(b1.ev_total_g_km * LIFE_KM / 1e6) : null;
   // 1 Dec (Simone): tonnes instead of "100 %" and "36 %", which said nothing
   const bar = (label, t, stages, total) => h('div', { class: 'b7row' }, h('div', { class: 'b7lab' }, h('span', null, label), h('b', null, t != null ? `${fmt.n(t)} t CO2e` : '–')), stageBar(stages, r.stage_labels, total));
+  // 6 Dec (evening): for an owner of a petrol or diesel car the keep-or-switch block comes first
+  const keepSec = b2 ? h('section', { class: 'rsec' }, b2.type === '2a' ? h('h2', null, ...secTitle('Keep your car or switch now?')) : null,
+      h('p', { class: 'lead2', style: { color: good ? 'var(--ink)' : 'var(--ink-2)' } }, b2.statement),
+      b2.type === '2a' ? kmYearNote(r.calculated_for?.annual_km, car0?.name) : null,
+      b2.type === '2a' ? (() => { const mx = Math.max(b2.keep_t_per_year || 0, b2.switch_t_per_year || 0, 0.01); const row = (l, val, c) => h('div', { class: 'b7row' }, h('div', { class: 'b7lab' }, h('span', null, l), h('b', null, `${fmt.n(val, 1)} t / year`)), h('div', { class: 'hbar', style: { width: Math.max(2, (val / mx) * 100) + '%', height: '18px' } }, h('span', { style: { width: '100%', background: c } })));
+        return [row(`Keep your ${car?.name || 'current car'}`, b2.keep_t_per_year, 'var(--neutral-mark)'), row('Switch to an EV now', b2.switch_t_per_year, 'var(--s1)')]; })() : null,
+      good ? h('div', { class: 'twobox' }, h('div', null, h('b', null, `${fmt.n(b2.saving_t_per_year, 1)} t`), h('span', null, 'CO2 saved every year')),
+        cmp?.text ? h('div', null, h('b', null, '='), h('span', null, `${String(cmp.text).replace(/^≈\s*/, '')} every year`)) : null) : null) : null;
   const sections = [
-    h('section', { class: 'rsec' }, h('h2', null, 'Compare'),
+    b2?.type === '2a' ? keepSec : null,
+    h('section', { class: 'rsec' }, h('h2', null, b2?.type === '2a' ? 'If you buy a new car anyway' : 'Compare'),
       h('div', { class: 'ctrls' },
         h('div', { class: 'ctrl' }, h('span', { class: 'flabel' }, 'Type'), seg((r.controls?.sizes || ['S', 'M', 'L']).map((z) => [z, SZ[z]]), st.size, setSize, true)),
         (() => { const rs = (byClass[st.size] || []).filter((c) => median(c) != null);   // never a "– km" button
@@ -5496,13 +5505,7 @@ function renderB7(r) {
       bar(`New ${fuelW} ${lcT(SZ[v.size])}`, refT, b1.ref_stages_pct_of_ref, 100),
       bar(`New electric ${lcT(SZ[v.size])}`, evT, b1.ev_stages_pct_of_ref, b1.ev_share_pct),
       h('div', { class: 'legend roomy' }, STAGES.map(([k, c]) => h('span', null, h('i', { style: { background: c } }), r.stage_labels?.[k] || k)))),
-    b2 ? h('section', { class: 'rsec' }, b2.type === '2a' ? h('h2', null, ...secTitle('Keep your car or switch now?')) : null,
-      h('p', { class: 'lead2', style: { color: good ? 'var(--ink)' : 'var(--ink-2)' } }, b2.statement),
-      b2.type === '2a' ? kmYearNote(r.calculated_for?.annual_km, car0?.name) : null,
-      b2.type === '2a' ? (() => { const mx = Math.max(b2.keep_t_per_year || 0, b2.switch_t_per_year || 0, 0.01); const row = (l, val, c) => h('div', { class: 'b7row' }, h('div', { class: 'b7lab' }, h('span', null, l), h('b', null, `${fmt.n(val, 1)} t / year`)), h('div', { class: 'hbar', style: { width: Math.max(2, (val / mx) * 100) + '%', height: '18px' } }, h('span', { style: { width: '100%', background: c } })));
-        return [row(`Keep your ${car?.name || 'current car'}`, b2.keep_t_per_year, 'var(--neutral-mark)'), row('Switch to an EV now', b2.switch_t_per_year, 'var(--s1)')]; })() : null,
-      good ? h('div', { class: 'twobox' }, h('div', null, h('b', null, `${fmt.n(b2.saving_t_per_year, 1)} t`), h('span', null, 'CO2 saved every year')),
-        cmp?.text ? h('div', null, h('b', null, '='), h('span', null, `${String(cmp.text).replace(/^≈\s*/, '')} every year`)) : null) : null) : null,
+    b2?.type !== '2a' ? keepSec : null,
     r.info?.i1 || v.info1 ? fold(r.info?.i1?.title || 'Battery, raw materials, recycling',
       v.info1 ? `The battery (${fmt.n(v.info1.battery_gross_kwh, 0)} kWh) causes ${fmt.n(v.info1.battery_share_pct)} % of this car's emissions.` : 'Where the battery materials come from and what happens to them.',
       (r.info?.i1?.points || []).length ? h('ul', { class: 'clean small roomy' }, r.info.i1.points.slice(0, 3).map((p) => h('li', null, noEq(p)))) : null) : null,
@@ -5515,8 +5518,15 @@ function renderB7(r) {
       ['Electricity', el === 'renewable_product' ? '100 % renewable' : 'Swiss average mix'], ['Life of the car', `${fmt.n(LIFE_KM)} km`]].filter(Boolean).map(([a, b]) => h('div', { class: 'trow kv' }, h('span', null, a), h('b', null, b))))),
   ];
   return {
-    big: b1.ev_share_pct != null ? { value: `−${fmt.n(100 - b1.ev_share_pct)} %`, label: `greenhouse gases if you buy a new car anyway: a new electric ${lcT(SZ[v.size])} instead of a new ${fuelW} one, over the whole life${refT != null ? ` (${fmt.n(evT)} t instead of ${fmt.n(refT)} t)` : ''}`, tone: 'good' } : null,
-    statement: b1.headline, detail: b2?.verdict === 'switch_pays_off' ? b2.statement : (b2?.statement || null), sections,
+    // 6 Dec (evening, point 42): with a petrol or diesel car the big number is YOUR decision (keep it or switch now, at your km);
+    // "new electric vs new petrol/diesel" moves below as the case "if you buy a new car anyway". Before, the page opened with
+    // "−53 %" and said a few lines lower that switching saves nothing: the contradiction Sascha found.
+    big: b2?.type === '2a'
+      ? (good ? { value: `${fmt.n(b2.saving_t_per_year, 1)} t`, per: 'CO2 a year', label: `saved if you switch now instead of keeping your ${car0?.name || 'current car'}`, tone: 'good' }
+        : { value: Math.abs(b2.saving_t_per_year || 0) < 0.1 ? 'About the same' : 'No saving yet', label: `for the climate, switching now compared with keeping your ${car0?.name || 'current car'} at ${fmt.n(Math.round((r.calculated_for?.annual_km || 0) / 100) * 100)} km a year`, tone: 'warn' })
+      : b1.ev_share_pct != null ? { value: `−${fmt.n(100 - b1.ev_share_pct)} %`, label: `greenhouse gases: a new electric ${lcT(SZ[v.size])} instead of a new ${fuelW} one, over the whole life${refT != null ? ` (${fmt.n(evT)} t instead of ${fmt.n(refT)} t)` : ''}`, tone: 'good' } : null,
+    statement: b2?.type === '2a' ? b2.statement : b1.headline,
+    detail: b2?.type === '2a' ? (b1.ev_share_pct != null ? `If you buy a new car anyway: a new electric ${lcT(SZ[v.size])} causes about ${fmt.n(100 - b1.ev_share_pct)} % less greenhouse gas than a new ${fuelW} one over its whole life.` : null) : (b2?.statement || null), sections,
     actions: [
       el !== 'renewable_product' ? { icon: 'plug', title: 'See the effect of renewable electricity', desc: 'Recalculates with a renewable electricity product for charging.', run: () => setField('electricity_product', 'renewable_product') } : null,
       { icon: 'link', title: 'Read the method (BFE/INFRAS 2025)', desc: 'The Swiss study behind keep-vs-switch.', href: 'https://pubdb.bfe.admin.ch/de/publication/download/12158' },

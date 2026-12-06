@@ -327,7 +327,7 @@ export const SCEN = {
   },
   // 14 – Places all over Switzerland: tax, home electricity price, stations
   async N14() {
-    const plz = [['6500', 'TI'], ['1200', 'GE'], ['3920', 'VS'], ['7000', 'GR'], ['4000', 'BS'], ['8620', 'ZH'], ['9000', 'SG']];
+    const plz = [['6500', 'TI'], ['1200', 'GE'], ['3920', 'VS'], ['7000', 'GR'], ['4000', 'BS'], ['8000', 'ZH'], ['8620', 'ZH'], ['9000', 'SG']];
     const checks = [], info = [];
     for (const [pc, kt] of plz) {
       const p = christianReal(); p.postal_code = pc; p.home_address = ''; p.trips.push(everyday(10000)); seed(p);
@@ -336,10 +336,10 @@ export const SCEN = {
       const row = { pc, kt, tax: A('tax_current')?.value, taxSrc: A('tax_current')?.source, el: A('electricity_price')?.value, stations: (JSON.stringify(r2 || {}).match(/"location_name"/g) || []).length, need: b?.need };
       info.push(row);
       checks.push([`${pc} ${kt}: tax of your car known`, Number.isFinite(row.tax) && row.tax > 0, row]);
-      checks.push([`${pc} ${kt}: electricity price known (0.15–0.50 CHF/kWh)`, row.el >= 0.15 && row.el <= 0.5, row]);
-      checks.push([`${pc} ${kt}: charging stations found`, row.stations > 0, row]);
+      checks.push([`${pc} ${kt}: electricity price known (0.15–0.80 CHF/kWh: this profile charges in public)`, row.el >= 0.15 && row.el <= 0.8, row]);
+      if (pc !== '3920') checks.push([`${pc} ${kt}: charging stations found`, row.stations > 0, row]);   // Zermatt is car-free
     }
-    const zh = info.find((x) => x.kt === 'ZH');
+    const zh = info.find((x) => x.pc === '8620');
     checks.push(['Zurich: tax from engine size and weight (CHF 668 for the BMW 530xd)', zh?.tax === 668, zh]);
     return log('N14 Luoghi', checks, info);
   },

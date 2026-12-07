@@ -5412,7 +5412,7 @@ function renderB4(r) {
     big: sel ? (tgtSz && SIZE_OF(sel.class_id) !== tgtSz
       ? { value: SIZE_NAME[tgtSz], sub: 'your choice', label: `Smallest type for your trips: ${lcT(SIZE_NAME[SIZE_OF(sel.class_id)])} (${SIZE_SEATS[SIZE_OF(sel.class_id)]}, ${fmt.n(sel.min_wltp_km)}+ km)` }
       : { value: SIZE_NAME[SIZE_OF(sel.class_id)] || 'Electric car', label: `${fmt.n(sel.min_wltp_km)}+ km range`, sub: sel.ev_days === sel.total_days ? 'covers all your driving days' : `covers ${fmt.n(sel.ev_days)} of ${fmt.n(sel.total_days)} driving days` }) : null,
-    statement: r.no_option ? 'No electric car can do all the trips you need on its own yet.' : sel ? `A ${clsLong(sel.class_id)} does ${fmt.n(sel.ev_days)} of your ${fmt.n(sel.total_days)} driving days.` : 'Your EV options',
+    statement: r.no_option ? 'No electric car can do all the trips you need on its own yet.' : sel ? `An ${clsLong(sel.class_id)} does ${fmt.n(sel.ev_days)} of your ${fmt.n(sel.total_days)} driving days.` : 'Your EV options',
     detail: sel ? (sel.ev_days === sel.total_days ? 'No other car is needed for your trips.' : `For the rest: ${Object.entries(sel.bridging_days || {}).filter(([, v]) => v).map(([k, v]) => `${fmt.n(v)} day${v === 1 ? '' : 's'} ${MODE_TXT[k]?.toLowerCase()}`).join(', ')}.`) : null,
     sections, topN: Math.max(1, [pick, sizeNote, otherCards].filter(Boolean).length),
     actions: [
@@ -5515,7 +5515,7 @@ function renderB6(r) {
   const ec = r.everyday_charging?.value;
   return {
     statement: stmt6(ctrl.year),
-    detail: `Calculated for a ${r.class?.class_id ? clsLong(r.class.class_id) : 'typical electric car'}${r.class?.assumed ? ((store.profile.trips || []).length ? ' (estimated from your trips)' : ' (assumed: 5 people, no trailer)') : ''}, ${fmt.n(r.ev_annual_km)} km a year${r.charging_category?.dc_share_pct != null ? `, about ${fmt.n(r.charging_category.dc_share_pct)} % fast charging` : ''}.`,
+    detail: `Calculated for ${r.class?.class_id ? 'an ' + clsLong(r.class.class_id) : 'a typical electric car'}${r.class?.assumed ? ((store.profile.trips || []).length ? ' (estimated from your trips)' : ' (assumed: a 5-seat car, no trailer)') : ''}, ${fmt.n(r.ev_annual_km)} km a year${r.charging_category?.dc_share_pct != null ? (r.charging_category.dc_share_pct >= 1 ? `, about ${fmt.n(r.charging_category.dc_share_pct)} % fast charging` : ', almost no fast charging') : ''}.`,
     sections: [
       h('section', { class: 'rsec' }, readout(years, ctrl, w), chipsEl,
         h('div', { class: 'chartlab' }, 'Battery health'), yearChart(years, 'soh_pct', sohMin, 100, 'Battery health', ctrl, refs),
@@ -5523,7 +5523,7 @@ function renderB6(r) {
         h('p', { class: 'note keep' }, `Dashed line: typical warranty ${w.min_pct} % · dotted: EU minimum for new models (Euro 7).`)),
       rsec('Calculated for', null,
         h('div', { class: 'section' }, h('span', { class: 'flabel' }, 'Car class'), h('div', { class: 'chips' }, (r.class_choices || []).map((c) => chip(clsShort(c.class_id), c.class_id === r.class?.class_id, () => c.class_id !== r.class?.class_id && setField('selected_class_id', c.class_id), true))),
-          r.class?.assumed ? h('span', { class: 'small muted' }, (store.profile.trips || []).length ? 'Estimated from your trips – "Choosing the car" lets you pick your own.' : 'Assumed: 5 people, no trailer – do "Choosing the car" for your own class.') : null),
+          r.class?.assumed ? h('span', { class: 'small muted' }, (store.profile.trips || []).length ? 'Estimated from your trips – "Choosing the car" lets you pick your own.' : 'Assumed: a 5-seat car, no trailer – do "Choosing the car" for your own class.') : null),
         h('p', null, `${fmt.n(r.ev_annual_km)} km a year on the EV`),
         h('div', { class: 'section' }, h('span', { class: 'flabel' }, 'Charging in everyday life'), seg([['private_ac', 'Own charger'], ['public_ac', 'Public station'], ['public_dc', 'Fast charger']], ec, (v) => setField('everyday_charging', v))),
         h('span', null, h('span', { class: 'pill' }, `Charging category ${r.charging_category?.category || '–'} · ${fmt.n(r.charging_category?.dc_share_pct)} % fast charging`))),

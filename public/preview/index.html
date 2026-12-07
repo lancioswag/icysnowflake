@@ -4895,7 +4895,7 @@ function savingChart(lines, N, payback) {
     const x = (n) => m.l + ((n - 1) / (NY - 1)) * (W - m.l - m.r), y = (v) => m.t + (1 - (v - lo) / (hi - lo)) * (H - m.t - m.b);
     const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, height: H, role: 'img', 'aria-label': noRef ? 'Total cost by years kept' : 'Money saved compared with keeping your car, by years kept' });
     if (!noRef && hi > 0) svg.append(s('rect', { x: m.l, y: y(hi), width: W - m.l - m.r, height: y(0) - y(hi), fill: 'var(--accent-soft)', opacity: '.55' }));
-    for (const t of ticks(lo, hi, 5)) svg.append(s('line', { class: 'grid-l', x1: m.l, x2: W - m.r, y1: y(t), y2: y(t) }), s('text', { x: m.l - 8, y: y(t) + 4, 'text-anchor': 'end', text: (t > 0 && !noRef ? '+' : '') + fmt.n(t / 1000) + 'k' }));
+    for (const t of ticks(lo, hi, 5)) svg.append(s('line', { class: 'grid-l', x1: m.l, x2: W - m.r, y1: y(t), y2: y(t) }), s('text', { x: m.l - 8, y: y(t) + 4, 'text-anchor': 'end', text: (t > 0 && !noRef ? '+' : '') + (Number.isInteger(t / 1000) ? fmt.n(t / 1000) : (t / 1000).toFixed(1)) + 'k' })); // 7 Dec: 2.5k, not 3k
     for (let n = 1; n <= NY; n++) svg.append(s('text', { x: x(n), y: H - m.b + 18, 'text-anchor': 'middle', text: String(n), style: n === N ? 'fill:var(--ink);font-weight:700' : null }));
     if (!noRef) { svg.append(s('line', { x1: m.l, x2: W - m.r, y1: y(0), y2: y(0), stroke: 'var(--ink)', 'stroke-width': 1.5 })); if (hi > 0) svg.append(s('text', { x: m.l + 6, y: y(0) - 8, text: 'Electric car cheaper ↑', class: 'lbl', style: 'fill:var(--accent)' })); svg.append(s('text', { class: 'lbl', x: m.l + 6, y: y(0) + 16, text: 'Keeping your car cheaper ↓' })); }
     svg.append(s('text', { class: 'ttl', x: W - m.r, y: H - 6, 'text-anchor': 'end', text: 'Years you keep the car →' }));
@@ -4903,7 +4903,9 @@ function savingChart(lines, N, payback) {
     svg.append(s('line', { x1: x(N), x2: x(N), y1: m.t, y2: H - m.b, stroke: 'var(--line-2)', 'stroke-width': 6, 'stroke-opacity': '.6' }));
     if (!noRef && payback && payback <= NY) {
       svg.append(s('circle', { cx: x(payback), cy: y(0), r: 7, fill: 'none', stroke: 'var(--good)', 'stroke-width': 2.5 }));
-      svg.append(s('text', { class: 'lbl', x: Math.min(x(payback), W - 80), y: y(0) - 14, 'text-anchor': 'middle', text: `Pays off: year ${payback}`, style: 'fill:var(--good);font-weight:700' }));
+      // 7 Dec: in the first years the label sat on top of "Electric car cheaper": put it higher and to the right of the circle
+      const px = x(payback), nearLeft = px < m.l + 90;
+      svg.append(s('text', { class: 'lbl', x: nearLeft ? px + 12 : Math.min(px, W - 80), y: y(0) - (nearLeft ? 28 : 14), 'text-anchor': nearLeft ? 'start' : 'middle', text: `Pays off: year ${payback}`, style: 'fill:var(--good);font-weight:700' }));
     }
     lines.forEach((l, i) => {
       const [c, band] = SERIES[i % 3]; const pts = l.years.map((yy) => [yy.n, val(yy)]).filter(([, b]) => b && b.min != null);   // a year without data is left out, never drawn as zero

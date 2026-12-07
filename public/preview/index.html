@@ -5202,7 +5202,10 @@ function renderB3(r) {
   const table = h('div', { class: 'tscroll' }, h('div', { class: 'ctab b3tab', style: { gridTemplateColumns: `minmax(0, 1.25fr) repeat(${shown.length}, minmax(0, 1fr))` } },
     h('span', { class: 'ch' }, 'CHF per year'), shown.map((l) => h('span', { class: 'ch r' }, l === ref ? ['Your car', h('small', null, String(refName).split(' ').slice(0, 2).join(' '))] : [clsShort(l.class_id).split(', ')[0] + (l.purchase === 'used' ? ', used' : ''), h('small', null, 'electric')])),
     ITEMS.filter(([k]) => shown.some((l) => (yr(l).items?.[k] || 0) > 0)).map(([k, lab]) => [
-      h('span', { class: 'cl' }, k === 'vehicle' ? 'Depreciation' : k === 'interest' ? 'Interest' : k === 'maintenance' ? 'Maintenance' : lab),
+      h('span', { class: 'cl' }, k === 'vehicle' ? 'Depreciation' : k === 'interest' ? 'Interest' : k === 'maintenance' ? 'Maintenance' : lab,
+        // 7 Dec: the insurance rule and the repairs of an older car are said on the page too (before only in the PDF)
+        k === 'insurance' ? h('small', { style: { display: 'block', color: 'var(--muted)', fontSize: '12px', fontWeight: 400 } }, 'Same rule for both cars: full cover under 5 years, then liability only')
+          : k === 'maintenance' && !noRef && (ref?.age_years ?? 0) >= 5 ? h('small', { style: { display: 'block', color: 'var(--muted)', fontSize: '12px', fontWeight: 400 } }, 'Your car: repairs grow with its age (see below)') : null),
       shown.map((l) => h('span', { class: 'cv' }, cell(l, k)))]),
     (() => { const ids = [...new Set(shown.flatMap((l) => (l.bridging || []).map((b) => b.trip_id)))];
       return ids.map((id) => { const any = shown.flatMap((l) => l.bridging || []).find((b) => b.trip_id === id);

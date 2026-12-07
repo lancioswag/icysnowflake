@@ -288,6 +288,82 @@ export const SCEN = {
     }
     return log('N11 Tipo di auto attuale', checks, info);
   },
+  // 18 – 7 Dec: end of life of the current car (16 years or 200'000 km): sentence on Costs and in the Summary verdict
+  async N18() {
+    await loadCars();
+    const golf = (y) => carId(/^VW\|GOLF \(petrol\)$/, y);
+    const cases = [
+      // name, year-month, odometer, value, km a year (trips), EV, years kept, expected
+      ['old Golf, keeping cheaper', '2012-06', 170000, 4000, 8000, { size: 'M', purchase: 'new', price_chf: 55000 }, 6, /will probably last only about 2 more years/],
+      ['Golf 2008 with 260’000 km', '2008-06', 260000, 1500, 9000, { size: 'M', purchase: 'new', price_chf: 55000 }, 6, /already passed the usual life of a car/],
+      ['Golf 2022 with 40’000 km', '2022-06', 40000, 22000, 9000, { size: 'M', purchase: 'new', price_chf: 55000 }, 6, null],
+      ['old Golf kept 1 year', '2012-06', 170000, 4000, 8000, { size: 'M', purchase: 'new', price_chf: 55000 }, 1, null],
+      ['Golf 2020, 30’000 km a year', '2020-06', 180000, 9000, 30000, { size: 'M', purchase: 'used', price_chf: 25000 }, 6, /about 1 more year\b/],
+    ];
+    const checks = [], info = [];
+    for (const [name, fr, odo, val, km, ev, keep, want] of cases) {
+      const car = golf(Number(fr.slice(0, 4))); if (!car) { checks.push([`${name}: Golf in the car database`, false]); continue; }
+      const p = christianReal(); p.trips = [everyday(km)];
+      p.current_car = { ...p.current_car, targa_id: car.id, first_registration: fr, odometer_km: odo, value_today_chf: val, approval_year: Number(fr.slice(0, 4)) };
+      p.target_ev = ev;
+      seed(p, 'VW GOLF', car.id); store.yearsKept = keep; saveStore();
+      const b = await runAll(['B4', 'B3'], { quiet: true });
+      const M = b3Model(res('B3')); const costs = await show('B3'); const sum = await summaryText(); const V = overallVerdict();
+      const line = (costs.match(/[^\n]*(last only about|usual life of a car)[^\n]*/) || [])[0] || null;
+      const row = { name, need: b?.need, saving: M.saving, N: M.N, age: M.ref?.age_years, kmY: M.ref?.energy_detail?.km_per_year, left: carLifeLeft(M.ref), line, v: V.title, why: V.why };
+      info.push(row);
+      checks.push([`${name}: no NaN`, noNaN(costs) && noNaN(sum), row]);
+      if (want) {
+        checks.push([`${name}: Costs says it`, want.test(costs), row]);
+        checks.push([`${name}: said once on Costs`, (costs.match(/last only about|usual life of a car/g) || []).length === 1, row]);
+        if (V.kind === 'keep' || V.kind === 'close') checks.push([`${name}: Summary verdict says it too`, want.test(V.why || ''), row]);
+        if (M.saving < 0) checks.push([`${name}: keeping cheaper → "then you need another car anyway" or "past its life"`, /another car anyway|usual life/.test(line || ''), row]);
+      } else checks.push([`${name}: no end-of-life sentence`, !line, row]);
+    }
+    return log('N18 Fine vita dell’auto attuale', checks, info);
+  },
+  // 19 – 7 Dec: km from the odometer only in the background (charging, costs, battery, climate), never on screen
+  async N19() {
+    const checks = [], info = {};
+    const p = christianReal(); seed(p);
+    const w1 = wireProfile(store.profile, 'B1').trips.length, w4 = wireProfile(store.profile, 'B4').trips.length, w3 = wireProfile(store.profile, 'B3').trips.length, w7 = wireProfile(store.profile, 'B7').trips.length;
+    checks.push(['range and car class get only your trips', w1 === 2 && w4 === 2, { w1, w4 }]);
+    checks.push(['costs and climate get the odometer km as one more trip', w3 === 3 && w7 === 3, { w3, w7 }]);
+    const b = await runAll(['B4', 'B1', 'B2', 'B3', 'B6', 'B7'], { quiet: true });
+    checks.push(['n8n ok for all six topics', b && !b.need?.length, b?.need]);
+    const pages = {};
+    for (const c of ['B1', 'B2', 'B3', 'B4', 'B6', 'B7']) pages[c] = await show(c);
+    pages.summary = await summaryText(); pages.pdf = pdfText();
+    for (const [k, t] of Object.entries(pages)) checks.push([`${k}: no “odometer” trip on screen`, !/odometer/i.test(t) && noNaN(t), (t.match(/[^\n]*odometer[^\n]*/i) || [])[0]]);
+    checks.push(['your trips are still 2 after all topics', (store.profile.trips || []).length === 2, (store.profile.trips || []).map((t) => t.label)]);
+    const km7 = res('B7')?.calculated_for?.annual_km, km3 = res('B3')?.lines?.find((l) => l.kind === 'current_car')?.energy_detail?.km_per_year;
+    Object.assign(info, { km7, km3, b1r90: res('B1')?.coverage?.r90_km });
+    checks.push(['Climate and Costs count the same km a year (≈ 13’000)', km7 > 11000 && km3 > 11000 && Math.abs(km7 - km3) < 500, { km7, km3 }]);
+    checks.push(['Range still from your trips only (r90 well above an everyday trip)', (res('B1')?.coverage?.r90_km ?? res('B1')?.coverage?.r100_km ?? 0) > 100, res('B1')?.coverage]);
+    // no extra trip when the trips already explain the odometer, when there is "Other everyday driving", without odometer, or with an absurd odometer
+    const q = christianReal(); q.trips.push(everyday(10000)); checks.push(['trips cover the odometer → nothing added', wireProfile(sanitizeProfile(q), 'B3').trips.length === 3]);
+    const o = christianReal(); o.trips.push(presetTrip(['other', 'Other everyday driving', 15, 6, 'week', 'CH'])); checks.push(['"Other everyday driving" present → nothing added', wireProfile(sanitizeProfile(o), 'B3').trips.length === 3]);
+    const n = christianReal(); n.current_car.odometer_km = null; checks.push(['no odometer → nothing added', wireProfile(sanitizeProfile(n), 'B3').trips.length === 2]);
+    const a = christianReal(); a.current_car.first_registration = '2024-06'; a.current_car.odometer_km = 600000; checks.push(['600’000 km in 2.5 years (typing error) → nothing added', wireProfile(sanitizeProfile(a), 'B3').trips.length === 2]);
+    const y = christianReal(); y.current_car.first_registration = '2026-06'; checks.push(['car younger than a year → nothing added', wireProfile(sanitizeProfile(y), 'B3').trips.length === 2]);
+    return log('N19 Km dal contachilometri dietro le quinte', checks, info);
+  },
+  // 20 – 7 Dec: no "how many people" question; the trailer question still works; seats always 4 on the wire
+  async N20() {
+    const checks = [];
+    const p = christianReal(); p.trips.forEach((t) => { t.seats_needed = 7; t.people = 6; }); seed(p);
+    checks.push(['an old answer "6–7 people" is not sent any more', wireProfile(store.profile, 'B4').trips.every((t) => t.seats_needed === 4 && t.people === undefined), wireProfile(store.profile, 'B4').trips.map((t) => t.seats_needed)]);
+    const html = document.documentElement.innerHTML;
+    checks.push(['the question text "How many people" is gone from the app', !/How many people|people travel|Who travels/i.test(Object.values(BLOCKS).map((b) => b.title + ' ' + (b.why || '')).join(' ')), null]);
+    checks.push(['the PDF has no People column', !/"People"/.test(pdfText())]);
+    // trailer: caravan on the holiday → the car class needs a towbar
+    const t = christianReal(); t.trips[1].trailer = 'large'; seed(t);
+    await runAll(['B4'], { quiet: true }); const r4 = res('B4'); const sel = (r4?.class_options || []).find((o) => o.selected) || (r4?.class_options || [])[0];
+    const pg = await show('B4');
+    checks.push(['caravan → the chosen class has a towbar for a caravan', !!sel && (sel.towbar === 'large' || /towbar/i.test(pg)), { cls: sel?.class_id, towbar: sel?.towbar }]);
+    checks.push(['Lifestyle page without NaN', noNaN(pg)]);
+    return log('N20 Niente domanda sulle persone, rimorchio ok', checks);
+  },
   // 17 – Tax of the same BMW 530xd in 12 cantons (exact tariff or TCS estimate), and Charging opened before Costs
   async N17() {
     const places = [['8620', 'ZH', 668], ['3011', 'BE', 493], ['4051', 'BS', null], ['1201', 'GE', null], ['1003', 'VD', 792], ['5000', 'AG', 367], ['9000', 'SG', 632], ['6003', 'LU', null], ['6900', 'TI', null], ['7000', 'GR', null], ['2000', 'NE', null], ['8750', 'GL', 583]];

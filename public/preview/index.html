@@ -2320,7 +2320,7 @@ const TRIP_KEYS = ['trip_type', 'label', 'dest_location', 'dest_km', 'freq_n', '
 /** The profile as n8n gets it: without display-only fields (trips[].people). */
 /* Street without postal code is geocoded anywhere in CH (Weiherstrasse 2 → Landquart instead of Wetzikon): add PLZ and place. */
 const withPlz = (addr, plz) => { if (!addr || !plz || /\b\d{4}\b/.test(addr)) return addr; const city = (placeName(plz) || '').split(' / ')[0].replace(/\s*\(.*$/, '').replace(/\s+[A-Z]{2}$/, ''); return `${addr}, ${plz} ${city}`.trim(); };
-const wireProfile = (p) => { const o = { ...p, target_ev: wireEv(p.target_ev), home_address: withPlz(p.home_address, p.postal_code), work_address: withPlz(p.work_address, p.work_postal_code), trips: autoTrips(p).map((t) => { const x = { ...t }; delete x.people; return x; }) }; delete o.budget; return o; };
+const wireProfile = (p, code) => { const o = { ...p, target_ev: wireEv(p.target_ev), home_address: withPlz(p.home_address, p.postal_code), work_address: withPlz(p.work_address, p.work_postal_code), trips: (KM_TOPICS.includes(code) ? autoTrips(p) : (p.trips || [])).map((t) => { const x = { ...t }; delete x.people; return x; }) }; delete o.budget; return o; };
 /** Keep only fields of the question catalogue (section 3.2.4) + routing cache – whatever n8n returns. */
 function sanitizeProfile(p) {
   const base = emptyProfile();
@@ -2331,7 +2331,7 @@ function sanitizeProfile(p) {
     else if (p[k] !== undefined) base[k] = p[k];
   }
   base.second_car = { targa_id: 'none', wltp_range_km: null, towbar: null };   // 23 Nov: second car no longer asked or used
-  base.trips = Array.isArray(p.trips) ? p.trips.slice(0, 30).map((t) => { const o = {}; for (const k of TRIP_KEYS) o[k] = t?.[k] ?? null; if (!o.routing) delete o.routing; if (!o.seats_needed) o.seats_needed = 4; return o; }) : []; // 7 Dec: no people question any more
+  base.trips = Array.isArray(p.trips) ? p.trips.slice(0, 30).map((t) => { const o = {}; for (const k of TRIP_KEYS) o[k] = t?.[k] ?? null; if (!o.routing) delete o.routing; o.seats_needed = 4; o.people = null; /* 7 Dec: no people question any more, the car type decides the seats */ return o; }) : []; // 7 Dec: no people question any more
   return base;
 }
 
@@ -2472,12 +2472,14 @@ const OTHER_TRIP = 'Other everyday driving';
    than your trips add up to (150'000 km since 2015 = about 13'000 km a year, trips only 3'600), the missing km go to the server
    as everyday driving. They are not added to your trips on screen, and no extra box is shown. */
 const AUTO_TRIP = 'Everyday driving (from your odometer)';
+// only where the km a year change the result: charging, costs, battery, climate (not range or the car class, which look at single trips)
+const KM_TOPICS = ['B2', 'B3', 'B6', 'B7'];
 function tripsKmYear(trips) { const per = { week: 52, month: 12, year: 1 }; return (trips || []).reduce((s, t) => s + 2 * (Number(t.routing?.dist_km ?? t.dest_km) || 0) * (Number(t.freq_n) || 0) * (per[t.freq_unit] || 0), 0); }
 function autoTrips(p) {
   const trips = (p.trips || []).filter((t) => t.label !== AUTO_TRIP);
   if (!trips.length || trips.some((t) => t.label === OTHER_TRIP)) return trips;
   const odo = odoKmPerYear(p), used = tripsKmYear(trips), gap = odo ? odo - used : 0;
-  if (!odo || gap < 3000 || odo < used * 1.4) return trips;
+  if (!odo || odo > 100000 || gap < 3000 || odo < used * 1.4) return trips; // over 100'000 km a year is a typing error, not driving
   return [...trips, presetTrip(['other', AUTO_TRIP, Math.max(1, Math.round((gap / (2 * 6 * 52)) * 10) / 10), 6, 'week', 'CH'])];
 }
 function odoKmPerYear(p = store.profile) {
@@ -2497,13 +2499,14 @@ function carLifeLeft(ref) {
   const byAge = age != null ? CAR_LIFE_YEARS - age : Infinity, byKm = odo && kmY ? (CAR_LIFE_KM - odo) / kmY : Infinity;
   const left = Math.min(byAge, byKm); return Number.isFinite(left) ? left : null;
 }
-function lifeNote(ref, saving, N, refName) {
+function lifeText(ref, saving, N, refName, short) {
   const left = carLifeLeft(ref); if (left == null || left >= N) return null;
-  const life = 'a car lasts on average about 16 years or 200\u2019000 km';
-  if (left < 0.5) return h('p', null, `Your ${refName} has already passed the usual life of a car (${life}): it may need replacing soon, whatever you decide.`);
+  const life = short ? '' : ' (a car lasts on average about 16 years or 200\u2019000 km)';
+  if (left < 0.5) return `Your ${refName} has already passed the usual life of a car${life}: it may need replacing soon, whatever you decide.`;
   const n = Math.max(1, Math.round(left)), yrs = `${n} more year${n === 1 ? '' : 's'}`;
-  return h('p', null, saving >= 0 ? `And your ${refName} would probably last only about ${yrs} anyway (${life}).` : `But your ${refName} will probably last only about ${yrs} (${life}): then you need another car anyway.`);
+  return saving >= 0 ? `And your ${refName} would probably last only about ${yrs} anyway${life}.` : `But your ${refName} will probably last only about ${yrs}${life}: then you need another car anyway.`;
 }
+function lifeNote(ref, saving, N, refName) { const t = lifeText(ref, saving, N, refName); return t ? h('p', null, t) : null; }
 function kmYearNote(kmUsed, carName) {
   if (!(kmUsed >= 0)) return null;
   const r100 = (x) => Math.round(x / 100) * 100;
@@ -2596,7 +2599,7 @@ async function calculate(code, opts = {}) {
   ui.view = 'loading'; render();
   let resp;
   try {
-    resp = store.settings.demo ? await demoNavigator(code) : await postJSON('navigator', { profile: wireProfile(store.profile), session: store.session, request_id: requestId, state_revision: myRev });
+    resp = store.settings.demo ? await demoNavigator(code) : await postJSON('navigator', { profile: wireProfile(store.profile, code), session: store.session, request_id: requestId, state_revision: myRev });
   } catch (e) {
     if (myRev !== store.rev) return;
     ui.error = { message: e.message, code: e.code, retryable: e.retryable !== false, barrier: code };
@@ -2635,7 +2638,7 @@ async function ensureB3() {
   b3Busy = true;
   const session = { barrier: BARRIERS.B3.name, ...(QUICK_SESSION.B3 || {}) }, sig = inputSig(store.profile, 'B3');
   try {
-    const resp = await postJSON('navigator', { profile: wireProfile(store.profile), session, request_id: uid(), state_revision: store.rev });
+    const resp = await postJSON('navigator', { profile: wireProfile(store.profile, 'B3'), session, request_id: uid(), state_revision: store.rev });
     if (resp && resp.status === 'ok' && resp.barrier === 'B3' && resp.result && !store.results.B3 && inputSig(store.profile, 'B3') === sig) {
       store.results.B3 = { response: resp, request_id: uid(), at: new Date().toISOString(), session, sig }; saveResults();
     }
@@ -2651,7 +2654,7 @@ async function ensureB6() {
   b6Busy = true;
   const session = { barrier: BARRIERS.B6.name, battery_entry: 'forecast' };
   try {
-    const resp = await postJSON('navigator', { profile: wireProfile(store.profile), session, request_id: uid(), state_revision: store.rev });
+    const resp = await postJSON('navigator', { profile: wireProfile(store.profile, 'B6'), session, request_id: uid(), state_revision: store.rev });
     if (resp && resp.status === 'ok' && resp.barrier === 'B6' && resp.result) { adoptProfile(resp); store.results.B6 = { response: resp, request_id: uid(), at: new Date().toISOString(), session, sig: inputSig(store.profile, 'B6') }; saveResults(); }
   } catch { /* the section offers a button instead */ }
   b6Busy = false;
@@ -3309,7 +3312,7 @@ async function refreshStale(had, skip) {
     const sig = inputSig(store.profile, code);
     const session = { barrier: BARRIERS[code].name, ...(QUICK_SESSION[code] || {}), ...(code === 'B2' && store.session.charging_interest ? { charging_interest: store.session.charging_interest.slice() } : {}) };
     let resp = null;
-    try { resp = store.settings.demo ? await demoNavigator(code) : await postJSON('navigator', { profile: wireProfile(store.profile), session, request_id: uid() }); } catch { resp = null; }
+    try { resp = store.settings.demo ? await demoNavigator(code) : await postJSON('navigator', { profile: wireProfile(store.profile, code), session, request_id: uid() }); } catch { resp = null; }
     if (resp && resp.status === 'ok' && resp.barrier === code && resp.result && !store.results[code] && inputSig(store.profile, code) === sig) {
       store.results[code] = { response: resp, request_id: uid(), at: new Date().toISOString(), session, sig };
       saveResults(); if (['summary', 'home'].includes(ui.view)) render();
@@ -3322,7 +3325,7 @@ async function runAll(codes, opts = {}) {
   for (const code of codes) {
     const session = { barrier: BARRIERS[code].name, ...(QUICK_SESSION[code] || {}), ...(code === 'B2' && store.session.charging_interest ? { charging_interest: store.session.charging_interest.slice() } : {}) };
     let resp = null;
-    try { resp = store.settings.demo ? null : await postJSON('navigator', { profile: wireProfile(store.profile), session, request_id: uid(), state_revision: myRev }); } catch { /* listed as "needs a look" */ }
+    try { resp = store.settings.demo ? null : await postJSON('navigator', { profile: wireProfile(store.profile, code), session, request_id: uid(), state_revision: myRev }); } catch { /* listed as "needs a look" */ }
     if (myRev !== store.rev) return;   // the user left the page
     if (resp && resp.status === 'ok' && resp.barrier === code && resp.result && String(resp.contract_version || '').startsWith(CONFIG.contract)) {
       adoptProfile(resp);
@@ -3493,6 +3496,8 @@ function overallVerdict() {
   if (b4?.no_option) return { kind: 'keep', title: 'Keep your current car for now', why: 'None of the electric car classes we know covers your trips.', lines, based: ['B4'] };
   if (!b3) return { kind: 'missing', title: 'One more step: the costs', why: 'Answer a few questions on prices and we can tell you if switching pays off.', lines, todo: 'B3', based: [] };
   const M = b3Model(b3), V = b3Verdict(M);
+  const life = M.noRef ? null : lifeText(M.ref, M.saving ?? 0, M.N, M.refName || 'current car', true);
+  const withLife = (v) => (life && v.why ? { ...v, why: `${v.why} ${life}` } : v);
   const cost = M.saving != null && !M.noRef ? (M.saving >= 0 ? `Over ${yrsTxt(M.N)}, a ${evPhrase(M.ev)}, costs about ${fmt.chf10(M.saving)} less than keeping your ${M.refName}; you pay ${fmt.chf10(M.net)} upfront after selling it.` : `Over ${yrsTxt(M.N)}, keeping your ${M.refName} costs about ${fmt.chf10(-M.saving)} less than a ${evPhrase(M.ev)}: with the electric car you would lose money.`) : null;
   if (cost) lines.unshift(cost);
   if (V.kind === 'nocompare') {
@@ -3505,11 +3510,11 @@ function overallVerdict() {
     return { kind: 'close', title: 'We cannot compare the costs of your car yet', why: `Your car runs on a fuel we do not cover yet.${evCost ? ' ' + evCost : ''}`, lines, based: ['B3'] };
   }
   if (V.kind === 'missing') return { kind: 'missing', title: 'One more figure and we can decide', why: `Tell us ${V.why}.`, lines, todo: M.noRef || M.missing.length ? 'B3' : null, based: ['B3'] };
-  if (V.kind === 'close') return { kind: 'close', title: 'About the same cost', why: M.saving >= 0
+  if (V.kind === 'close') return withLife({ kind: 'close', title: 'About the same cost', why: M.saving >= 0
       ? `What the two cars are worth in ${yrsTxt(M.N)} decides it: if the electric car keeps less value than we expect, keeping your ${M.refName || 'current car'} is cheaper.`
       : `What the two cars are worth in ${yrsTxt(M.N)} decides it: if the electric car keeps more value than we expect, it is cheaper than keeping your ${M.refName || 'current car'}.`,
-    lines, cta: { label: 'See what could change it', run: () => { ui.deep = { B3: true }; showResult('B3'); } }, based: ['B3'] };
-  if (V.kind === 'keep') return { kind: 'keep', title: `Keeping your ${M.refName || 'current car'} is cheaper`, why: M.payback ? `The electric car pays off in year ${M.payback}${M.payback > 8 ? ' (uncertain: values after year 8 are extrapolated)' : ''}.` : `Does not pay off within ${M.lastYear || M.H} years.`, lines, based: ['B3'] };
+    lines, cta: { label: 'See what could change it', run: () => { ui.deep = { B3: true }; showResult('B3'); } }, based: ['B3'] });
+  if (V.kind === 'keep') return withLife({ kind: 'keep', title: `Keeping your ${M.refName || 'current car'} is cheaper`, why: M.payback ? `The electric car pays off in year ${M.payback}${M.payback > 8 ? ' (uncertain: values after year 8 are extrapolated)' : ''}.` : `Does not pay off within ${M.lastYear || M.H} years.`, lines, based: ['B3'] });
   return { kind: 'ev', title: 'An electric car fits you', why: M.payback ? `Pays off in year ${M.payback}.` : null, lines, based: ['B3'] };
 }
 function verdictCard(v) {
@@ -5334,7 +5339,7 @@ function carSvg(id) {
 }
 function renderB4(r) {
   const opts = r.class_options || [];
-  const trips = r.trips || [];
+  const trips = (r.trips || []).filter((t) => t.label !== AUTO_TRIP);
   const COVER = { must_ev: 'Must', any: 'Any' };
   const sel = opts.find((o) => o.selected) || opts[0];
   const showRef = r.reference && !opts.some((o) => o.class_id === r.reference.class_id);
@@ -5873,7 +5878,7 @@ const BLOCK_OPTIONS = {
   3: ['City, car-light', 'Suburban family', 'Rural, long distances, caravan', 'define my own trips'], 4: ['list of regular trips: destination or km, how often'],
   5: ['can charge at home: yes / no / don\'t know', 'fixed parking space: yes / no', 'house owner / flat owner / tenant'], 6: ['everyday', 'longer trips in Switzerland', 'holidays abroad'],
   7: ['type-approval number (field 24 of the registration document)', 'brand and model', 'no car'], 8: ['first registration month/year', 'mileage km'],
-  9: ['size of the electric car you would like: small / mid / large', 'new or used', 'price you would pay (CHF)'], 10: ['people per trip: up to 4 / 5 / 6–7', 'trailer or bike carrier per trip'],
+  9: ['size of the electric car you would like: small / mid / large', 'new or used', 'price you would pay (CHF)'], 10: ['trailer or bike carrier per trip'],
   11: ['forecast for a new EV', 'check a used EV'], 12: ['first registration month/year', 'mileage km'],
 };
 const CHANGEABLE = {
@@ -5997,7 +6002,6 @@ const ChatNav = {
     if (['new', 'used'].includes(p.ev_purchase)) { d.target_ev.purchase = p.ev_purchase; n++; }
     const evp = num(p.ev_price_chf, 3000, 300000); if (evp != null) { d.target_ev.price_chf = evp; n++; }
     const xc = num(p.ev_extra_cash_chf, 0, 300000); if (xc != null) { d.target_ev.extra_cash_chf = xc; n++; }
-    const ppl = num(p.people, 1, 7); if (ppl) { d.trips.forEach((t) => setPeople(t, ppl)); n++; }
     if (['none', 'small', 'large'].includes(p.trailer)) { d.trips.forEach((t) => { t.trailer = p.trailer; }); n++; }
     if (Array.isArray(p.charging_interest)) { const ci = p.charging_interest.filter((x) => ['everyday', 'trips_ch', 'abroad'].includes(x)); if (ci.length && ui.flow) { ui.flow.interest = ci; n++; } }
     if (!target && n) commitDraft(d);
@@ -6200,11 +6204,11 @@ const Report = {
     const p = store.profile, R = Report;
     const car = p.current_car?.targa_id;
     const carTxt = !car ? null : car === 'skipped' || car === 'none' ? 'No car' : carName(car) + (p.current_car.first_registration ? `, first registered ${p.current_car.first_registration}` : '') + (p.current_car.odometer_km != null ? `, ${fmt.n(p.current_car.odometer_km)} km` : '');
-    const trips = (p.trips || []).map((t) => [t.label || (t.trip_type === 'commute' ? 'Commute' : 'Trip'), t.routing?.dest_label || t.dest_location || '–', `${fmt.n(t.routing?.dist_km ?? t.dest_km)} km`, R.freq(t), t.people || (t.seats_needed === 4 ? 'up to 4' : t.seats_needed === 7 ? '6 to 7' : t.seats_needed) || '–', { small: 'bike carrier', large: 'caravan' }[t.trailer] || '–']);
+    const trips = (p.trips || []).map((t) => [t.label || (t.trip_type === 'commute' ? 'Commute' : 'Trip'), t.routing?.dest_label || t.dest_location || '–', `${fmt.n(t.routing?.dist_km ?? t.dest_km)} km`, R.freq(t), { small: 'bike carrier', large: 'caravan' }[t.trailer] || '–']);
     return [R.kv([['Home', R.place(p.postal_code, p.home_address)], ['Work', R.place(p.work_postal_code, p.work_address)], ['Current car', carTxt],
       ['Charging at home', { yes: 'Yes', no: 'Not yet', unknown: 'Not sure' }[p.home_charging_status] || null], ['Housing', { house_owner: 'Own house', condo_owner: 'Own flat', tenant: 'Rent' }[p.housing_type] || null]]),
       trips.length ? R.h3('Your trips') : null,
-      trips.length ? R.table(['Trip', 'Destination', 'One way', 'How often', 'People', 'Trailer'], trips, ['*', '*', 'auto', 'auto', 'auto', 'auto']) : null];
+      trips.length ? R.table(['Trip', 'Destination', 'One way', 'How often', 'Trailer'], trips, ['*', '*', 'auto', 'auto', 'auto']) : null];
   },
 
   /* ---------- per topic ---------- */

@@ -2484,6 +2484,7 @@ function autoTrips(p) {
 }
 function odoKmPerYear(p = store.profile) {
   const c = p?.current_car || {}; const odo = Number(c.odometer_km); const m = String(c.first_registration || '').match(/^(\d{4})(?:-(\d{1,2}))?/);
+  if (!c.targa_id || c.targa_id === 'skipped' || c.targa_id === 'none') return null;   // 7 Dec: no current car → an old mileage left in the answers does not count
   if (!(odo > 0) || !m) return null;
   const yrs = (Date.now() - new Date(Number(m[1]), (Number(m[2]) || 7) - 1, 1)) / (365.25 * 864e5);
   return yrs >= 1 ? odo / yrs : null;

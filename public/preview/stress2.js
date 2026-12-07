@@ -387,7 +387,7 @@ export const SCEN = {
       if (want) checks.push([`${name}: end-of-life sentence`, want.test(costs), row]);
       if (name === 'registered in the future' || name === 'no registration date') checks.push([`${name}: no odometer trip and no odd life sentence`, row.wire3 === 2 && !/usual life/.test(costs), row]);
       if (name === '2 million km') checks.push([`${name}: odometer ignored for the km a year`, row.wire3 === 2, row]);
-      if (name === 'no current car') checks.push([`${name}: no end-of-life sentence`, !line, row]);
+      if (name === 'no current car') checks.push([`${name}: no end-of-life sentence and no odometer trip`, !line && row.wire3 === 2, row]);
     }
     return log('N21 Casi limite: fine vita e contachilometri', checks, info);
   },

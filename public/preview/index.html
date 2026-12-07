@@ -5606,7 +5606,7 @@ function renderB7(r) {
     b2?.type === '2a' && r.info?.i2 ? fold(r.info.i2.title || 'Front- vs. back-loaded emissions', 'An electric car causes most of its emissions when it is built, a petrol car when it is driven.',
       h('ul', { class: 'clean small roomy' }, (r.info.i2.points || []).slice(0, 3).map((p) => h('li', null, noEq(p))))) : null,
     rsec('Calculated for', null, h('div', { class: 'tlist roomy2' }, [
-      ['Driving per year', `${fmt.n(r.calculated_for?.annual_km)} km (${fmt.n(r.calculated_for?.trip_count)} trip${r.calculated_for?.trip_count === 1 ? '' : 's'})`],
+      ['Driving per year', (() => { const n = (store.profile.trips || []).length, odo = (r.calculated_for?.trip_count ?? 0) > n; /* 7 Dec: the odometer trip is not one of your trips */ return `${fmt.n(r.calculated_for?.annual_km)} km (${odo ? 'from the mileage of your car' : `${fmt.n(n)} trip${n === 1 ? '' : 's'}`})`; })()],
       car ? ['Your car', `${car.name}${car.drive ? ', ' + car.drive : ''}`] : null,
       car ? ['Fuel use', `${fmt.n(car.consumption_l_100km, 1)} l/100 km (${car.consumption_source === 'user' ? 'your value' : 'type approval'})`] : null,
       ['Electricity', el === 'renewable_product' ? '100 % renewable' : 'Swiss average mix'], ['Life of the car', `${fmt.n(LIFE_KM)} km`]].filter(Boolean).map(([a, b]) => h('div', { class: 'trow kv' }, h('span', null, a), h('b', null, b))))),

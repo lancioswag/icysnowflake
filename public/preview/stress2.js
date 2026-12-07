@@ -335,6 +335,11 @@ export const SCEN = {
     for (const c of ['B1', 'B2', 'B3', 'B4', 'B6', 'B7']) pages[c] = await show(c);
     pages.summary = await summaryText(); pages.pdf = pdfText();
     for (const [k, t] of Object.entries(pages)) checks.push([`${k}: no “odometer” trip on screen`, !/odometer/i.test(t) && noNaN(t), (t.match(/[^\n]*odometer[^\n]*/i) || [])[0]]);
+    // 7 Dec (round 3): Summary "Charging from CHF x per 100 km" = the cheapest price on the Charging page, and the Sources there say the same consumption
+    const sumB2 = (pages.summary.match(/Charging from CHF ([\d.]+) per 100 km/) || [])[1];
+    checks.push(['Summary charging price is on the Charging page', !!sumB2 && pages.B2.includes(sumB2), { sumB2 }]);
+    const kwhTxt = (pages.B2.match(/Consumption of (?:the example car|your electric car[^\n]*)\n([\d.]+) kWh/) || [])[1];
+    checks.push(['Charging sources: the consumption of your electric car (as in Costs)', /Consumption of your electric car/.test(pages.B2), kwhTxt]);
     checks.push(['your trips are still 2 after all topics', (store.profile.trips || []).length === 2, (store.profile.trips || []).map((t) => t.label)]);
     const km7 = res('B7')?.calculated_for?.annual_km, km3 = res('B3')?.lines?.find((l) => l.kind === 'current_car')?.energy_detail?.km_per_year;
     Object.assign(info, { km7, km3, b1r90: res('B1')?.coverage?.r90_km });

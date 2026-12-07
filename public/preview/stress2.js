@@ -360,9 +360,36 @@ export const SCEN = {
     const t = christianReal(); t.trips[1].trailer = 'large'; seed(t);
     await runAll(['B4'], { quiet: true }); const r4 = res('B4'); const sel = (r4?.class_options || []).find((o) => o.selected) || (r4?.class_options || [])[0];
     const pg = await show('B4');
-    checks.push(['caravan → the chosen class has a towbar for a caravan', !!sel && (sel.towbar === 'large' || /towbar/i.test(pg)), { cls: sel?.class_id, towbar: sel?.towbar }]);
+    // the chosen type and budget are kept; the caravan trip is either covered (towbar) or done with a rental car, and the class that covers it is offered
+    checks.push(['caravan → towbar on the chosen class, or a rental day plus a class with a caravan towbar', !!sel && (sel.towbar === 'large' || (/rental car/.test(pg) && (r4?.reference?.towbar === 'large' || (r4?.class_options || []).some((o) => o.towbar === 'large')))), { cls: sel?.class_id, towbar: sel?.towbar, ref: r4?.reference?.class_id, refTow: r4?.reference?.towbar }]);
     checks.push(['Lifestyle page without NaN', noNaN(pg)]);
     return log('N20 Niente domanda sulle persone, rimorchio ok', checks);
+  },
+  // 21 – 7 Dec: edge cases of the new parts (end of life and odometer km) with odd answers
+  async N21() {
+    const checks = [], info = [];
+    const cases = [
+      ['kept 12 years', (p) => {}, 12, /last only about 4 more years/],
+      ['odometer 0', (p) => { p.current_car.odometer_km = 0; }, 6, /last only about [45] more years/],
+      ['no registration date', (p) => { p.current_car.first_registration = null; }, 6, null],
+      ['registered in the future', (p) => { p.current_car.first_registration = '2027-06'; }, 6, null],
+      ['2 million km', (p) => { p.current_car.odometer_km = 2000000; }, 6, null],
+      ['no current car', (p) => { p.current_car = { ...p.current_car, targa_id: 'skipped' }; }, 6, null],
+    ];
+    for (const [name, f, keep, want] of cases) {
+      const p = christianReal(); f(p); seed(p); store.yearsKept = keep; saveStore();
+      const b = await runAll(['B4', 'B3', 'B7'], { quiet: true });
+      const costs = await show('B3'); const clim = await show('B7'); const sum = await summaryText(); const V = overallVerdict();
+      const line = (costs.match(/[^\n]*(last only about|usual life of a car)[^\n]*/) || [])[0] || null;
+      const row = { name, need: b?.need, line, v: V.title, why: V.why, left: (() => { try { return carLifeLeft(b3Model(res('B3')).ref); } catch (e) { return String(e); } })(), wire3: wireProfile(store.profile, 'B3').trips.length };
+      info.push(row);
+      checks.push([`${name}: pages without NaN or "0 more years"`, noNaN(costs) && noNaN(clim) && noNaN(sum) && !/about 0 more year|-\d+ more year/.test(costs + sum), row]);
+      if (want) checks.push([`${name}: end-of-life sentence`, want.test(costs), row]);
+      if (name === 'registered in the future' || name === 'no registration date') checks.push([`${name}: no odometer trip and no odd life sentence`, row.wire3 === 2 && !/usual life/.test(costs), row]);
+      if (name === '2 million km') checks.push([`${name}: odometer ignored for the km a year`, row.wire3 === 2, row]);
+      if (name === 'no current car') checks.push([`${name}: no end-of-life sentence`, !line, row]);
+    }
+    return log('N21 Casi limite: fine vita e contachilometri', checks, info);
   },
   // 17 – Tax of the same BMW 530xd in 12 cantons (exact tariff or TCS estimate), and Charging opened before Costs
   async N17() {

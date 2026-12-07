@@ -3472,7 +3472,7 @@ function overallVerdict() {
     const evCost = perYear != null ? `A ${evPhrase(M.ev)} costs about ${fmt.chf100(perYear)} a year, value loss included.` : null;
     if (V.why === 'no_current_car') return { kind: 'close', title: 'What an electric car would cost you', why: evCost || 'You have no current car, so there is nothing to compare with.', lines, based: ['B3'] };
     if (isEv) return { kind: 'close', title: 'You already drive an electric car', why: `There is no petrol or diesel car to compare costs with.${evCost ? ' ' + evCost : ''}`, lines, based: ['B3'] };
-    return { kind: 'close', title: 'We cannot compare the costs of your car yet', why: `Your car runs on a fuel we do not cover yet (LPG, hydrogen or another).${evCost ? ' ' + evCost : ''}`, lines, based: ['B3'] };
+    return { kind: 'close', title: 'We cannot compare the costs of your car yet', why: `Your car runs on a fuel we do not cover yet.${evCost ? ' ' + evCost : ''}`, lines, based: ['B3'] };
   }
   if (V.kind === 'missing') return { kind: 'missing', title: 'One more figure and we can decide', why: `Tell us ${V.why}.`, lines, todo: M.noRef || M.missing.length ? 'B3' : null, based: ['B3'] };
   if (V.kind === 'close') return { kind: 'close', title: 'About the same cost', why: M.saving >= 0
@@ -4954,7 +4954,7 @@ function energyFormula(l, asm = []) {
   const cons = e.consumption_source === 'user' ? 'your value'
     : e.phev ? `type approval ${fmt.n(e.l_per_100km_rated, 1)} l per 100 km (weighted with electric driving) × ${e.real_factor} for real driving (European Commission 2024)${e.phev_kwh_100km ? `, plus the electricity it charges (${fmt.n(e.phev_kwh_100km, 1)} kWh per 100 km, counted at the same cost in litres)` : ''}`
     : e.l_per_100km_rated != null ? `type approval ${fmt.n(e.l_per_100km_rated, 1)} ${u} per 100 km (${e.cycle || 'WLTP'} test), plus ${Math.round((e.real_factor - 1) * 100)} % for real driving (ICCT)` : 'type approval (ASTRA TAS), real-world estimate';
-  const fuelWord = e.kind === 'diesel' ? 'Diesel' : e.kind === 'natural gas' ? 'Natural gas' : 'Petrol';
+  const fuelWord = ({ diesel: 'Diesel', 'natural gas': 'Natural gas', LPG: 'LPG', hydrogen: 'Hydrogen' })[e.kind] || 'Petrol';
   return { calc: `${dec(e.km_per_year, 1)} km a year at ${dec(e.l_per_100km, 2)} ${u} per 100 km and CHF ${dec(e.chf_per_l, 3, 2)} per ${uw}: ${fmt.chf(Math.round(tot))} a year`,
     basis: `Consumption: ${cons}. ${fuelWord} price: ${e.price_source || A('fuel_price')?.source || 'BFS'}.` };
 }
@@ -5058,7 +5058,9 @@ function b3Blocks(M) {
   const xc = store.profile.target_ev?.extra_cash_chf;
   if (xc != null && M.net != null) upfront.push(['Extra cash you can add', null, n10(xc), { sub: M.net <= xc ? 'enough for this car' : `about ${fmt.chf100(M.net - xc)} short` }]);
   const running = [
-    ...ITEM_ROWS.filter(([k]) => (it(e, k) || 0) > 0 || (it(c, k) || 0) > 0).map(([k, l]) => [l, c ? n1(it(c, k)) : null, n1(it(e, k))]),
+    // 7 Dec (decision on the ChatGPT check): say which insurance cover each car has; the rule is the same for both cars
+    ...ITEM_ROWS.filter(([k]) => (it(e, k) || 0) > 0 || (it(c, k) || 0) > 0).map(([k, l]) => [l, c ? n1(it(c, k)) : null, n1(it(e, k)),
+      k === 'insurance' ? { sub: 'same rule for both cars: full cover while a car is under 5 years old, then liability only' } : k === 'maintenance' && c && (ref?.age_years ?? 0) >= 5 ? { sub: 'your car: repairs grow with its age' } : undefined]),
     ['Running costs per year', c ? n1(M.refRun) : null, n1(M.evRun), { strong: true }],
   ];
   const dep = [
@@ -5180,7 +5182,7 @@ function renderB3(r) {
       oninput: (e) => { const v = +e.target.value; e.target.style.setProperty('--p', ((v - 1) / Math.max(1, H - 1) * 100) + '%'); e.target.parentNode.querySelector('.ys-val').textContent = yrsTxt(v); },
       onchange: (e) => { store.yearsKept = +e.target.value; saveStore(); render(); } }),
     h('div', { class: 'ys-ends' }, h('span', null, '1'), h('span', null, String(H))));
-  const fuelRow = ref && ev && !noRef ? h('div', { class: 'b3pr' }, h('span', { class: 'ylab' }, `${ref.energy_detail?.kind === 'diesel' ? 'Diesel' : ref.energy_detail?.kind === 'natural gas' ? 'Gas' : 'Petrol'} price`),
+  const fuelRow = ref && ev && !noRef ? h('div', { class: 'b3pr' }, h('span', { class: 'ylab' }, `${({ diesel: 'Diesel', 'natural gas': 'Gas', LPG: 'LPG', hydrogen: 'Hydrogen' })[ref.energy_detail?.kind] || 'Petrol'} price`),
     seg([['0.7', '−30 %'], ['1', 'Today'], ['1.3', '+30 %']], String(P.fuel), (v) => { ui.b3Fuel = Number(v); render(); }, true)) : null;
   const frow = (l, v, cls) => h('div', { class: 'frow' }, h('span', null, l), h('b', { class: cls || null }, v));
   const worth = ref && !noRef && ref.value_today_chf != null ? h('button', { class: 'frow frbtn', type: 'button', onclick: () => editAnswer(8), 'aria-label': 'Change what your car is worth' },
@@ -5215,6 +5217,13 @@ function renderB3(r) {
   const scen = M.scen && (M.scen.flips || M.extrap) ? h('div', { class: 'scen' + (M.scen.flips ? ' flips' : '') },
     h('span', { class: 'flabel' }, `What the cars are worth after ${yrs} is uncertain`),
     [['If the electric car keeps less value', M.scen.low], ['Our estimate', M.scen.mid], ['If it keeps more', M.scen.high]].map(([l, v]) => frow(l, v >= 0 ? `${fmt.chf100(v)} less` : `${fmt.chf100(-v)} more`))) : null;
+  // 7 Dec (decision on the ChatGPT check): repairs of an older car are the most uncertain running cost (for the BMW about
+  // CHF 800 to 2'500 a year). Three cases like the resale values: about half our estimate, our estimate, 1.65 × our estimate.
+  const repMid = M.c?.items?.maintenance;
+  const repScen = !noRef && repMid > 0 && M.saving != null && (M.ref?.age_years ?? 0) >= 5 ? h('div', { class: 'scen' },
+    h('span', { class: 'flabel' }, `Repairs of your ${M.refName} are uncertain`),
+    [[`If they cost about ${fmt.chf100(repMid * 0.55)} a year`, M.saving - repMid * 0.45 * N], [`Our estimate, about ${fmt.chf100(repMid)} a year`, M.saving], [`If they cost about ${fmt.chf100(repMid * 1.65)} a year`, M.saving + repMid * 0.65 * N]]
+      .map(([l, v]) => frow(l, v >= 0 ? `${fmt.chf100(v)} less` : `${fmt.chf100(-v)} more`))) : null;
   // 30 Nov (Simone): one table: what you pay today, what happens over the years, the total and the difference
   const oneTable = () => {
     const T = (l, k, s2, cls) => [h('span', { class: 'tl ' + (cls || '') }, l), noRef ? null : h('span', { class: 'tv ' + (cls || '') }, k ?? '–'), h('span', { class: 'tv ' + (cls || '') }, s2 ?? '–')];
@@ -5237,7 +5246,7 @@ function renderB3(r) {
   const sections = [
     glance,
     ev ? rsec('What a year costs', null, costBars(M), table, chargeSeg) : null,
-    ev && B ? rsec(noRef ? `Over ${yrs}` : `Today and over ${yrs}`, null, oneTable(), scen) : null,
+    ev && B ? rsec(noRef ? `Over ${yrs}` : `Today and over ${yrs}`, null, oneTable(), scen, repScen) : null,
     ev && !noRef ? rsec('When does it pay off?', null, savingChart([ev], N, payback)) : null,
     later,
   ];
@@ -5556,6 +5565,8 @@ function renderB7(r) {
   const keepSec = b2 ? h('section', { class: 'rsec' }, b2.type === '2a' ? h('h2', null, ...secTitle('Keep your car or switch now?')) : null,
       h('p', { class: 'lead2', style: { color: good ? 'var(--ink)' : 'var(--ink-2)' } }, b2.statement),
       b2.type === '2a' ? kmYearNote(r.calculated_for?.annual_km, car0?.name) : null,
+      // 7 Dec (decision on the ChatGPT check): for a used electric car its production is counted like for a new one, and the page says so
+      b2.type === '2a' && store.profile.target_ev?.purchase === 'used' ? h('p', { class: 'muted small' }, 'For a used electric car we count its production the same way as for a new one: 1/16 of it for each year you drive it. It was built once, and its production is shared over its whole life.') : null,
       b2.type === '2a' ? (() => { const mx = Math.max(b2.keep_t_per_year || 0, b2.switch_t_per_year || 0, 0.01); const row = (l, val, c) => h('div', { class: 'b7row' }, h('div', { class: 'b7lab' }, h('span', null, l), h('b', null, `${fmt.n(val, 1)} t / year`)), h('div', { class: 'hbar', style: { width: Math.max(2, (val / mx) * 100) + '%', height: '18px' } }, h('span', { style: { width: '100%', background: c } })));
         return [row(`Keep your ${car?.name || 'current car'}`, b2.keep_t_per_year, 'var(--neutral-mark)'), row('Switch to an EV now', b2.switch_t_per_year, 'var(--s1)')]; })() : null,
       good ? h('div', { class: 'twobox' }, h('div', null, h('b', null, `${fmt.n(b2.saving_t_per_year, 1)} t`), h('span', null, 'CO2 saved every year')),

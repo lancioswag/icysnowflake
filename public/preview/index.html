@@ -5160,7 +5160,7 @@ function renderB3(r) {
       h('p', null, `over ${yrs}, about ${perYear} a year ${M.saving >= 0 ? 'saved' : 'lost'} with the electric car. `,
         M.saving >= 0 ? `Switching is cheaper than keeping your ${refName}.` : `Keeping your ${refName} is cheaper.`),
       // 6 Dec (feedback: "pays off in year 2" was not explained): one sentence says what the year means
-      h('p', null, payback ? ['The ', pb, payback <= N ? ` comes in year ${payback}` : ` would be in year ${payback}`, `: from then on, switching has cost you less in total than keeping your ${refName}, value loss and all running costs included.`] : gapYears.length ? 'There is not enough data for the payoff.' : ['No ', pb, ` within ${horizon} years.`],
+      h('p', null, payback ? ['The ', pb, payback <= N ? ` comes in year ${payback}` : ` would be in year ${payback}`, `: from then on, switching costs you less in total, value loss included.`] : gapYears.length ? 'There is not enough data for the payoff.' : ['No ', pb, ` within ${horizon} years.`],
         M.scen?.flips ? ` What the cars are worth after ${yrs} can turn the result around.` : ''));
   } else if (ev) {
     statement = `Kept for ${yrs}, a ${evName(ev, true)} costs ${fmt.band(yr(ev).total_per_year)} a year, all costs included.`;
@@ -5197,7 +5197,7 @@ function renderB3(r) {
     h('span', { class: 'kh' }, unit), noRef ? null : h('span', { class: 'kh r' }, 'Keep your car'), h('span', { class: 'kh r' }, 'Switch'),
     rows.map(([l, k, s2, o = {}]) => [h('span', { class: 'kl' + (o.strong ? ' st' : '') + (o.hi ? ' hi' : '') }, l),
       noRef ? null : h('span', { class: 'kv' + (o.strong ? ' st' : '') + (o.hi ? ' hi' : '') }, k ?? '–'), h('span', { class: 'kv' + (o.strong ? ' st' : '') + (o.hi ? ' hi' : '') }, s2 ?? '–')]));
-  const shown = [ev, noRef ? null : ref].filter(Boolean);
+  const shown = [noRef ? null : ref, ev].filter(Boolean); // 7 Dec: your car first, as in the bars and in Keep / Switch
   const cell = (l, k) => { const v = yr(l).items?.[k]; return v == null ? '–' : fmt.n(v); };
   const table = h('div', { class: 'tscroll' }, h('div', { class: 'ctab b3tab', style: { gridTemplateColumns: `minmax(0, 1.25fr) repeat(${shown.length}, minmax(0, 1fr))` } },
     h('span', { class: 'ch' }, 'CHF per year'), shown.map((l) => h('span', { class: 'ch r' }, l === ref ? ['Your car', h('small', null, String(refName).split(' ').slice(0, 2).join(' '))] : [clsShort(l.class_id).split(', ')[0] + (l.purchase === 'used' ? ', used' : ''), h('small', null, 'electric')])),
@@ -5211,7 +5211,7 @@ function renderB3(r) {
       return ids.map((id) => { const any = shown.flatMap((l) => l.bridging || []).find((b) => b.trip_id === id);
         return [h('span', { class: 'cl sub' }, '· ' + any.label), shown.map((l) => { const b = (l.bridging || []).find((x) => x.trip_id === id);
           return h('span', { class: 'cv sub' }, b ? (b.cost_per_year_chf == null ? '[ no price ]' : fmt.n(b.cost_per_year_chf)) : '–'); })]; }); })(),
-    [['Total per year', (l) => yr(l).total_per_year], [`Total in ${yrs}`, (l) => yr(l).total_over_n]].map(([lab, f]) => [h('span', { class: 'cl st' }, lab), shown.map((l) => h('span', { class: 'cv st' }, f(l) ? fmt.chf100(mid(f(l))).replace(/CHF\s?/, '') : '–'))])));
+    [['Total per year', (l) => yr(l).total_per_year], [`Total in ${yrs}`, (l) => yr(l).total_over_n]].map(([lab, f]) => [h('span', { class: 'cl st' }, lab), shown.map((l) => h('span', { class: 'cv st' }, f(l) ? fmt.chf10(mid(f(l))).replace(/CHF\s?/, '') : '–'))])));
   const kmNote = ev?.energy_detail && ref?.energy_detail && !noRef && ev.energy_detail.km_per_year < ref.energy_detail.km_per_year
     ? h('p', { class: 'note keep' }, `The electric car drives ${fmt.n(ev.energy_detail.km_per_year)} of your ${fmt.n(ref.energy_detail.km_per_year)} km a year; the rest are rare trips by other transport.`) : null;
   const chargeSeg = h('div', { class: 'b3pr' }, h('span', { class: 'ylab' }, 'Where you charge most'), seg([['private_ac', 'Own charger'], ['public_ac', 'Public'], ['public_dc', 'Fast']], P.charge || ec, (v) => { ui.b3Charge = v; render(); }, false, 'full'));   // 30 Nov (Simone): no new calculation
@@ -5225,7 +5225,7 @@ function renderB3(r) {
   const repMid = M.c?.items?.maintenance;
   const repScen = !noRef && repMid > 0 && M.saving != null && (M.ref?.age_years ?? 0) >= 5 ? h('div', { class: 'scen' },
     h('span', { class: 'flabel' }, `Repairs of your ${M.refName} are uncertain`),
-    [[`If they cost about ${fmt.chf100(repMid * 0.55)} a year`, M.saving - repMid * 0.45 * N], [`Our estimate, about ${fmt.chf100(repMid)} a year`, M.saving], [`If they cost about ${fmt.chf100(repMid * 1.65)} a year`, M.saving + repMid * 0.65 * N]]
+    [[`Low: ${fmt.chf100(repMid * 0.55)} a year`, M.saving - repMid * 0.45 * N], [`Our estimate: ${fmt.chf100(repMid)} a year`, M.saving], [`High: ${fmt.chf100(repMid * 1.65)} a year`, M.saving + repMid * 0.65 * N]]
       .map(([l, v]) => frow(l, v >= 0 ? `${fmt.chf100(v)} less` : `${fmt.chf100(-v)} more`))) : null;
   // 30 Nov (Simone): one table: what you pay today, what happens over the years, the total and the difference
   const oneTable = () => {

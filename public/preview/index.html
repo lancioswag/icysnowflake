@@ -2320,7 +2320,7 @@ const TRIP_KEYS = ['trip_type', 'label', 'dest_location', 'dest_km', 'freq_n', '
 /** The profile as n8n gets it: without display-only fields (trips[].people). */
 /* Street without postal code is geocoded anywhere in CH (Weiherstrasse 2 → Landquart instead of Wetzikon): add PLZ and place. */
 const withPlz = (addr, plz) => { if (!addr || !plz || /\b\d{4}\b/.test(addr)) return addr; const city = (placeName(plz) || '').split(' / ')[0].replace(/\s*\(.*$/, '').replace(/\s+[A-Z]{2}$/, ''); return `${addr}, ${plz} ${city}`.trim(); };
-const wireProfile = (p) => { const o = { ...p, target_ev: wireEv(p.target_ev), home_address: withPlz(p.home_address, p.postal_code), work_address: withPlz(p.work_address, p.work_postal_code), trips: (p.trips || []).map((t) => { const x = { ...t }; delete x.people; return x; }) }; delete o.budget; return o; };
+const wireProfile = (p) => { const o = { ...p, target_ev: wireEv(p.target_ev), home_address: withPlz(p.home_address, p.postal_code), work_address: withPlz(p.work_address, p.work_postal_code), trips: autoTrips(p).map((t) => { const x = { ...t }; delete x.people; return x; }) }; delete o.budget; return o; };
 /** Keep only fields of the question catalogue (section 3.2.4) + routing cache – whatever n8n returns. */
 function sanitizeProfile(p) {
   const base = emptyProfile();
@@ -2331,7 +2331,7 @@ function sanitizeProfile(p) {
     else if (p[k] !== undefined) base[k] = p[k];
   }
   base.second_car = { targa_id: 'none', wltp_range_km: null, towbar: null };   // 23 Nov: second car no longer asked or used
-  base.trips = Array.isArray(p.trips) ? p.trips.slice(0, 30).map((t) => { const o = {}; for (const k of TRIP_KEYS) o[k] = t?.[k] ?? null; if (!o.routing) delete o.routing; return o; }) : [];
+  base.trips = Array.isArray(p.trips) ? p.trips.slice(0, 30).map((t) => { const o = {}; for (const k of TRIP_KEYS) o[k] = t?.[k] ?? null; if (!o.routing) delete o.routing; if (!o.seats_needed) o.seats_needed = 4; return o; }) : []; // 7 Dec: no people question any more
   return base;
 }
 
@@ -2468,11 +2468,41 @@ function setField(path, value, opts = {}) {
 
 /* 6 Dec (stress test): the km a year come only from the trips. Show them, and compare with the odometer of the current car. */
 const OTHER_TRIP = 'Other everyday driving';
+/* 7 Dec (Simone: new data only in the background, the screens look as before): when the odometer says you drive clearly more
+   than your trips add up to (150'000 km since 2015 = about 13'000 km a year, trips only 3'600), the missing km go to the server
+   as everyday driving. They are not added to your trips on screen, and no extra box is shown. */
+const AUTO_TRIP = 'Everyday driving (from your odometer)';
+function tripsKmYear(trips) { const per = { week: 52, month: 12, year: 1 }; return (trips || []).reduce((s, t) => s + 2 * (Number(t.routing?.dist_km ?? t.dest_km) || 0) * (Number(t.freq_n) || 0) * (per[t.freq_unit] || 0), 0); }
+function autoTrips(p) {
+  const trips = (p.trips || []).filter((t) => t.label !== AUTO_TRIP);
+  if (!trips.length || trips.some((t) => t.label === OTHER_TRIP)) return trips;
+  const odo = odoKmPerYear(p), used = tripsKmYear(trips), gap = odo ? odo - used : 0;
+  if (!odo || gap < 3000 || odo < used * 1.4) return trips;
+  return [...trips, presetTrip(['other', AUTO_TRIP, Math.max(1, Math.round((gap / (2 * 6 * 52)) * 10) / 10), 6, 'week', 'CH'])];
+}
 function odoKmPerYear(p = store.profile) {
   const c = p?.current_car || {}; const odo = Number(c.odometer_km); const m = String(c.first_registration || '').match(/^(\d{4})(?:-(\d{1,2}))?/);
   if (!(odo > 0) || !m) return null;
   const yrs = (Date.now() - new Date(Number(m[1]), (Number(m[2]) || 7) - 1, 1)) / (365.25 * 864e5);
   return yrs >= 1 ? odo / yrs : null;
+}
+/* 7 Dec (Simone): an old car cannot be kept for ever. A car lasts on average about 16 years or 200'000 km (BFE/INFRAS 2025,
+   the same lifetime as on the Climate page). If yours will reach that before the end of the years you keep it, the cost card
+   says so: keeping may be cheaper on paper, but you will need another car anyway. */
+const CAR_LIFE_YEARS = 16, CAR_LIFE_KM = 200000;
+function carLifeLeft(ref) {
+  const c = store.profile.current_car || {}; const m = String(c.first_registration || '').match(/^(\d{4})(?:-(\d{1,2}))?/);
+  const age = ref?.age_years ?? (m ? (Date.now() - new Date(Number(m[1]), (Number(m[2]) || 7) - 1, 1)) / (365.25 * 864e5) : null);
+  const odo = Number(c.odometer_km) > 0 ? Number(c.odometer_km) : null; const kmY = ref?.energy_detail?.km_per_year || odoKmPerYear() || null;
+  const byAge = age != null ? CAR_LIFE_YEARS - age : Infinity, byKm = odo && kmY ? (CAR_LIFE_KM - odo) / kmY : Infinity;
+  const left = Math.min(byAge, byKm); return Number.isFinite(left) ? left : null;
+}
+function lifeNote(ref, saving, N, refName) {
+  const left = carLifeLeft(ref); if (left == null || left >= N) return null;
+  const life = 'a car lasts on average about 16 years or 200\u2019000 km';
+  if (left < 0.5) return h('p', null, `Your ${refName} has already passed the usual life of a car (${life}): it may need replacing soon, whatever you decide.`);
+  const n = Math.max(1, Math.round(left)), yrs = `${n} more year${n === 1 ? '' : 's'}`;
+  return h('p', null, saving >= 0 ? `And your ${refName} would probably last only about ${yrs} anyway (${life}).` : `But your ${refName} will probably last only about ${yrs} (${life}): then you need another car anyway.`);
 }
 function kmYearNote(kmUsed, carName) {
   if (!(kmUsed >= 0)) return null;
@@ -2554,7 +2584,7 @@ function blocksForMissing(missing, code) {
 
 /** n8n returns the profile with routed trips: keep it, so the next call skips routing. */
 function adoptProfile(resp) {
-  if (resp && resp.profile) { const p = sanitizeProfile(resp.profile); const old = store.profile.trips || []; p.trips.forEach((t, i) => { const o = old[i]; if (o && o.label === t.label && o.people != null && t.people == null) t.people = o.people; }); p.budget = store.profile.budget; p.target_ev = clone(store.profile.target_ev || p.target_ev); store.profile = p; dropStaleResults(); saveStore(); }
+  if (resp && resp.profile) { const p = sanitizeProfile(resp.profile); p.trips = p.trips.filter((t) => t.label !== AUTO_TRIP); const old = store.profile.trips || []; p.trips.forEach((t, i) => { const o = old[i]; if (o && o.label === t.label && o.people != null && t.people == null) t.people = o.people; }); p.budget = store.profile.budget; p.target_ev = clone(store.profile.target_ev || p.target_ev); store.profile = p; dropStaleResults(); saveStore(); }
 }
 async function calculate(code, opts = {}) {
   ui.barrier = code;
@@ -3380,7 +3410,7 @@ function topicMetric(c) {
     if (c === 'B7') {   // 6 Dec (stress test): the same car as the Climate page (not the first in the list), the right fuel, keep-vs-switch first
       const f = renderB7(r)?.facts || {}; const fv = f.variant || {}; const ks = f.keep_vs_switch;
       const vv = (r.variants || []).find((x) => x.class_id === fv.class_id && x.electricity_product === fv.electricity) || (r.variants || [])[0];
-      if (ks && ks.saving_t_per_year != null) return ks.saving_t_per_year >= 0.1 ? `Switching now saves about ${fmt.n(ks.saving_t_per_year, 1)} t CO2 a year` : ks.saving_t_per_year > -0.1 ? 'About the same as keeping your car' : 'Switching now saves no CO2 yet';
+      if (ks && ks.saving_t_per_year != null) return ks.saving_t_per_year >= 0.1 && ks.keep_t_per_year > 0 ? `−${fmt.n(Math.round((ks.saving_t_per_year / ks.keep_t_per_year) * 100))} % greenhouse gases vs. keeping your car` : ks.saving_t_per_year > -0.1 ? 'About the same as keeping your car' : 'Switching now saves no CO2 yet';
       return fv.ev_share_pct != null ? `−${fmt.n(100 - fv.ev_share_pct)} % greenhouse gases vs. a new ${vv?.reference_fuel === 'diesel' ? 'diesel' : 'petrol'} car` : null; }
     if (c === 'B3' || c === 'B4') { const bg = Results.build(c)?.big; return bg ? `${bg.value} ${c === 'B4' ? '· ' : ''}${String(bg.label).split(' than ')[0].split(' vs.')[0]}` : null; }
     if (c === 'B2') { const k = (r.ranking || []).filter((x) => x.cost_per_100km_chf != null).sort((a, b) => a.cost_per_100km_chf - b.cost_per_100km_chf)[0]; return k ? `Charging from CHF ${fmt.n(k.cost_per_100km_chf, 2)} per 100 km` : null; }
@@ -3809,7 +3839,7 @@ function answered(b, p) {
     case 7: return !!p.current_car.targa_id;
     case 8: return !p.current_car.targa_id || p.current_car.targa_id === 'skipped' || (!!p.current_car.first_registration && p.current_car.odometer_km != null);
     case 9: return !!p.target_ev?.size;
-    case 10: return p.trips.every((t) => t.seats_needed) && p.trips.every((t) => t.trailer) && (!needsTowbar(p) || p.second_car.towbar != null);
+    case 10: return p.trips.every((t) => t.trailer) && (!needsTowbar(p) || p.second_car.towbar != null);
     case 12: return !!p.used_listing.first_registration && p.used_listing.odometer_km != null;
     case 13: return !!p.budget;
     default: return false; // 4, 6, 11 are always asked
@@ -4170,13 +4200,14 @@ const BLOCKS = {
         chfField('ev-cash', 'Extra cash you can add (optional)', t.extra_cash_chf, (v) => { t.extra_cash_chf = v; refreshNav(); }, 300000)];
     },
     valid: (d) => !!d.target_ev.size && (d.target_ev.price_chf == null || V.int(d.target_ev.price_chf, 3000, 300000)) && (d.target_ev.extra_cash_chf == null || V.int(d.target_ev.extra_cash_chf, 0, 300000)) },
-  10: { title: 'How many people are in the car?', why: 'Seats and trailers decide the car size.',
+  // 7 Dec (Simone): no more "how many people" per trip: the type of car you pick (city car … minivan) already says how many seats
+  // you need. Every trip gets seats_needed 4 (the smallest class has 4 seats), so only the type and the trailer decide the size.
+  10: { title: 'Trailer or bike carrier?', why: 'A trailer or a caravan needs a towbar, and that decides the car size.',
     render: (d) => {
       ui.flow.gate = ui.flow.gate ?? (d.trips.some((t) => t.trailer && t.trailer !== 'none') ? 'yes' : d.trips.every((t) => t.trailer === 'none') && d.trips.length ? 'no' : null);
-      const parts = [h('p', { class: 'qsub' }, 'You included.'), h('div', { class: 'ppl' }, d.trips.map((t) => h('div', { class: 'pplrow' },
-        h('b', null, t.label || 'Trip'),
-        h('div', { class: 'pplkeys', role: 'group', 'aria-label': 'People on ' + (t.label || 'this trip') }, PEOPLE.map(([n, l]) => h('button', { type: 'button', 'aria-pressed': String(peopleOf(t) === n), onclick: () => { setPeople(t, n); if (d.trips_source && d.trips_source !== 'user') d.trips_source = 'user'; render(); } }, l))))))];
-      parts.push(h('div', { class: 'qpart' }, h('div', { class: 'qq' }, 'Trailer or bike carrier?'),
+      d.trips.forEach((t) => { if (!t.seats_needed) t.seats_needed = 4; });
+      const parts = [];
+      parts.push(h('div', { class: 'qpart' }, h('div', { class: 'qq' }, 'On any of your trips?'),
         h('div', { class: 'chips' }, chip('No', ui.flow.gate === 'no', () => { ui.flow.gate = 'no'; d.trips.forEach((t) => (t.trailer = 'none')); render(); }), chip('Yes', ui.flow.gate === 'yes', () => { ui.flow.gate = 'yes'; d.trips.forEach((t) => { if (!t.trailer) t.trailer = 'none'; }); render(); }))));
       if (ui.flow.gate === 'yes') {
         parts.push(h('div', { class: 'perTrip' }, d.trips.map((t) => h('div', { class: 'pr' }, h('div', { class: 'tl' }, h('b', null, t.label || 'Trip')),
@@ -4186,8 +4217,8 @@ const BLOCKS = {
       }
       return parts;
     },
-    valid: (d) => d.trips.length > 0 && d.trips.every((t) => t.seats_needed) && ui.flow.gate != null && (!needsTowbar(d) || d.second_car.towbar != null),
-    before: (d) => { if (ui.flow.gate === 'no') d.trips.forEach((t) => (t.trailer = 'none')); } },
+    valid: (d) => d.trips.length > 0 && ui.flow.gate != null && (!needsTowbar(d) || d.second_car.towbar != null),
+    before: (d) => { d.trips.forEach((t) => { if (!t.seats_needed) t.seats_needed = 4; }); if (ui.flow.gate === 'no') d.trips.forEach((t) => (t.trailer = 'none')); } },
   11: { title: 'Which battery do you want to check?', why: null,
     render: () => [h('div', { class: 'choice-list' },
       choice('A new electric car', 'Battery health and value over 8 years', ui.flow.entry === 'forecast', () => { ui.flow.entry = 'forecast'; render(); }, false, 'battery'),
@@ -5062,7 +5093,7 @@ function b3Blocks(M) {
   const running = [
     // 7 Dec (decision on the ChatGPT check): say which insurance cover each car has; the rule is the same for both cars
     ...ITEM_ROWS.filter(([k]) => (it(e, k) || 0) > 0 || (it(c, k) || 0) > 0).map(([k, l]) => [l, c ? n1(it(c, k)) : null, n1(it(e, k)),
-      k === 'insurance' ? { sub: 'same rule for both cars: full cover while a car is under 5 years old, then liability only' } : k === 'maintenance' && c && (ref?.age_years ?? 0) >= 5 ? { sub: 'your car: repairs grow with its age' } : undefined]),
+      undefined]),
     ['Running costs per year', c ? n1(M.refRun) : null, n1(M.evRun), { strong: true }],
   ];
   const dep = [
@@ -5162,8 +5193,9 @@ function renderB3(r) {
       h('p', null, `over ${yrs}, about ${perYear} a year ${M.saving >= 0 ? 'saved' : 'lost'} with the electric car. `,
         M.saving >= 0 ? `Switching is cheaper than keeping your ${refName}.` : `Keeping your ${refName} is cheaper.`),
       // 6 Dec (feedback: "pays off in year 2" was not explained): one sentence says what the year means
-      h('p', null, payback ? ['The ', pb, payback <= N ? ` comes in year ${payback}` : ` would be in year ${payback}`, `: from then on, switching costs you less in total, value loss included.`] : gapYears.length ? 'There is not enough data for the payoff.' : ['No ', pb, ` within ${horizon} years.`],
-        M.scen?.flips ? ` What the cars are worth after ${yrs} can turn the result around.` : ''));
+      h('p', null, payback ? ['The ', pb, payback <= N ? ` comes in year ${payback}` : ` would be in year ${payback}`, '.'] : gapYears.length ? 'There is not enough data for the payoff.' : ['No ', pb, ` within ${horizon} years.`],
+        M.scen?.flips ? ` What the cars are worth after ${yrs} can turn the result around.` : ''),
+      lifeNote(ref, M.saving, N, refName));
   } else if (ev) {
     statement = `Kept for ${yrs}, a ${evName(ev, true)} costs ${fmt.band(yr(ev).total_per_year)} a year, all costs included.`;
     big = { value: fmt.band(yr(ev).total_per_year).replace(/^about /, ''), per: `/ ${fmt.chf(evPY / 12)} a month`, label: 'a year, all costs' };
@@ -5191,7 +5223,7 @@ function renderB3(r) {
     h('span', null, `Your ${refName} is worth`), h('b', null, `about ${fmt.chf100(ref.value_today_chf)}`, icon('edit'))) : null;
   const glance = ev ? h('section', { class: 'factcard glance' }, h('h2', null, icon('wallet'), 'Your comparison'), pickRow, yearsSlider, fuelRow,
     !noRef && M.saving != null ? frow(`Difference over ${yrs}`, M.saving >= 0 ? `${fmt.chf10(M.saving)} less` : `−${fmt.chf10(-M.saving)}`, M.saving < 0 ? 'bad' : M.scen?.flips ? null : 'good') : null,
-    worth, gapNote(), gapYearNote, !noRef ? kmYearNote(ref?.energy_detail?.km_per_year, refName) : null) : null;
+    worth, gapNote(), gapYearNote) : null;
 
   // ---- full analysis ----
   const B = b3Blocks(M);
@@ -5199,15 +5231,12 @@ function renderB3(r) {
     h('span', { class: 'kh' }, unit), noRef ? null : h('span', { class: 'kh r' }, 'Keep your car'), h('span', { class: 'kh r' }, 'Switch'),
     rows.map(([l, k, s2, o = {}]) => [h('span', { class: 'kl' + (o.strong ? ' st' : '') + (o.hi ? ' hi' : '') }, l),
       noRef ? null : h('span', { class: 'kv' + (o.strong ? ' st' : '') + (o.hi ? ' hi' : '') }, k ?? '–'), h('span', { class: 'kv' + (o.strong ? ' st' : '') + (o.hi ? ' hi' : '') }, s2 ?? '–')]));
-  const shown = [noRef ? null : ref, ev].filter(Boolean); // 7 Dec: your car first, as in the bars and in Keep / Switch
+  const shown = [ev, noRef ? null : ref].filter(Boolean);
   const cell = (l, k) => { const v = yr(l).items?.[k]; return v == null ? '–' : fmt.n(v); };
   const table = h('div', { class: 'tscroll' }, h('div', { class: 'ctab b3tab', style: { gridTemplateColumns: `minmax(0, 1.25fr) repeat(${shown.length}, minmax(0, 1fr))` } },
     h('span', { class: 'ch' }, 'CHF per year'), shown.map((l) => h('span', { class: 'ch r' }, l === ref ? ['Your car', h('small', null, String(refName).split(' ').slice(0, 2).join(' '))] : [clsShort(l.class_id).split(', ')[0] + (l.purchase === 'used' ? ', used' : ''), h('small', null, 'electric')])),
     ITEMS.filter(([k]) => shown.some((l) => (yr(l).items?.[k] || 0) > 0)).map(([k, lab]) => [
-      h('span', { class: 'cl' }, k === 'vehicle' ? 'Depreciation' : k === 'interest' ? 'Interest' : k === 'maintenance' ? 'Maintenance' : lab,
-        // 7 Dec: the insurance rule and the repairs of an older car are said on the page too (before only in the PDF)
-        k === 'insurance' ? h('small', { style: { display: 'block', color: 'var(--muted)', fontSize: '12px', fontWeight: 400 } }, 'Same rule for both cars: full cover under 5 years, then liability only')
-          : k === 'maintenance' && !noRef && (ref?.age_years ?? 0) >= 5 ? h('small', { style: { display: 'block', color: 'var(--muted)', fontSize: '12px', fontWeight: 400 } }, 'Your car: repairs grow with its age (see below)') : null),
+      h('span', { class: 'cl' }, k === 'vehicle' ? 'Depreciation' : k === 'interest' ? 'Interest' : k === 'maintenance' ? 'Maintenance' : lab),
       shown.map((l) => h('span', { class: 'cv' }, cell(l, k)))]),
     (() => { const ids = [...new Set(shown.flatMap((l) => (l.bridging || []).map((b) => b.trip_id)))];
       return ids.map((id) => { const any = shown.flatMap((l) => l.bridging || []).find((b) => b.trip_id === id);
@@ -5251,7 +5280,7 @@ function renderB3(r) {
   const sections = [
     glance,
     ev ? rsec('What a year costs', null, costBars(M), table, chargeSeg) : null,
-    ev && B ? rsec(noRef ? `Over ${yrs}` : `Today and over ${yrs}`, null, oneTable(), scen, repScen) : null,
+    ev && B ? rsec(noRef ? `Over ${yrs}` : `Today and over ${yrs}`, null, oneTable(), scen) : null,
     ev && !noRef ? rsec('When does it pay off?', null, savingChart([ev], N, payback)) : null,
     later,
   ];
@@ -5569,16 +5598,12 @@ function renderB7(r) {
   // 6 Dec (evening): for an owner of a petrol or diesel car the keep-or-switch block comes first
   const keepSec = b2 ? h('section', { class: 'rsec' }, b2.type === '2a' ? h('h2', null, ...secTitle('Keep your car or switch now?')) : null,
       h('p', { class: 'lead2', style: { color: good ? 'var(--ink)' : 'var(--ink-2)' } }, b2.statement),
-      b2.type === '2a' ? kmYearNote(r.calculated_for?.annual_km, car0?.name) : null,
-      // 7 Dec (decision on the ChatGPT check): for a used electric car its production is counted like for a new one, and the page says so
-      b2.type === '2a' && store.profile.target_ev?.purchase === 'used' ? h('p', { class: 'muted small' }, 'For a used electric car we count its production the same way as for a new one: 1/16 of it for each year you drive it. It was built once, and its production is shared over its whole life.') : null,
       b2.type === '2a' ? (() => { const mx = Math.max(b2.keep_t_per_year || 0, b2.switch_t_per_year || 0, 0.01); const row = (l, val, c) => h('div', { class: 'b7row' }, h('div', { class: 'b7lab' }, h('span', null, l), h('b', null, `${fmt.n(val, 1)} t / year`)), h('div', { class: 'hbar', style: { width: Math.max(2, (val / mx) * 100) + '%', height: '18px' } }, h('span', { style: { width: '100%', background: c } })));
         return [row(`Keep your ${car?.name || 'current car'}`, b2.keep_t_per_year, 'var(--neutral-mark)'), row('Switch to an EV now', b2.switch_t_per_year, 'var(--s1)')]; })() : null,
       good ? h('div', { class: 'twobox' }, h('div', null, h('b', null, `${fmt.n(b2.saving_t_per_year, 1)} t`), h('span', null, 'CO2 saved every year')),
         cmp?.text ? h('div', null, h('b', null, '='), h('span', null, `${String(cmp.text).replace(/^≈\s*/, '')} every year`)) : null) : null) : null;
   const sections = [
-    b2?.type === '2a' ? keepSec : null,
-    h('section', { class: 'rsec' }, h('h2', null, b2?.type === '2a' ? 'If you buy a new car anyway' : 'Compare'),
+    h('section', { class: 'rsec' }, h('h2', null, 'Compare'),
       h('div', { class: 'ctrls' },
         h('div', { class: 'ctrl' }, h('span', { class: 'flabel' }, 'Type'), seg((r.controls?.sizes || ['S', 'M', 'L']).map((z) => [z, SZ[z]]), st.size, setSize, true)),
         (() => { const rs = (byClass[st.size] || []).filter((c) => median(c) != null);   // never a "– km" button
@@ -5594,7 +5619,7 @@ function renderB7(r) {
       bar(`New ${fuelW} ${lcT(SZ[v.size])}`, refT, b1.ref_stages_pct_of_ref, 100),
       bar(`New electric ${lcT(SZ[v.size])}`, evT, b1.ev_stages_pct_of_ref, b1.ev_share_pct),
       h('div', { class: 'legend roomy' }, STAGES.map(([k, c]) => h('span', null, h('i', { style: { background: c } }), r.stage_labels?.[k] || k)))),
-    b2?.type !== '2a' ? keepSec : null,
+    keepSec,
     r.info?.i1 || v.info1 ? fold(r.info?.i1?.title || 'Battery, raw materials, recycling',
       v.info1 ? `The battery (${fmt.n(v.info1.battery_gross_kwh, 0)} kWh) causes ${fmt.n(v.info1.battery_share_pct)} % of this car's emissions.` : 'Where the battery materials come from and what happens to them.',
       (r.info?.i1?.points || []).length ? h('ul', { class: 'clean small roomy' }, r.info.i1.points.slice(0, 3).map((p) => h('li', null, noEq(p)))) : null) : null,
@@ -5610,12 +5635,13 @@ function renderB7(r) {
     // 6 Dec (evening, point 42): with a petrol or diesel car the big number is YOUR decision (keep it or switch now, at your km);
     // "new electric vs new petrol/diesel" moves below as the case "if you buy a new car anyway". Before, the page opened with
     // "−53 %" and said a few lines lower that switching saves nothing: the contradiction Sascha found.
+    // 7 Dec (Simone: keep the look of the official site): same big "−X %" as before, but for YOUR decision (point 42):
+    // switching now instead of keeping your car, at your km. New-vs-new stays in "Compare" below.
     big: b2?.type === '2a'
-      ? (good ? { value: `${fmt.n(b2.saving_t_per_year, 1)} t`, per: 'CO2 a year', label: `saved if you switch now instead of keeping your ${car0?.name || 'current car'}`, tone: 'good' }
-        : { value: Math.abs(b2.saving_t_per_year || 0) < 0.1 ? 'About the same' : 'No saving yet', label: `for the climate, switching now compared with keeping your ${car0?.name || 'current car'} at ${fmt.n(Math.round((r.calculated_for?.annual_km || 0) / 100) * 100)} km a year`, tone: 'warn' })
-      : b1.ev_share_pct != null ? { value: `−${fmt.n(100 - b1.ev_share_pct)} %`, label: `greenhouse gases: a new electric ${lcT(SZ[v.size])} instead of a new ${fuelW} one, over the whole life${refT != null ? ` (${fmt.n(evT)} t instead of ${fmt.n(refT)} t)` : ''}`, tone: 'good' } : null,
-    statement: b2?.type === '2a' ? b2.statement : b1.headline,
-    detail: b2?.type === '2a' ? (b1.ev_share_pct != null ? `If you buy a new car anyway: a new electric ${lcT(SZ[v.size])} causes about ${fmt.n(100 - b1.ev_share_pct)} % less greenhouse gas than a new ${fuelW} one over its whole life.` : null) : (b2?.statement || null), sections,
+      ? (good && b2.keep_t_per_year > 0 ? { value: `−${fmt.n(Math.round((b2.saving_t_per_year / b2.keep_t_per_year) * 100))} %`, label: `greenhouse gases a year if you switch now instead of keeping your ${car0?.name || 'current car'} (${fmt.n(b2.switch_t_per_year, 1)} t instead of ${fmt.n(b2.keep_t_per_year, 1)} t)`, tone: 'good' }
+        : { value: Math.abs(b2.saving_t_per_year || 0) < 0.1 ? 'About the same' : 'No saving yet', label: `for the climate, switching now compared with keeping your ${car0?.name || 'current car'}`, tone: 'warn' })
+      : b1.ev_share_pct != null ? { value: `−${fmt.n(100 - b1.ev_share_pct)} %`, label: `greenhouse gases: a new electric ${lcT(SZ[v.size])} compared with a new ${fuelW} ${lcT(SZ[v.size])}, over the whole life${refT != null ? ` (${fmt.n(evT)} t instead of ${fmt.n(refT)} t)` : ''}`, tone: 'good' } : null,
+    statement: b2?.type === '2a' ? b2.statement : b1.headline, detail: b2?.type === '2a' ? b1.headline : (b2?.statement || null), sections,
     actions: [
       el !== 'renewable_product' ? { icon: 'plug', title: 'See the effect of renewable electricity', desc: 'Recalculates with a renewable electricity product for charging.', run: () => setField('electricity_product', 'renewable_product') } : null,
       { icon: 'link', title: 'Read the method (BFE/INFRAS 2025)', desc: 'The Swiss study behind keep-vs-switch.', href: 'https://pubdb.bfe.admin.ch/de/publication/download/12158' },

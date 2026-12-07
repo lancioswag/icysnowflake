@@ -45,21 +45,18 @@ export const SCEN = {
     const M = b3Model(res('B3')); const V = overallVerdict();
     const sum1 = await summaryText(); const costs1 = await show('B3');
     const kmBefore = res('B3')?.lines?.find((l) => l.kind === 'current_car')?.energy_detail?.km_per_year;
+    // 7 Dec: the km from the odometer are used in the background (no yellow box, no button, trips on screen unchanged)
     const hasBtn = [...document.querySelectorAll('main button')].find((x) => /Add .*km a year of everyday driving/.test(x.textContent));
-    const info = { flips: !!M.scen?.flips, saving: M.saving, kind: V.kind, title: V.title, why: V.why, kmBefore };
-    let kmAfter = null, sum2 = '', V2 = null;
-    if (hasBtn) { hasBtn.click(); for (let i = 0; i < 120 && !(store.results.B3); i++) await sleep(500); await sleep(1500);
-      kmAfter = res('B3')?.lines?.find((l) => l.kind === 'current_car')?.energy_detail?.km_per_year; V2 = overallVerdict(); sum2 = await summaryText(); }
-    Object.assign(info, { kmAfter, kind2: V2?.kind, title2: V2?.title, saving2: b3Model(res('B3')).saving });
-    return log('N1 Verdetto sul filo e km all’anno', [
+    const info = { flips: !!M.scen?.flips, saving: M.saving, kind: V.kind, title: V.title, why: V.why, kmBefore, trips: (store.profile.trips || []).map((t) => t.label) };
+    return log('N1 Verdetto sul filo, km dal contachilometri, fine vita', [
       ['n8n ok', b && !b.need?.length, b?.need],
       ['no broken sentence in Summary', !/Tell us what the two cars/.test(sum1) && !/One more figure and we can decide/.test(sum1) || !M.scen?.flips, sum1.slice(0, 400)],
       ['on the edge → "About the same cost"', !M.scen?.flips || V.title === 'About the same cost', V.title],
-      ['Costs shows the km a year', /We count about [\d’ ]+ km a year/.test(costs1)],
-      ['km gap detected (trips ≪ odometer)', !!hasBtn, kmBefore],
-      ['after adding: km a year ≥ 11’000', kmAfter >= 11000, kmAfter],
-      ['after adding: Summary has no broken sentence', !/Tell us what the two cars/.test(sum2), sum2.slice(0, 300)],
-      ['no NaN in Summary', noNaN(sum1) && noNaN(sum2)],
+      ['km from the odometer counted without a button (≥ 11’000 km a year)', kmBefore >= 11000, kmBefore],
+      ['no yellow km box and no extra button', !hasBtn && !/We count about [\d’ ]+ km a year/.test(costs1)],
+      ['trips on screen unchanged (2 trips, no odometer trip)', (store.profile.trips || []).length === 2 && !(store.profile.trips || []).some((t) => /odometer/i.test(t.label)), info.trips],
+      ['end of life: BMW 2015 with 150’000 km lasts about 4 more years', /would probably last only about [34] more years|will probably last only about [34] more years/.test(costs1), (costs1.match(/[^\n]*last only about[^\n]*/) || [])[0]],
+      ['no NaN in Summary or Costs', noNaN(sum1) && noNaN(costs1)],
     ], info);
   },
   // 2 – Climate: Summary line = Climate page, right fuel, no "0.0 t"; diesel and petrol at 3'000 / 8'000 / 15'000 km
@@ -87,7 +84,7 @@ export const SCEN = {
         checks.push([`${fuel} ${km} km: no "0.0 t"`, !/0\.0 t/.test(page) && !/0\.0 t/.test(sum)]);
         checks.push([`${fuel} ${km} km: page names the right fuel`, new RegExp(`new ${fuel}`).test(page), page.slice(0, 300)]);
         checks.push([`${fuel} ${km} km: Summary does not name the other fuel`, !new RegExp(fuel === 'diesel' ? 'petrol' : 'diesel').test(line), line]);
-        checks.push([`${fuel} ${km} km: Summary line matches the page`, ks.saving_t_per_year == null || (ks.saving_t_per_year >= 0.1 ? line.includes(fmt.n(ks.saving_t_per_year, 1)) : ks.saving_t_per_year > -0.1 ? /About the same/.test(line) : /no CO2 yet/.test(line)), { line, s: ks.saving_t_per_year }]);
+        checks.push([`${fuel} ${km} km: Summary line matches the page`, ks.saving_t_per_year == null || (ks.saving_t_per_year >= 0.1 ? (ks.keep_t_per_year > 0 && line.includes('−' + fmt.n(Math.round((ks.saving_t_per_year / ks.keep_t_per_year) * 100)) + ' %')) : ks.saving_t_per_year > -0.1 ? /About the same/.test(line) : /no CO2 yet/.test(line)), { line, s: ks.saving_t_per_year }]);
       }
       const s = rows.filter((x) => x.fuel === fuel).map((x) => x.saving);
       checks.push([`${fuel}: more km → more CO2 saved`, s.every((v, i) => i === 0 || v >= s[i - 1]), s]);

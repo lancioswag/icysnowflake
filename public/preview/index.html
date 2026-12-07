@@ -3480,7 +3480,7 @@ function overallVerdict() {
   const M = b3Model(b3), V = b3Verdict(M);
   const life = M.noRef ? null : lifeText(M.ref, M.saving ?? 0, M.N, M.refName || 'current car', true);
   const withLife = (v) => (life && v.why ? { ...v, why: `${v.why} ${life}` } : v);
-  const cost = M.saving != null && !M.noRef ? (M.saving >= 0 ? `Over ${yrsTxt(M.N)}, a ${evPhrase(M.ev)}, costs about ${fmt.chf10(M.saving)} less than keeping your ${M.refName}; you pay ${fmt.chf10(M.net)} upfront after selling it.` : `Over ${yrsTxt(M.N)}, keeping your ${M.refName} costs about ${fmt.chf10(-M.saving)} less than a ${evPhrase(M.ev)}: with the electric car you would lose money.`) : null;
+  const cost = M.saving != null && !M.noRef ? (M.saving >= 0 ? `Over ${yrsTxt(M.N)}, a ${evPhrase(M.ev)} costs about ${fmt.chf10(M.saving)} less than keeping your ${M.refName}; you pay ${fmt.chf10(M.net)} upfront after selling it.` : `Over ${yrsTxt(M.N)}, keeping your ${M.refName} costs about ${fmt.chf10(-M.saving)} less than a ${evPhrase(M.ev)}: with the electric car you would lose money.`) : null;
   if (cost) lines.unshift(cost);
   if (V.kind === 'nocompare') {
     const lab = String(store.carLabels?.[store.profile.current_car?.targa_id] || '');

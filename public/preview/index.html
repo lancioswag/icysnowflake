@@ -3398,7 +3398,7 @@ function topicMetric(c) {
       if (ks && ks.saving_t_per_year != null) return ks.saving_t_per_year >= 0.1 && ks.keep_t_per_year > 0 ? `−${fmt.n(Math.round((ks.saving_t_per_year / ks.keep_t_per_year) * 100))} % greenhouse gases vs. keeping your car` : ks.saving_t_per_year > -0.1 ? 'About the same as keeping your car' : 'Switching now saves no CO2 yet';
       return fv.ev_share_pct != null ? `−${fmt.n(100 - fv.ev_share_pct)} % greenhouse gases vs. a new ${vv?.reference_fuel === 'diesel' ? 'diesel' : 'petrol'} car` : null; }
     if (c === 'B3' || c === 'B4') { const bg = Results.build(c)?.big; return bg ? `${bg.value} ${c === 'B4' ? '· ' : ''}${String(bg.label).split(' than ')[0].split(' vs.')[0]}` : null; }
-    if (c === 'B2') { const k = (r.ranking || []).filter((x) => x.cost_per_100km_chf != null).sort((a, b) => a.cost_per_100km_chf - b.cost_per_100km_chf)[0]; return k ? `Charging from CHF ${fmt.n(k.cost_per_100km_chf, 2)} per 100 km` : null; }
+    if (c === 'B2') { const k = (b2WithOwnKwh(r).ranking || []).filter((x) => x.cost_per_100km_chf != null).sort((a, b) => a.cost_per_100km_chf - b.cost_per_100km_chf)[0]; return k ? `Charging from CHF ${fmt.n(k.cost_per_100km_chf, 2)} per 100 km` : null; }
   } catch { }
   return null;
 }
@@ -4699,6 +4699,8 @@ function b2Statement(r, rk) {
 }
 /* 6 Dec (edge test N16): Charging counted every car with 17 kWh per 100 km, Costs with the consumption of your electric car
    (e.g. 23). When Costs has run, Charging uses the same consumption, so cost per 100 km and cost per year agree. */
+/** The assumptions as the page shows them (Charging: with the consumption of your electric car once Costs has run). */
+function shownAssumptions(c) { const r = store.results[c]?.response?.result; return r ? (c === 'B2' ? b2WithOwnKwh(r) : r).assumptions : null; }
 function b2WithOwnKwh(r) {
   const base = Number(r?.cost_basis?.kwh_per_100km) || 17;
   const sel = (store.results.B3?.response?.result?.lines || []).find((l) => l.selected && l.energy_detail?.kwh_per_100km);
@@ -5735,7 +5737,7 @@ const Results = {
     const b = Results.build(code);
     const nxt = nextBarrier(code);
     const ai = Results.ai[code] || { status: 'idle' };
-    const assumptions = rec.response.result?.assumptions;
+    const assumptions = (code === 'B2' ? b2WithOwnKwh(rec.response.result) : rec.response.result)?.assumptions;
     // one template for every topic: question · key card · one block · full analysis · edit · next steps (Christian: early summary, deep dive on demand)
     const all = b.sections.filter(Boolean);
     let top, deep;
@@ -5812,12 +5814,12 @@ const Actions = {
   payload(codes) {
     return codes.map((c) => { const rec = store.results[c]; const hd = Results.headline(c); return {
       topic: c, title: BARRIERS[c].title, question: BARRIERS[c].question, statement: hd.statement, detail: hd.detail, calculated_at: rec?.at,
-      sources: (rec?.response?.result?.assumptions || []).map((a) => ({ label: a.label, value: a.value, unit: a.unit, source: a.source, url: safeUrl(a.url) })) }; });
+      sources: (shownAssumptions(c) || []).map((a) => ({ label: a.label, value: a.value, unit: a.unit, source: a.source, url: safeUrl(a.url) })) }; });
   },
   downloadReport(codes) {
     const date = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
     const p = store.profile;
-    const parts = codes.map((c) => { const rec = store.results[c]; if (!rec) return ''; const hd = Results.headline(c); const as = rec.response.result?.assumptions || [];
+    const parts = codes.map((c) => { const rec = store.results[c]; if (!rec) return ''; const hd = Results.headline(c); const as = shownAssumptions(c) || [];
       return `<section><p class="eb">${esc(BARRIERS[c].title)}</p><h2>${esc(BARRIERS[c].question)}</h2><p class="ks">${esc(hd.statement)}</p>${hd.detail ? `<p>${esc(hd.detail)}</p>` : ''}
       ${as.length ? `<table><thead><tr><th>Assumption</th><th>Value</th><th>Source</th></tr></thead><tbody>${as.map((a) => `<tr><td>${esc(a.label)}</td><td>${esc(a.value)}${a.unit ? ' ' + esc(a.unit) : ''}</td><td>${safeUrl(a.url) ? `<a href="${esc(safeUrl(a.url))}">${esc(a.source || 'Source')}</a>` : esc(a.source || '–')}</td></tr>`).join('')}</tbody></table>` : ''}
       <p class="m">Calculated ${esc(new Date(rec.at).toLocaleString('en-GB'))} · request ${esc(rec.request_id)} · contract ${esc(rec.response.contract_version)}</p></section>`; }).join('');
@@ -5882,7 +5884,7 @@ function assistantContext() {
   if (['result', 'edit'].includes(ui.view) && code && store.results[code]) {
     const rec = store.results[code];
     ctx.result = { facts: Results.facts(code), calculated_at: rec.at, contract_version: rec.response.contract_version,
-      sources: (rec.response.result?.assumptions || []).map((a, i) => ({ id: `S${i + 1}`, label: a.label, value: a.value, unit: a.unit, source: a.source, url: safeUrl(a.url) })) };
+      sources: (shownAssumptions(code) || []).map((a, i) => ({ id: `S${i + 1}`, label: a.label, value: a.value, unit: a.unit, source: a.source, url: safeUrl(a.url) })) };
   }
   return ctx;
 }

@@ -3992,7 +3992,10 @@ const V = {
   monthYear: (s, minY) => { const m = /^(\d{4})-(\d{2})$/.exec(s || ''); if (!m) return false; const y = +m[1], mo = +m[2]; const now = new Date(); if (mo < 1 || mo > 12 || y < minY) return false; return y < now.getFullYear() || (y === now.getFullYear() && mo <= now.getMonth() + 1); },
   car: (n) => /^[0-9A-Z]{6}$/.test(n || ''),
 };
-const placeName = (plz) => (window.BEV_POSTCODES && window.BEV_POSTCODES[plz]) || null;
+/* 13 Dec (check after the publish): 187 postcodes read "Wetzikon ZH (Wetzikon (ZH)) ZH"; shown as "Wetzikon ZH",
+   or "St-Sulpice (Saint-Sulpice) VD" when the municipality has another name. */
+const tidyPlace = (v) => { const m = /^(.+?) ([A-Z]{2}) \((.+?) \(\2\)\) \2$/.exec(v || ''); if (!m) return v; return m[1].toLowerCase() === m[3].toLowerCase() ? `${m[1]} ${m[2]}` : `${m[1]} (${m[3]}) ${m[2]}`; };
+const placeName = (plz) => tidyPlace((window.BEV_POSTCODES && window.BEV_POSTCODES[plz]) || null);
 /** "Vadianstrasse 10, 9000 St. Gallen" → { plz: '9000', address: 'Vadianstrasse 10, 9000 St. Gallen' }; "9000" → { plz: '9000', address: null } */
 function parsePlace(text) {
   const t = String(text || '').trim();

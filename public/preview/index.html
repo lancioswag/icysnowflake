@@ -2225,10 +2225,9 @@ html, body { overscroll-behavior-y: none; }
 .res { gap: 32px !important; }
 .res .rhero { min-height: 0 !important; display: flex; flex-direction: column; justify-content: flex-start; gap: 0 !important; padding-top: clamp(20px, calc((100svh - 600px) / 2), 110px); }
 .res .rhead { margin-top: 10px; }
-/* key cards: the colour all around */
-.keycard { border: 2px solid var(--accent) !important; padding: 18px !important; margin-left: 0 !important; margin-right: 0 !important; }
-.keycard.good, .keycard.v-ev { border-color: var(--good) !important; } .keycard.warn, .keycard.v-keep { border-color: var(--warn) !important; } .keycard.bad { border-color: var(--bad) !important; } .keycard.v-close { border-color: var(--ink-2) !important; }
-.keycard.verdict:not(.v-keep):not(.v-close) { border-color: var(--accent) !important; }
+/* key cards (13 Dec, Simone): white, no coloured border; a soft shadow and a fine line set them off the background */
+.keycard.keycard { background: #fff !important; border: 1px solid rgba(16, 41, 75, .08) !important; padding: 18px !important; margin-left: 0 !important; margin-right: 0 !important;
+  box-shadow: 0 1px 2px rgba(16, 41, 75, .06), 0 6px 16px rgba(16, 41, 75, .08), 0 18px 40px rgba(16, 41, 75, .08) !important; }
 /* Summary: "What would you like to check" like Save or share */
 .nextcheck .sharebtn { text-align: left; cursor: pointer; }
 .nextcheck .sharebtn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }

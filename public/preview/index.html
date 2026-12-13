@@ -2224,6 +2224,9 @@ html, body { overscroll-behavior-y: none; }
 /* topic pages: the question at the top, the key card centred in the rest of the first screen, the next part a bit closer */
 .res { gap: 32px !important; }
 .res .rhero { min-height: 0 !important; display: flex; flex-direction: column; justify-content: flex-start; gap: 0 !important; padding-top: clamp(20px, calc((100svh - 600px) / 2), 110px); }
+/* 13 Dec (Simone): the key card sits in the middle of the empty space between the title and the next section;
+   the next section stays where it was (the space above the card is split: half above, half below). */
+.res .rhero { padding-top: calc(clamp(20px, calc((100svh - 600px) / 2), 110px) / 2 - 3px); padding-bottom: calc(clamp(20px, calc((100svh - 600px) / 2), 110px) / 2 + 3px); }
 .res .rhead { margin-top: 10px; }
 /* key cards (13 Dec, Simone): white, no coloured border; a soft shadow and a fine line set them off the background */
 .keycard.keycard { background: #fff !important; border: 1px solid rgba(16, 41, 75, .08) !important; padding: 18px !important; margin-left: 0 !important; margin-right: 0 !important;

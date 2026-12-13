@@ -2219,6 +2219,46 @@ html, body { overscroll-behavior-y: none; }
 
 .res b, .res .ti-need b, .res .ctrow b, .res .rk-price b { font-size: 15px !important; }
 .res .ti-need span { font-size: 13px !important; }
+
+/* ===== 13 Dec 2026, round 2 (Simone) ===== */
+/* topic pages: the question at the top, the key card centred in the rest of the first screen, the next part a bit closer */
+.res { gap: 32px !important; }
+.res .rhero { min-height: 0 !important; display: flex; flex-direction: column; justify-content: flex-start; gap: 0 !important; padding-top: clamp(20px, calc((100svh - 600px) / 2), 110px); }
+.res .rhead { margin-top: 10px; }
+/* key cards: the colour all around */
+.keycard { border: 2px solid var(--accent) !important; padding: 18px !important; margin-left: 0 !important; margin-right: 0 !important; }
+.keycard.good, .keycard.v-ev { border-color: var(--good) !important; } .keycard.warn, .keycard.v-keep { border-color: var(--warn) !important; } .keycard.bad { border-color: var(--bad) !important; } .keycard.v-close { border-color: var(--ink-2) !important; }
+.keycard.verdict:not(.v-keep):not(.v-close) { border-color: var(--accent) !important; }
+/* Summary: "What would you like to check" like Save or share */
+.nextcheck .sharebtn { text-align: left; cursor: pointer; }
+.nextcheck .sharebtn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.nextcheck .sharebtn[aria-pressed="true"] svg { color: #fff; }
+.soon .pill { margin-right: 6px; vertical-align: 1px; }
+.summary3 .soon { margin-top: 12px; }
+/* Today / Over N years: bigger, more room */
+.tcards { grid-auto-columns: 94% !important; gap: 12px !important; }
+.tcard { padding: 16px 16px 12px !important; border-radius: 18px !important; }
+.tcard h3 { font-size: 13px !important; margin-bottom: 10px !important; }
+.tcard .tc-r { grid-template-columns: minmax(0, 1fr) 70px 76px !important; column-gap: 10px !important; padding: 13px 0 !important; align-items: baseline; }
+.tcards.one .tcard .tc-r { grid-template-columns: minmax(0, 1fr) 92px !important; }
+.tcard .tc-r.th span + span { text-align: right; }
+.res .tcard .tc-r .tl { font-size: 15px !important; }
+.res .tcard .tc-r .tv { font-size: 17px !important; font-weight: 700 !important; }
+.res .tcard .tc-r.th span { font-size: 13px !important; }
+.res .tcard .tc-r.st .tl { font-weight: 700 !important; color: var(--ink) !important; }
+.res .tcard .frbtn { font-size: 15px !important; padding-top: 14px; }
+/* Lifestyle: tiles side by side with short rows */
+.ltB .ltB-g { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(170px, 48%); gap: 12px; overflow-x: auto; padding: 2px 2px 10px; scroll-snap-type: x mandatory; }
+.ltB .ltB-g.one { grid-auto-columns: 100%; }
+.ltB .ltB-t { scroll-snap-align: start; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px 14px 14px; border: 1.5px solid var(--line-2); border-radius: 18px; background: var(--surface); }
+.ltB .ltB-t.mine { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 6%, var(--surface)); }
+.ltB .ltB-t .carpic { width: 88px; height: 38px; display: block; margin-bottom: 4px; } .ltB .ltB-t .carpic svg { width: 100%; height: 100%; }
+.ltB .lt-name { text-align: center; margin-bottom: 6px; }
+.ltB .lt-rows { width: 100%; display: flex; flex-direction: column; }
+.ltB .lt-r { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0; padding: 8px 0; border-top: 1px solid var(--line); }
+.res .ltB .lt-r span { font-size: 13px !important; color: var(--ink-2); font-weight: 400 !important; }
+.res .ltB .lt-r b { font-size: 15px !important; white-space: nowrap; } .ltB .lt-r b.warn { color: var(--warn); }
+.ltB .ltB-t .pill, .ltB .ltB-t .btn { margin-top: 10px; }
 </style>
 <script>/* accent theme before first paint: ?theme=zurich|mbp|duo|pine|ink|petrol|blue */
 (function () { try { var q = new URLSearchParams(location.search).get('theme'); if (q) localStorage.setItem('bevnav.theme86', q); var t = localStorage.getItem('bevnav.theme86'); if (t && t !== 'blue') document.documentElement.setAttribute('data-accent', t); } catch (e) { } })();</script>
@@ -3601,13 +3641,15 @@ function verdictCard(v) {
 function nextCheck(todo = []) {
   const pick = ui.nextCheck || null;
   const OPTS = [['costs', 'Check my costs with my own figures', () => { ui.deep = { B3: true }; showResult('B3'); }],
-    ['trip', 'Plan a typical long trip', () => startBarrier('B1')],
+    ['trip', 'Plan a typical long trip', null],   // 13 Dec (Simone): placeholder, the trip planner comes later (point 140)
     ['drive', 'Take a test drive and try charging', null],
     ['later', 'Decide later', null]];
-  return h('section', { class: 'rsec nextcheck' }, h('h2', null, 'What would you like to check or try before deciding?'),
+  // 13 Dec (Simone): same style as Save or share – no outer card, the small tiles stay
+  return h('section', { class: 'sumshare nextcheck' }, h('h2', null, 'What would you like to check or try before deciding?'),
     // 30 Nov (Simone): the topics not checked yet are here too, first, in the same card
-    h('div', { class: 'checktiles' }, todo.map((c) => h('button', { class: 'checktile', type: 'button', onclick: () => startBarrier(c) }, icon(TOPIC_ICON[c] || 'arrow'), h('span', null, 'Check ' + BARRIERS[c].title.replace(/^./, (m) => m.toLowerCase())))),
-      OPTS.filter(([k]) => !(k === 'costs' && todo.includes('B3'))).map(([k, l, go]) => h('button', { class: 'checktile', type: 'button', 'aria-pressed': String(pick === k), onclick: () => { ui.nextCheck = k; if (go) go(); else render(); } }, icon({ costs: 'wallet', trip: 'route', drive: 'car', later: 'clock' }[k] || 'arrow'), h('span', null, l)))),
+    h('div', { class: 'sharegrid' }, todo.map((c) => h('button', { class: 'sharebtn', type: 'button', onclick: () => startBarrier(c) }, icon(TOPIC_ICON[c] || 'arrow'), h('span', null, 'Check ' + BARRIERS[c].title.replace(/^./, (m) => m.toLowerCase())))),
+      OPTS.filter(([k]) => !(k === 'costs' && todo.includes('B3'))).map(([k, l, go]) => h('button', { class: 'sharebtn', type: 'button', 'aria-pressed': String(pick === k), onclick: () => { ui.nextCheck = k; if (go) go(); else render(); } }, icon({ costs: 'wallet', trip: 'route', drive: 'car', later: 'clock' }[k] || 'arrow'), h('span', null, l)))),
+    pick === 'trip' ? h('p', { class: 'small soon' }, h('span', { class: 'pill plain' }, 'Coming soon'), ' Plan a trip from your home to your destination: where to charge, how long it takes, where to stop and eat.') : null,
     pick === 'drive' ? h('p', { class: 'small' }, 'Most dealers lend a car for a day. Drive your usual route and charge once at a public charger near you (see Charging).') : null,
     pick === 'later' ? h('p', { class: 'small' }, 'That is a fine outcome. Your answers stay saved in this browser; come back when your car needs replacing or prices change.') : null);
 }
@@ -4254,8 +4296,8 @@ const BLOCKS = {
     valid: () => (ui.flow.interest || ['everyday']).length > 0,
     after: () => { store.session.charging_interest = ['everyday', 'trips_ch', 'abroad'].filter((k) => (ui.flow.interest || ['everyday']).includes(k)); } },
   7: { title: 'Which car do you drive?', fit: true, why: 'We compare the electric options with the car you have.',
-    render: (d) => [...vehicleInput('current_car', true),
-      carAgeAsked() && d.current_car.targa_id !== 'skipped' ? h('div', { class: 'qpart carage' }, ...[].concat(BLOCKS[8].render(d))) : null],
+    render: (d) => { const vi = vehicleInput('current_car', true); const none = vi.pop();   // 13 Dec (Simone): "I don't have a car" goes last
+      return [...vi, carAgeAsked() && d.current_car.targa_id !== 'skipped' ? h('div', { class: 'qpart carage' }, ...[].concat(BLOCKS[8].render(d))) : null, none]; },
     valid: (d) => d.current_car.targa_id === 'skipped' || (numOk(d.current_car.targa_id) && (!carAgeAsked() || BLOCKS[8].valid(d))),
     why_not: (d) => (!(d.current_car.targa_id === 'skipped' || numOk(d.current_car.targa_id))
       ? (ui.flow?.veh?.current_car?.base && !ui.flow.veh.current_car.model ? 'Please choose the fuel.' : 'Choose brand and model, or tap "I don\'t have a car".')
@@ -5499,22 +5541,19 @@ function renderB4(r) {
   const tgtSz = ['S', 'M', 'U', 'L'].includes(store.profile.target_ev?.size) ? store.profile.target_ev.size : null;
   const ids = opts.map((o) => o.class_id), pc = store.profile.selected_class_id;
   const mineId = pc && ids.includes(pc) && (!tgtSz || SIZE_OF(pc) === tgtSz) ? pc : sel && (!tgtSz || SIZE_OF(sel.class_id) === tgtSz) ? sel.class_id : ids.find((id) => SIZE_OF(id) === tgtSz) || null;
-  const pick = sel ? h('section', { class: 'factcard' }, h('h2', null, icon('car'), mineId === sel.class_id ? 'Your choice' : 'Suggested for your trips'),
-    frow('Class', clsName(sel)),
-    frow('Seats', String(sel.seats ?? '–')),
-    usedWanted ? frow('Used price (4-year-old)', `from about ${fmt.chf100(minPrice(sel))}` + (overBudget(sel) ? ' ⚠' : ''), overBudget(sel) ? 'warn' : null)
-      : frow('New price', fmt.band(sel.price_band_chf) + (overBudget(sel) ? ' ⚠' : ''), overBudget(sel) ? 'warn' : null),
-    budgetLine(sel)) : null;
-  // 1 Dec (Simone): the other types you picked, each with its smallest class for your trips
+  // 13 Dec (Simone, A/B 06): your choice and the other types you picked as tiles side by side, one style; inside each tile short rows
   const others = sel ? opts.filter((o) => SIZE_OF(o.class_id) !== SIZE_OF(sel.class_id) && (store.evSizes || []).concat(store.profile.target_ev?.size || []).includes(SIZE_OF(o.class_id)))
     .filter((o, i, a) => a.findIndex((x) => SIZE_OF(x.class_id) === SIZE_OF(o.class_id)) === i) : [];
-  const otherCards = others.length ? h('section', { class: 'rsec' }, h('h2', null, 'The other types you picked'),
-    h('div', { class: 'otypes' }, others.map((o) => h('div', { class: 'otype' },
-      h('div', { class: 'ohead' }, h('span', { class: 'carpic sz-' + SIZE_OF(o.class_id) }, carSvg(o.class_id)), h('b', null, SIZE_NAME[SIZE_OF(o.class_id)])),
-      frow('Range', `${fmt.n(o.min_wltp_km)}+ km`),
-      frow('Driving days', days(o)),
-      usedWanted ? frow('Used price', `from about ${fmt.chf100(minPrice(o))}`, overBudget(o) ? 'warn' : null) : frow('New price', fmt.band(o.price_band_chf), overBudget(o) ? 'warn' : null),
-      o.class_id === mineId ? null : h('button', { class: 'btn small ghost', type: 'button', onclick: () => chooseClass(o.class_id) }, 'Make this my choice'))))) : null;
+  const typeList = sel ? [sel, ...others] : [];
+  const priceTxt = (o) => (usedWanted ? `from ${fmt.chf100(minPrice(o))}` : fmt.band(o.price_band_chf));
+  const trow = (l, v, cls) => h('div', { class: 'lt-r' }, h('b', { class: cls || null }, v), h('span', null, l));
+  const pick = sel ? h('section', { class: 'rsec ltB' }, h('h2', null, icon('car'), others.length ? 'Your choice and the other types' : (mineId === sel.class_id ? 'Your choice' : 'Suggested for your trips')),
+    h('div', { class: 'ltB-g' + (others.length ? '' : ' one') }, typeList.map((o) => h('div', { class: 'ltB-t' + (o === sel ? ' mine' : '') },
+      h('span', { class: 'carpic sz-' + SIZE_OF(o.class_id) }, carSvg(o.class_id)), h('b', { class: 'lt-name' }, SIZE_NAME[SIZE_OF(o.class_id)]),
+      h('div', { class: 'lt-rows' }, trow('range', `${fmt.n(o.min_wltp_km)}+ km`), trow('driving days', days(o)), trow(usedWanted ? 'used (4-year-old)' : 'new price', priceTxt(o), overBudget(o) ? 'warn' : null)),
+      o === sel ? h('span', { class: 'pill good' }, mineId === sel.class_id ? 'Your choice' : 'Suggested') : h('button', { class: 'btn small', type: 'button', onclick: () => chooseClass(o.class_id) }, 'Choose')))),
+    budgetLine(sel)) : null;
+  const otherCards = null;
   // 25 Nov (Christian): say which limit applies and, if nothing of your type fits it, why and what would
   function budgetLine(o) {
     const B = budget(); if (B.max == null) return null;
@@ -5751,6 +5790,9 @@ function renderB7(r) {
       bar(`New electric ${lcT(SZ[v.size])}`, evT, b1.ev_stages_pct_of_ref, b1.ev_share_pct),
       h('div', { class: 'legend roomy' }, STAGES.map(([k, c]) => h('span', null, h('i', { style: { background: c } }), r.stage_labels?.[k] || k)))),
     keepSec,
+    // 13 Dec (Simone): placeholder, comes later (point 133)
+    h('section', { class: 'rsec soonsec' }, h('h2', null, ...secTitle('Holiday by plane or by car?')),
+      h('p', { class: 'small soon' }, h('span', { class: 'pill plain' }, 'Coming soon'), ' Electric car plus a flight and a rental car, or your car and the ferry: which one causes less CO2 for your holiday.')),
     r.info?.i1 || v.info1 ? fold(r.info?.i1?.title || 'Battery, raw materials, recycling',
       v.info1 ? `The battery (${fmt.n(v.info1.battery_gross_kwh, 0)} kWh) causes ${fmt.n(v.info1.battery_share_pct)} % of this car's emissions.` : 'Where the battery materials come from and what happens to them.',
       (r.info?.i1?.points || []).length ? h('ul', { class: 'clean small roomy' }, r.info.i1.points.slice(0, 3).map((p) => h('li', null, noEq(p)))) : null) : null,
@@ -5905,17 +5947,18 @@ const Results = {
     if (det) det.addEventListener('toggle', () => { (ui.deep = ui.deep || {})[code] = det.open; });
     const steps = b.actions.filter((a) => a && !a.to && (a.href || a.icon === 'mail'));
     // 13 Dec (Simone): the question and the key card fill the first screen, centred; the rest comes when you scroll
-    return h('div', { class: 'col wide res' }, h('div', { class: 'rhero' },
+    return h('div', { class: 'col wide res' },
       h('div', { class: 'rhead' },
-        h('h1', { 'data-fit': '1' }, BARRIERS[code].question),   // 30 Nov (Simone): one line
+        h('h1', { 'data-fit': '1' }, BARRIERS[code].question),   // 30 Nov (Simone): one line; 13 Dec: stays at the top
         null),
+      h('div', { class: 'rhero' },
       h('section', { class: 'keycard' + (b.big?.tone ? ' ' + b.big.tone : ''), 'aria-live': 'polite' },
         b.keyNode || (b.big ? h('div', { class: 'bigfig' + (b.big.tone ? ' ' + b.big.tone : '') }, h('div', { class: 'bigline' }, h('b', null, b.big.value), b.big.per ? h('em', null, b.big.per) : null), b.big.sub ? h('small', null, b.big.sub) : null, h('span', null, b.big.labelNode || b.big.label)) : null),
         b.big || b.keyNode ? null : h('p', { class: 'keystat', id: 'keystat' }, highlight(b.statement)),
         b.detail && !b.keyNode && !b.hideDetail ? h('p', { class: 'keydetail' }, normNum(String(b.detail))) : null,
         b.info ? h('p', { class: 'kinfo' }, icon('info'), h('span', null, b.info)) : null,
         CONFIG.aiSummary ? h('div', { class: 'aislot', id: 'aislot' }, aiSlot(ai)) : null),
-      top.length ? h('span', { class: 'scrollcue', 'aria-hidden': 'true' }, icon('chev')) : null),
+      null),   // 13 Dec (Simone): no arrow, it was not clickable
       ...top,
       det,
       steps.length ? h('section', { class: 'nextband' }, h('h2', null, 'Next steps'),

@@ -2224,6 +2224,9 @@ html, body { overscroll-behavior-y: none; }
 /* topic pages: the question at the top, the key card centred in the rest of the first screen, the next part a bit closer */
 .res { gap: 32px !important; }
 .res .rhero { min-height: 0 !important; display: flex; flex-direction: column; justify-content: flex-start; gap: 0 !important; padding-top: clamp(20px, calc((100svh - 600px) / 2), 110px); }
+/* 13 Dec (Simone): the key card sits in the middle of the empty space between the title and the next section;
+   the next section stays where it was (the space above the card is split: half above, half below). */
+.res .rhero { padding-top: calc(clamp(20px, calc((100svh - 600px) / 2), 110px) / 2 - 3px); padding-bottom: calc(clamp(20px, calc((100svh - 600px) / 2), 110px) / 2 + 3px); }
 .res .rhead { margin-top: 10px; }
 /* key cards (13 Dec, Simone): white, no coloured border; a soft shadow and a fine line set them off the background */
 .keycard.keycard { background: #fff !important; border: 1px solid rgba(16, 41, 75, .08) !important; padding: 18px !important; margin-left: 0 !important; margin-right: 0 !important;
@@ -2370,6 +2373,7 @@ function icon(name) {
 const clone = (x) => (x == null ? x : JSON.parse(JSON.stringify(x)));
 /* Numbers: dot as thousands separator, ranges "30.000 – 45.000" (Simone 18.11). */
 const grp = (x, d = 0) => { const [i, f] = Math.abs(Number(x)).toFixed(d).split('.'); return (Number(x) < 0 && Number(x).toFixed(d) != 0 ? '-' : '') + i.replace(/\B(?=(\d{3})+(?!\d))/g, '’') + (f ? '.' + f : ''); };
+const APP_VERSION = 'release-2026-12-13';   // 13 Dec (point 150): sent with the feedback, so each answer shows which version people used
 const fmt = {
   n: (x, d = 0) => (x == null || isNaN(x) ? '–' : grp(x, d)),
   chf: (x) => (x == null || isNaN(x) ? '–' : 'CHF ' + grp(Math.round(x))),
@@ -2920,6 +2924,18 @@ function renderBubble() {
   if (['home', 'topics'].includes(ui.view)) return null;
   return h('button', { class: 'bubble' + (['question', 'edit'].includes(ui.view) ? ' up' : ''), type: 'button', 'aria-label': 'Open assistant', onclick: () => Assistant.open() }, icon('chat'));
 }
+/* 13 Dec (check after the publish, point 150): on short questions the Next button is not at the bottom of the screen and the
+   bubble covered its right end. If they overlap, the bubble moves just above the buttons. */
+function placeBubble() {
+  const b = document.querySelector('.bubble'); if (!b) return;
+  b.style.removeProperty('bottom');
+  const n = b.classList.contains('up') ? document.querySelector('.qnav') : null; if (!n) return;
+  const br = b.getBoundingClientRect(), nr = n.getBoundingClientRect();
+  if (br.bottom > nr.top && br.top < nr.bottom && br.right > nr.left && br.left < nr.right) b.style.setProperty('bottom', Math.round(innerHeight - nr.top + 12) + 'px', 'important');
+}
+let bubbleQ = false;
+const bubbleSoon = () => { if (bubbleQ) return; bubbleQ = true; requestAnimationFrame(() => { bubbleQ = false; placeBubble(); }); };
+try { new MutationObserver(bubbleSoon).observe(document.body, { childList: true, subtree: true }); addEventListener('scroll', bubbleSoon, { passive: true }); addEventListener('resize', bubbleSoon); } catch { /* old browser: bubble stays where the CSS puts it */ }
 /** 24 Nov (Christian C02, Simone): the chatbot comparison as a small pop-up from the footer; the page behind is blurred. */
 /** 30 Nov (Simone): one sheet for "Better than ChatGPT?" and "See our data sources". On a phone it slides up from the bottom
     (no background blur: heavy on phones); on a wide screen it is a card in the middle. Close with x, Esc or a tap outside. */
@@ -3573,7 +3589,7 @@ function askFeedback(force) {
     h('div', { class: 'fbkeys', role: 'group' }, [['yes', 'Yes'], ['not_really', 'Not really']].map(([v, l]) => h('button', { type: 'button', 'aria-pressed': String(st.helpful === v), onclick: () => { st.helpful = v; draw(); d.querySelector('textarea')?.focus(); } }, l))),
     st.helpful ? h('textarea', { class: 'input', rows: 3, placeholder: st.helpful === 'yes' ? 'What helped most? (optional)' : 'What was missing? (optional)', 'aria-label': 'Your feedback', oninput: (e) => { st.text = e.target.value; } }, st.text) : null,
     st.helpful ? h('button', { class: 'btn primary block', type: 'button', onclick: async (e) => { e.currentTarget.disabled = true; e.currentTarget.textContent = 'Sending…';
-      try { await postJSON('feedback', { kind: 'app', helpful: st.helpful, comment: st.text.slice(0, 2000), version: 'V8.14', topics: Summary.codes().join(','), theme: '' }); try { localStorage.setItem('bevnav.feedback', '1'); } catch { } d.replaceChildren(h('p', { class: 'fbthanks' }, icon('check'), 'Thank you!')); setTimeout(() => d.close(), 1400); }
+      try { await postJSON('feedback', { kind: 'app', helpful: st.helpful, comment: st.text.slice(0, 2000), version: APP_VERSION, topics: Summary.codes().join(','), theme: '' }); try { localStorage.setItem('bevnav.feedback', '1'); } catch { } d.replaceChildren(h('p', { class: 'fbthanks' }, icon('check'), 'Thank you!')); setTimeout(() => d.close(), 1400); }
       catch { toast('Could not send, please try again'); draw(); } } }, 'Send') : null);
   draw(); d.addEventListener('close', () => d.remove()); d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
   document.body.append(d); d.showModal();
@@ -3979,7 +3995,10 @@ const V = {
   monthYear: (s, minY) => { const m = /^(\d{4})-(\d{2})$/.exec(s || ''); if (!m) return false; const y = +m[1], mo = +m[2]; const now = new Date(); if (mo < 1 || mo > 12 || y < minY) return false; return y < now.getFullYear() || (y === now.getFullYear() && mo <= now.getMonth() + 1); },
   car: (n) => /^[0-9A-Z]{6}$/.test(n || ''),
 };
-const placeName = (plz) => (window.BEV_POSTCODES && window.BEV_POSTCODES[plz]) || null;
+/* 13 Dec (check after the publish): 187 postcodes read "Wetzikon ZH (Wetzikon (ZH)) ZH"; shown as "Wetzikon ZH",
+   or "St-Sulpice (Saint-Sulpice) VD" when the municipality has another name. */
+const tidyPlace = (v) => { const m = /^(.+?) ([A-Z]{2}) \((.+?) \(\2\)\) \2$/.exec(v || ''); if (!m) return v; return m[1].toLowerCase() === m[3].toLowerCase() ? `${m[1]} ${m[2]}` : `${m[1]} (${m[3]}) ${m[2]}`; };
+const placeName = (plz) => tidyPlace((window.BEV_POSTCODES && window.BEV_POSTCODES[plz]) || null);
 /** "Vadianstrasse 10, 9000 St. Gallen" → { plz: '9000', address: 'Vadianstrasse 10, 9000 St. Gallen' }; "9000" → { plz: '9000', address: null } */
 function parsePlace(text) {
   const t = String(text || '').trim();
@@ -4157,7 +4176,7 @@ function vehicleInput(which, allowNone) {
   const bases = [...new Set(rows.map((x) => split(x[1])[0]))];
   if (st.model && !st.base) st.base = split(st.model)[0];
   const fuels = st.base ? rows.filter((x) => split(x[1])[0] === st.base).map((x) => split(x[1])[1]) : [];
-  const FUEL = { petrol: 'Petrol', diesel: 'Diesel', electric: 'Electric', 'petrol hybrid': 'Petrol hybrid', 'diesel hybrid': 'Diesel hybrid', 'petrol plug-in': 'Petrol plug-in hybrid', 'diesel plug-in': 'Diesel plug-in hybrid', 'natural gas': 'Natural gas', LPG: 'LPG', hydrogen: 'Hydrogen', other: 'Other' };
+  const FUEL = { petrol: 'Petrol', diesel: 'Diesel', electric: 'Electric', 'petrol hybrid': 'Petrol hybrid', 'diesel hybrid': 'Diesel hybrid', 'petrol plug-in': 'Petrol plug-in hybrid', 'diesel plug-in': 'Diesel plug-in hybrid', 'natural gas': 'Natural gas', LPG: 'LPG', hydrogen: 'Hydrogen', 'flex fuel': 'Flex fuel', other: 'Other' };
   const setBase = (b) => { st.base = b || ''; st.ver = ''; const f = st.base ? rows.filter((x) => split(x[1])[0] === st.base) : []; st.model = f.length === 1 ? f[0][1] : ''; };
   const set = () => {
     if (numOk(st.num)) car.targa_id = st.num;
@@ -4690,9 +4709,9 @@ function renderB1(r) {
       h('button', { class: 'addtrip', type: 'button', onclick: () => Questions.openEdit('B1', 'add') }, '+ Add a trip'),
       rare ? h('p', { class: 'note' }, `Trips above ${fmt.n(r90)} km are rare: charge on the way, or take another car or the train.`) : null),
   ];
-  if (r.country_hints?.length) sections.push(rsec('Charging abroad', null, h('ul', { class: 'clean' }, r.country_hints.map((c) => h('li', null, h('b', null, `${c.country} (${c.label}): `), c.text)))));
+  if (r.country_hints?.length) sections.push(rsec('Charging abroad', null, h('ul', { class: 'clean' }, r.country_hints.map((c) => h('li', null, h('b', null, `${c.country} (${c.label}): `), String(c.text || '').replace(/(\d),(?=\d{3}\b)/g, '$1’'))))));
   return {
-    big: r100 != null ? { value: `${fmt.n(rare ? r90 : r100)} km`, label: rare ? 'real range is enough for 9 of your 10 driving days' : 'real range is enough for all your trips', sub: rare ? `Your longest trip needs ${fmt.n(r100)} km: charge once on the way.` : null,
+    big: r100 != null ? { value: `${fmt.n(rare ? r90 : r100)} km`, label: rare ? 'real range is enough for 9 of your 10 driving days' : 'real range is enough for all your trips', sub: rare ? longTripNote(trips, r100) : null,
       labelNode: [h('button', { class: 'termlink', type: 'button', onclick: () => infoPop('Real range', 'What an electric car really does in everyday driving: motorway, heating or air conditioning, cold days. It is lower than the range in the brochure (WLTP).') }, 'Real range'), rare ? ' is enough for 9 of your 10 driving days' : ' is enough for all your trips'] } : null,
     statement: r100 == null ? r.key_statement : rare ? `A real range of ${fmt.n(r90)} km covers 9 out of 10 of your driving days, ${fmt.n(r100)} km covers all of them.` : `A real range of ${fmt.n(r100)} km covers all your trips.`,
     info: null, sections,
@@ -4713,6 +4732,12 @@ function rankStatus(r) {
   if (r.option === 'work') return r.node === 'W0' ? ['good', 'Available'] : ['warn', 'Ask your employer'];
   const far = r.option === 'public_ac' ? '500 m' : '5 km';
   return r.available_now === true ? ['good', `Within ${far}`] : r.available_now === false ? ['warn', `None within ${far}`] : ['plain', 'No data'];
+}
+/** 13 Dec (check after the publish, point 146): the key card said "charge once" also when the longest trip has 2 stops. */
+function longTripNote(trips, r100) {
+  const t = (trips || []).filter((x) => x.range_need_km != null).sort((a, b) => b.range_need_km - a.range_need_km)[0];
+  const n = t?.charging_stops || 0;
+  return `Your longest trip needs ${fmt.n(r100)} km` + (n ? `: charge ${n === 1 ? 'once' : n + ' times'} on the way.` : t?.charge_at_dest ? ': charge when you get there.' : '.');
 }
 function cheapest(site, dc) {
   const key = !dc ? 'ac_min_chf_kwh' : (site.max_power_kw >= 100 ? 'dc_100plus_min_chf_kwh' : 'dc_23_99_min_chf_kwh');
@@ -4849,7 +4874,9 @@ function b2WithOwnKwh(r) {
   const own = Number(sel?.energy_detail?.kwh_per_100km) || null;
   if (!own || Math.abs(own - base) < 0.05) return r;
   const f = own / base;
-  return { ...r, cost_basis: { ...(r.cost_basis || {}), kwh_per_100km: Math.round(own * 10) / 10, own: true },
+  // 13 Dec (check after the publish, point 145): home and work tiles and the PDF used 17 kWh too; same factor everywhere
+  const scaleRun = (b) => (b?.costs?.running?.chf_per_100km != null ? { ...b, costs: { ...b.costs, running: { ...b.costs.running, chf_per_100km: Math.round(b.costs.running.chf_per_100km * f * 100) / 100, kwh_per_100km: Math.round(own * 10) / 10 } } } : b);
+  return { ...r, home: scaleRun(r.home), work: scaleRun(r.work), cost_basis: { ...(r.cost_basis || {}), kwh_per_100km: Math.round(own * 10) / 10, own: true },
     ranking: (r.ranking || []).map((x) => (x.cost_per_100km_chf != null ? { ...x, cost_per_100km_chf: Math.round(x.cost_per_100km_chf * f * 100) / 100 } : x)),
     assumptions: (r.assumptions || []).map((a) => (/consumption/i.test(`${a.key || ''} ${a.label || ''}`) ? { ...a, label: 'Consumption of your electric car (as in Costs)', value: Math.round(own * 10) / 10, source: 'class of your electric car, adjusted for your speed and winter heating' } : a)) };
 }
@@ -4969,7 +4996,13 @@ function tripSection(title, trips, infoB) {
 /** Source next to a cost per 100 km: ElCom for home, the operator's price list for public charging. */
 function rankSrc(x, r) {
   if (x.option === 'home') { const run = r.home?.costs?.running; return h('small', { class: 'rsrc' }, h('a', { class: 'srcpill src', href: 'https://www.strompreis.elcom.admin.ch', target: '_blank', rel: 'noopener noreferrer' }, 'Source', icon('link')), ` ElCom ${run?.as_of || ''}, ${fmt.n(run?.rp_per_kwh, 1)} Rp/kWh`); }
-  if (x.option === 'public_ac') { const site = groupSites(r.public?.home?.ac?.nearest, 'ac').map((st) => [st, cheapest(st, false)]).find(([, p]) => p);
+  if (x.option === 'public_ac') { const sites = groupSites(r.public?.home?.ac?.nearest, 'ac'), kwh = Number(r.cost_basis?.kwh_per_100km) || 17;
+    // 13 Dec (point 147): show the plan whose price gives the number (without a subscription), not the cheapest plan with one
+    const used = x.cost_per_100km_chf != null ? x.cost_per_100km_chf / kwh : null;
+    let site = null;
+    if (used != null) for (const st of sites) { const t = (st.tariff_options || []).find((o) => o.ac_min_chf_kwh != null && Math.abs(o.ac_min_chf_kwh - used) < 0.01); if (t) { site = [st, { v: t.ac_min_chf_kwh, plan: t.plan_name, url: t.source_url }]; break; } }
+    if (!site && used == null) site = sites.map((st) => [st, cheapest(st, false)]).find(([, p]) => p);
+    if (!site && used != null) return h('small', { class: 'rsrc' }, h('span', { class: 'srcpill ours' }, 'Our assumption'), ` price without a subscription, CHF ${used.toFixed(2)}/kWh`);
     return site ? h('small', { class: 'rsrc' }, h('a', { class: 'srcpill src', href: safeUrl(site[1].url) || undefined, target: '_blank', rel: 'noopener noreferrer' }, 'Source', icon('link')), ` ${site[1].plan}, CHF ${site[1].v.toFixed(2)}/kWh`) : h('small', { class: 'rsrc' }, h('span', { class: 'srcpill ours' }, 'Our assumption')); }
   if (x.option === 'public_dc' && x.price_chf_kwh != null) return h('small', { class: 'rsrc' }, safeUrl(x.price_url) ? h('a', { class: 'srcpill src', href: safeUrl(x.price_url), target: '_blank', rel: 'noopener noreferrer' }, 'Source', icon('link')) : h('span', { class: 'srcpill ours' }, 'Our assumption'),
     ` ${x.price_flat ? 'Shell Recharge, flat price' : x.price_source || ''}, CHF ${x.price_chf_kwh.toFixed(2)}/kWh`);
@@ -5402,7 +5435,7 @@ function renderB3(r) {
   const bridgeRows = M.bridge ? [['Cash today', M.bridge.net], ['Value at the end, electric car minus yours', M.bridge.ends], [`Lower running costs over ${yrs}`, M.bridge.running], ['Interest', M.bridge.interest]] : null;
   const scen = M.scen && (M.scen.flips || M.extrap) ? h('div', { class: 'scen' + (M.scen.flips ? ' flips' : '') },
     h('span', { class: 'flabel' }, `What the cars are worth after ${yrs} is uncertain`),
-    [['If the electric car keeps less value', M.scen.low], ['Our estimate', M.scen.mid], ['If it keeps more', M.scen.high]].map(([l, v]) => frow(l, v >= 0 ? `${fmt.chf100(v)} less` : `${fmt.chf100(-v)} more`))) : null;
+    [['If the electric car keeps less value', M.scen.low], ['Our estimate', M.scen.mid], ['If it keeps more', M.scen.high]].map(([l, v]) => frow(l, v >= 0 ? `${fmt.chf10(v)} less` : `${fmt.chf10(-v)} more`))) : null;   // 13 Dec (point 150): rounded like the headline (1'910, not 1'900)
   // 30 Nov (Simone): one table: what you pay today, what happens over the years, the total and the difference
   /** 13 Dec (Simone): two cards side by side (scroll on the phone): what you pay today, what happens over the years; the difference below in large. */
   const twoCards = () => {
@@ -6387,7 +6420,7 @@ const Report = {
     return [R.kv([['Range for 90 % of driving days', `${fmt.n(c.r90_km)} km`], ['Range for all driving days', `${fmt.n(c.r100_km)} km`], ['Driving days per year', fmt.n(c.total_driving_days)]]),
       R.table(['Trip', 'One way', 'How often', 'Range needed'],
         (r.trips || []).map((t) => [t.label, `${fmt.n(t.one_way_km)} km`, t.frequency, `${fmt.n(t.range_need_km)} km`])),
-      (r.country_hints || []).length ? R.h3('Abroad') : null, R.list((r.country_hints || []).map((x) => `${x.label} (${x.country}): ${x.text}`))]; },
+      (r.country_hints || []).length ? R.h3('Abroad') : null, R.list((r.country_hints || []).map((x) => `${x.label} (${x.country}): ${String(x.text || '').replace(/(\d),(?=\d{3}\b)/g, '$1’')}`))]; },
 
   B2(r) { const R = Report, out = [];
     if ((r.ranking || []).length) out.push(R.table(['Option', 'Status', 'Cost per 100 km'], r.ranking.map((x) => [RANK_LABEL[x.option] || x.option, rankStatus(x)[1], x.cost_per_100km_chf != null ? `CHF ${x.cost_per_100km_chf.toFixed(2)}` : '–'])));
@@ -6513,8 +6546,9 @@ const Report = {
       const key = b.big ? [{ text: `${b.big.value}${b.big.per ? '  ' + b.big.per : ''}`, fontSize: 20, bold: true, color: b.big.tone === 'bad' ? (C.bad || '#a3322a') : b.big.tone === 'warn' ? C.warn : b.big.tone === 'good' ? C.good : C.accent }, { text: b.big.label, bold: true, margin: [0, 2, 0, 0] }] : [{ text: b.statement || '', style: 'key' }];
       content.push({ text: topicTitle(c).toUpperCase(), style: 'eyebrow', pageBreak: 'before' }, { text: BARRIERS[c].question, style: 'h1' },
         { table: { widths: [4, '*'], body: [[{ text: '', fillColor: C.accent }, { stack: [{ text: 'IN SHORT', style: 'eyebrow', color: C.muted }, ...key, b.detail ? { text: normNum(String(b.detail)), color: C.ink2, margin: [0, 5, 0, 0], lineHeight: 1.3 } : ''], margin: [12, 10, 12, 10] }]] }, layout: 'noBorders', margin: [0, 6, 0, 16] });
-      try { content.push(...(R[c] ? R[c](r) : []).filter(Boolean)); } catch (e) { content.push({ text: 'Details could not be added.', color: C.muted }); }
-      content.push(...R.sources(r).filter(Boolean));
+      const rr = c === 'B2' ? b2WithOwnKwh(r) : r;   // 13 Dec (point 145): the PDF shows the same cost per 100 km as the page
+      try { content.push(...(R[c] ? R[c](rr) : []).filter(Boolean)); } catch (e) { content.push({ text: 'Details could not be added.', color: C.muted }); }
+      content.push(...R.sources(rr).filter(Boolean));
     }
     return {
       pageSize: 'A4', pageMargins: [40, 40, 40, 54], info: { title: 'BEV Navigator - your result', author: 'BEV Navigator' },

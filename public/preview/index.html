@@ -2133,6 +2133,92 @@ details.fold > ul { margin-top: 14px; }
 .qcard.resetq .qnav { margin-top: auto; border-top: 0; background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; }
 /* 1 Dec (Simone): the page stops at the footer, no rubber band past it */
 html, body { overscroll-behavior-y: none; }
+
+/* ===== 13 Dec 2026 (Simone): more air between sections, key card centred on the first screen, cost cards and floating legend ===== */
+.res { gap: 44px !important; }
+.res .rhero { min-height: min(calc(100svh - 230px), 600px); display: flex; flex-direction: column; justify-content: center; gap: 22px; }
+.res .rhero .rhead { margin-top: 0; }
+.res .rhero .scrollcue { align-self: center; display: inline-flex; color: var(--muted); opacity: .7; margin-top: 6px; }
+.res .rhero .scrollcue svg { width: 22px; height: 22px; }
+.summary3 { gap: 48px !important; }
+.summary3 > * + .sumtopics, .summary3 > * + .sumshare, .summary3 > * + .nextcheck { margin-top: 0; }
+.fa-body { gap: 40px !important; padding-top: 26px !important; }
+.fa-body > .rsec { padding-top: 30px !important; }
+.fa-body > details { padding-top: 22px !important; padding-bottom: 0 !important; }
+.fa-body .rsec { gap: 18px !important; }
+.res > .rsec, .res > section.factcard { gap: 16px; }
+/* Costs: colour dot before each item of the table, same colours as the bars */
+.cdot { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 8px; vertical-align: 1px; flex: none; }
+.ctab .cl:has(.cdot) { flex-direction: row; align-items: center; }
+/* floating legend over the cost bars */
+.cbtrack { cursor: crosshair; touch-action: pan-y; }
+.costtip { position: fixed; z-index: 80; pointer-events: none; min-width: 210px; max-width: 280px; padding: 10px 12px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(16, 41, 75, .16); font-size: 13px; color: var(--ink); }
+.costtip .ctt-h { display: block; font-size: 13px; margin-bottom: 6px; }
+.costtip .ctt-r { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 2px 0; }
+.costtip .ctt-r i { width: 10px; height: 10px; border-radius: 3px; }
+.costtip .ctt-r b { font-variant-numeric: tabular-nums; }
+.costtip .ctt-r.tot { border-top: 1px solid var(--line); margin-top: 4px; padding-top: 6px; font-weight: 700; }
+/* Today / Over N years: two cards side by side; on the phone they scroll sideways */
+.tcards { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(270px, 88%); gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 2px 2px 10px; margin: 0 -2px; -webkit-overflow-scrolling: touch; }
+.tcards.one { grid-auto-columns: 100%; }
+@media (min-width: 720px) { .tcards { grid-auto-flow: row; grid-template-columns: 1fr 1fr; overflow: visible; } .tcards.one { grid-template-columns: 1fr; } }
+.tcard { scroll-snap-align: start; border: 1px solid var(--line); border-radius: 16px; padding: 14px 12px 10px; background: var(--surface); display: flex; flex-direction: column; }
+.tcard h3 { margin: 0 0 8px; font-size: 13px; font-weight: 800; color: var(--accent); text-transform: uppercase; letter-spacing: .05em; }
+.tcard .tc-r { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 14px; padding: 9px 0; border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent); font-size: 14px; color: var(--ink-2); }
+.tcards.one .tc-r { grid-template-columns: minmax(0, 1fr) auto; }
+.tcard .tc-r .tv { text-align: right; font-variant-numeric: tabular-nums; color: var(--ink); font-weight: 600; white-space: nowrap; }
+.tcard .tc-r.th { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; padding-top: 0; }
+.tcard .tc-r.th span + span { text-align: right; }
+.tcard .tc-r.st, .tcard .tc-r.st .tv { font-weight: 800; color: var(--ink); }
+.tcard .tc-r:last-child, .tcard .tc-r.st:last-of-type { border-bottom: 0; }
+.tcard .frbtn { margin-top: 6px; padding: 10px 0 4px; border-top: 1px solid var(--line); border-bottom: 0 !important; font-size: 14px; color: var(--ink-2); }
+.tdiff { display: flex; flex-direction: column; gap: 2px; margin-top: 6px; }
+.tdiff span { font-size: 15px; color: var(--ink-2); }
+.tdiff b { font-size: 30px; line-height: 1.15; font-weight: 800; font-variant-numeric: tabular-nums; }
+.tdiff.good b { color: var(--good); } .tdiff.bad b { color: var(--bad); }
+
+/* Lifestyle: the "You need" column of the class table (13 Dec) */
+.b4t th.need, .b4t td.need { background: var(--accent-soft); color: var(--ink); font-weight: 600; }
+.b4t th.need { vertical-align: bottom; }
+.b4t th.need .needpic { display: grid; place-items: center; width: 40px; height: 40px; margin: 0 auto 6px; border-radius: 12px; background: var(--surface); color: var(--accent); }
+.b4t th.need .needpic svg { width: 22px; height: 22px; }
+.b4t td.need { font-size: 13px; }
+.b4t tbody th { white-space: normal !important; }
+.b4t th:first-child { position: sticky; left: 0; z-index: 2; width: 104px; min-width: 104px; max-width: 104px; background: var(--bg, #fff); }
+.b4t th.need, .b4t td.need { position: sticky; left: 104px; z-index: 2; min-width: 96px; background: #eef4fc !important; box-shadow: 6px 0 8px -6px rgba(16, 41, 75, .18); }
+/* Climate: more air in Compare */
+.ctrls { gap: 22px !important; }
+.ctrl { gap: 10px !important; }
+.cmpbars { gap: 14px !important; margin-top: 18px !important; }
+
+/* ===== 13 Dec 2026 (Simone, points 120/127): one type scale for the result pages and the Summary, modelled on "What matters to you?" =====
+   Sizes: big number 40 · page title 28 · section title 19 · text 15 · small 13 (chart axes excepted).
+   Weights: 400 text, 700 strong and buttons, 800 page titles and big numbers. Text colours: ink, one grey, accent; green / red only for good / bad figures. */
+.res, .summary3 { --muted: var(--ink-2); font-size: 15px; }
+.res h1 { font-size: 28px !important; font-weight: 800 !important; }
+.res .b3k-big, .res .bigfig b, .res .bigline > b, .res .keycard .bigfig b { font-size: 40px !important; font-weight: 800 !important; line-height: 1.1; }
+.res h2, .summary3 h2, .res .section-head h2 { font-size: 19px !important; font-weight: 700 !important; line-height: 1.25; }
+.res h3, .res .fold-t b, .res .twobox b, .res .tdiff b, .summary3 .keystat { font-size: 19px !important; font-weight: 700 !important; }
+.res .tdiff b { font-size: 28px !important; font-weight: 800 !important; }
+.res p, .res li, .res td, .res .frow, .res .frow > span, .res .frow > b, .res .tl, .res .tv, .res .tc-r, .res .ctab > span, .res .ttab > span, .res .b7lab, .res .cbhead, .res .trow, .res .as-row, .res .as-row span, .res .ylab, .res .fold-t span, .res .rk-lab, .res .b4t th, .res .b4t td,
+.summary3 p, .summary3 li, .summary3 .sl, .summary3 .sumrow2 b, .summary3 .checktile, .summary3 .sharebtn, .summary3 .evc b,
+.res .b3key p, .res .keydetail, .res .keycard .bigfig span, .res .keycard .bigfig small, .res .seg button, .res .pillswitch button, .res .clstile b, .res .btn, .res .endtile, .res summary span { font-size: 15px !important; }
+.res small, .res .small, .res .sub, .res .xsmall, .res .cblegend, .res .legend, .res .legend span, .res .pill, .res .srcpill, .res .asrc, .res .clwhy, .res .frsub, .res .hint, .res .flabel, .res .ch, .res .ch small, .res .th, .res .tsub, .res .tcard h3, .res .tc-r.th, .res .kh, .res .clstile span, .res .ys-ends, .res .as-row .src, .res .as-row b, .res .datagap, .res .note, .res .b4t td.need, .res .cbars .cbhead span,
+.summary3 small, .summary3 .keylabel, .summary3 .evvs, .summary3 .evc small, .summary3 .small { font-size: 13px !important; }
+.res p, .res li, .res td, .res .frow > span, .res .tl, .res .b7lab span, .res .cbhead span, .res .as-row span, .res .ylab, .res .flabel, .res .keydetail, .res .b3key p, .res .b3key p + p, .res .fold-t span, .res .sub, .summary3 p, .summary3 li, .summary3 .sl { font-weight: 400 !important; }
+.res b, .res strong, .res .tv, .res .frow > b, .res .btn, .res button, .res .seg button, .res .pill, .res .b4t th, .summary3 b, .summary3 button, .summary3 .checktile { font-weight: 700 !important; }
+.res .b3key p:first-of-type { color: var(--ink) !important; }
+.res .b3key p + p, .res .keydetail, .res .flabel, .res .ylab, .res small, .res .sub, .res .tl, .res .frow > span { color: var(--ink-2); }
+
+.res .ys-val, .res .twobox span, .res .tlist b, .res .tlist span, .res .as-row .v, .res .as-row button.v, .res .assumlink, .res .rk-lab, .res .b4t thead th b, .res .ranks b, .res .ranks span, .res .tb-v, .res .tbars b, .res .r50row b, .res .keycard .bigfig > span { font-size: 15px !important; }
+.res .keystat { font-size: 19px !important; font-weight: 700 !important; }
+.res .keycard .bigfig small, .res .ctab .ch small, .res .tbars .tb-l small, .res .r50row span { font-size: 13px !important; }
+.res summary span, .res .more > summary span, .res .as-row .v, .res .as-row button.v, .res .ctab .ch small, .res small { font-weight: 400 !important; }
+.res .more > summary span, .res .fullan > summary span { font-weight: 700 !important; }
+.res .keycard .bigfig small { font-weight: 700 !important; color: var(--ink-2); }
+
+.res b, .res .ti-need b, .res .ctrow b, .res .rk-price b { font-size: 15px !important; }
+.res .ti-need span { font-size: 13px !important; }
 </style>
 <script>/* accent theme before first paint: ?theme=zurich|mbp|duo|pine|ink|petrol|blue */
 (function () { try { var q = new URLSearchParams(location.search).get('theme'); if (q) localStorage.setItem('bevnav.theme86', q); var t = localStorage.getItem('bevnav.theme86'); if (t && t !== 'blue') document.documentElement.setAttribute('data-accent', t); } catch (e) { } })();</script>
@@ -2164,6 +2250,7 @@ const CONFIG = {
   assistLive: true,          // V8.9: /assist-v2 (n8n "Assist v2 – Navigator in chat", model selector; old /assist untouched)
   aiModel: (() => { try { const q = new URLSearchParams(location.search).get('model'); if (q) localStorage.setItem('bevnav.model', q); return localStorage.getItem('bevnav.model') || ''; } catch { return ''; } })(),          // chat: n8n workflow "Assist – Navigator chat" (POST /webhook/assist)
   aiSummary: false,          // AI summary per result: not wired (team draft "AI summary v3" is not connected)
+  loginVisible: false,      // 13 Dec (Simone): login off in the interface; account code and page stay, not linked
   supabase: { url: 'https://ccftsgtvyvjtmonfbwyt.supabase.co', key: 'sb_publishable_Rtsuhbq7zerGvIZQzFOs8g_Tbz6tajk' },   // publishable key of the dev project; empty = login hidden
   storageKey: 'bevnav.preview.v1',
 };
@@ -2557,7 +2644,7 @@ function demoNavigator(code) {
 
 const MISSING_TO_BLOCK = [
   [/^postal_code|^home_address/, 1], [/^charging_at_work|^work_|commute/, 2], [/^trips\.(seats_needed|trailer)/, 10], [/^trips/, 3],
-  [/^home_charging_status|^fixed_parking|^housing_type/, 5], [/^current_car\.(first_registration|odometer_km)/, 8], [/^current_car/, 7],
+  [/^home_charging_status|^fixed_parking|^housing_type/, 5], [/^current_car\.(first_registration|odometer_km)/, 7], [/^current_car/, 7],
   [/^second_car\.towbar/, 10], [/^second_car/, 9], [/^used_listing|^first_registration|^odometer_km/, 12],
   [/^mode/, 11], [/^vehicle_class|^ev_annual_km|^dc_energy_share_pct|^wltp_range/, 3],
 ];
@@ -2880,7 +2967,7 @@ function viewTopics() {
       // 25 Nov: back with saved results, the main button opens them; checking again is the second one
       allDone ? h('button', { class: 'btn primary block', type: 'button', onclick: () => go('summary') }, icon('list'), h('span', null, 'Your results')) : null,
       h('button', { class: 'btn block' + (allDone ? '' : ' primary'), type: 'button', onclick: () => (!sel.length ? startQuick() : allDone ? recalcTopics(sel) : startQueue(sel)) },
-        icon(allDone ? 'refresh' : 'arrow'), h('span', null, !sel.length ? 'Check all topics' : allDone ? 'Check again' : 'Check topics')),
+        icon(allDone ? 'refresh' : 'arrow'), h('span', null, !sel.length ? 'Check all topics' : allDone ? 'Check again' : 'Check my topics')),   // 13 Dec (Simone): 'my' when one or more are picked
       anyDone && !allDone ? h('button', { class: 'btn block', type: 'button', onclick: () => go('summary') }, icon('list'), h('span', null, 'Your results')) : null,
       h('button', { class: 'btn block compassbtn', type: 'button', onclick: () => { ui.compassStep = 0; go('orient'); } }, icon('skip'), h('span', null, 'Keep it short with 5 questions')),
       h('button', { class: 'linkbtn talk', type: 'button', onclick: () => Assistant.open() }, icon('chat'), h('span', null, 'Tell us in your own words')),
@@ -3595,8 +3682,10 @@ function profileLines(p) {
 const LINE_BLOCK = { Home: 1, Work: 2, Trips: 3, 'Charging at home': 5, 'Your car': 7, 'Electric car': 9 };
 function editAnswer(b) {
   ui.barrier = 'EDIT'; ui.editOpen = null; store.session = {};
-  ui.flow = { history: [], ownTrips: false, forced: b === 7 && store.profile.current_car.targa_id !== 'skipped' ? [7, 8] : [b], current: null, single: true };
-  gotoBlock(b);
+  // 13 Dec (Simone): the car and its age, mileage and value are one screen (question 7); 8 is no longer asked on its own
+  const cc = store.profile.current_car.targa_id !== 'skipped';
+  ui.flow = { history: [], ownTrips: false, forced: [b === 8 ? 7 : b], current: null, single: true, withAge: (b === 7 || b === 8) && cc };
+  gotoBlock(b === 8 ? 7 : b);
 }
 function viewAnswers() {
   const L = profileLines(store.profile);
@@ -3612,7 +3701,7 @@ function viewAnswers() {
 /* ---------- account (Supabase Auth, dev project; Zurich next: small login at the start, account at the end) ---------- */
 const Account = {
   sb: null, user: null, msg: '', busy: false, t: null,
-  on: () => !!CONFIG.supabase.key,
+  on: () => !!CONFIG.supabase.key && CONFIG.loginVisible !== false,
   async client() {
     if (Account.sb) return Account.sb;
     await new Promise((ok, ko) => { const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js'; sc.onload = ok; sc.onerror = ko; document.head.append(sc); });
@@ -3805,15 +3894,24 @@ function routeFor(code) {
     case 'B1': return dedupe([1, 2, 3, ...own]);
     case 'B2': { const ci = ss.charging_interest || (ui.flow?.current === 6 ? ui.flow.interest : null); if (!ci) return [6];
       return [6, ...(ci.includes('everyday') ? [1, 5, 2] : []), ...(ci.some((k) => k !== 'everyday') ? [4] : [])]; }   // 30 Nov (Simone): longer trips / holidays ask where you go
-    case 'B3': return dedupe([3, ...own, 1, 7, 8, 9, 10]);
+    case 'B3': return dedupe([3, ...own, 1, 7, 9, 10]);   // 13 Dec: 8 (age and mileage) is part of 7
     case 'B4': return dedupe([3, ...own, 1, 7, 9, 10]);
-    case 'QUICK': return [1, 3, 2, 5, 7, 8, 9];
+    case 'QUICK': return [1, 3, 2, 5, 7, 9];
     case 'MULTI': { const q = multiTodo(), has = (...c) => c.some((x) => q.includes(x)); const ci = ss.charging_interest; const every = has('B2') && (!ci || ci.includes('everyday'));
-      return dedupe([has('B2') ? 6 : null, 1, 3, ...own, has('B1') || every ? 2 : null, every ? 5 : null, has('B3', 'B4', 'B7') ? 7 : null, has('B3') ? 8 : null, has('B3', 'B4') ? 9 : null, has('B3', 'B4') ? 10 : null, null].filter((x) => x != null)); }   // trips before work: a commute answer would otherwise skip the trip picker
+      return dedupe([has('B2') ? 6 : null, 1, 3, ...own, has('B1') || every ? 2 : null, every ? 5 : null, has('B3', 'B4', 'B7') ? 7 : null, has('B3', 'B4') ? 9 : null, has('B3', 'B4') ? 10 : null, null].filter((x) => x != null)); }   // trips before work: a commute answer would otherwise skip the trip picker
     case 'B6': return ss.battery_entry === 'used_car' ? [11, 12] : ss.battery_entry === 'forecast' ? dedupe([11, 3, ...own]) : [11];
     case 'B7': return dedupe([3, ...own, 7]);
   }
   return [];
+}
+/** 13 Dec (Simone): question 7 also asks first registration, mileage and value when Costs needs them (one screen, everything visible). */
+function carAgeAsked() {
+  const b = ui.barrier;
+  if (ui.flow?.withAge) return true;
+  if (b === 'B3' || b === 'QUICK') return true;
+  if (b === 'MULTI') { try { return multiTodo().includes('B3'); } catch { return false; } }
+  if (b === 'EDIT' || b === 'B4' || b === 'B7') return false;
+  return false;
 }
 const needsTowbar = (p) => p.second_car.targa_id && p.second_car.targa_id !== 'none' && p.trips.some((t) => t.trailer && t.trailer !== 'none');
 function answered(b, p) {
@@ -3823,7 +3921,7 @@ function answered(b, p) {
     case 2: if (!p.charging_at_work) return false; if (p.charging_at_work === 'no_car_commute') return true; return !!(c && (p.work_postal_code || p.work_address || c.dest_km) && c.freq_n);
     case 3: return p.trips_source === 'user' || p.trips.some((t) => t.trip_type !== 'commute');   // 30 Nov (Simone): the commute alone does not count as 'trips asked'
     case 5: { const st = p.home_charging_status; return !!st && (st === 'yes' || p.fixed_parking === 'no' || (p.fixed_parking === 'yes' && !!p.housing_type)); }
-    case 7: return !!p.current_car.targa_id;
+    case 7: return !!p.current_car.targa_id && (!carAgeAsked() || answered(8, p));
     case 8: return !p.current_car.targa_id || p.current_car.targa_id === 'skipped' || (!!p.current_car.first_registration && p.current_car.odometer_km != null);
     case 9: return !!p.target_ev?.size;
     case 10: return p.trips.every((t) => t.trailer) && (!needsTowbar(p) || p.second_car.towbar != null);
@@ -4156,9 +4254,12 @@ const BLOCKS = {
     valid: () => (ui.flow.interest || ['everyday']).length > 0,
     after: () => { store.session.charging_interest = ['everyday', 'trips_ch', 'abroad'].filter((k) => (ui.flow.interest || ['everyday']).includes(k)); } },
   7: { title: 'Which car do you drive?', fit: true, why: 'We compare the electric options with the car you have.',
-    render: () => vehicleInput('current_car', true),
-    valid: (d) => d.current_car.targa_id === 'skipped' || numOk(d.current_car.targa_id),
-    why_not: () => (ui.flow?.veh?.current_car?.base && !ui.flow.veh.current_car.model ? 'Please choose the fuel.' : 'Choose brand and model, or tap "I don\'t have a car".') },
+    render: (d) => [...vehicleInput('current_car', true),
+      carAgeAsked() && d.current_car.targa_id !== 'skipped' ? h('div', { class: 'qpart carage' }, ...[].concat(BLOCKS[8].render(d))) : null],
+    valid: (d) => d.current_car.targa_id === 'skipped' || (numOk(d.current_car.targa_id) && (!carAgeAsked() || BLOCKS[8].valid(d))),
+    why_not: (d) => (!(d.current_car.targa_id === 'skipped' || numOk(d.current_car.targa_id))
+      ? (ui.flow?.veh?.current_car?.base && !ui.flow.veh.current_car.model ? 'Please choose the fuel.' : 'Choose brand and model, or tap "I don\'t have a car".')
+      : BLOCKS[8].why_not(d)) },
   8: { title: null, why: 'Age and mileage decide what your car is worth today.',
     heading: (d) => store.carLabels[d.current_car.targa_id] && store.carLabels[d.current_car.targa_id] !== 'your car' ? 'Your ' + store.carLabels[d.current_car.targa_id] : 'Your car',
     render: (d) => [...[].concat(regFields('cc', d.current_car, 1995, 600000)),
@@ -4321,7 +4422,7 @@ const Questions = {
     switch (code) {
       case 'B1': return [1, 2, 3];
       case 'B2': return [6, ...(ss.charging_interest?.includes('everyday') ? [1, 5, 2] : []), ...((ss.charging_interest || []).some((k) => k !== 'everyday') ? [4] : [])];
-      case 'B3': return [3, 1, 7, 8, 9, 10].filter((b) => b !== 8 || (store.profile.current_car.targa_id && store.profile.current_car.targa_id !== 'skipped'));
+      case 'B3': return [3, 1, 7, 9, 10];
       case 'B4': return [3, 1, 7, 9, 10];
       case 'B6': return ss.battery_entry === 'used_car' ? [12] : [3];
       case 'B7': return [3, 7];
@@ -5108,10 +5209,30 @@ function b3Verdict(M) {
   return { kind: M.saving >= 0 ? 'ev' : 'keep', saving: M.saving };
 }
 /** 23 Nov (evening, Martin: Tages-Anzeiger style): one stacked bar per car, what a year costs on average, by item. */
+/** 13 Dec (Simone): one colour per cost item, the same in the bars, the floating legend and the table below. */
+const COST_COL = { loss: '#1e3a8a', vehicle: '#1e3a8a', interest: '#6b7fd1', energy: '#f59e0b', tax: '#94a3b8', insurance: '#14b8a6', maintenance: '#a855f7', vignette: '#cbd5e1', bridging: '#e11d48', installation: '#64748b' };
+/** Floating legend that follows the pointer over a cost bar: every item with its colour and the whole amount. */
+const CostTip = {
+  el: null,
+  show(ev, row, used) {
+    if (!CostTip.el) { CostTip.el = h('div', { class: 'costtip', role: 'tooltip' }); document.body.append(CostTip.el); }
+    const t = CostTip.el;
+    t.replaceChildren(h('b', { class: 'ctt-h' }, row.name),
+      ...used.filter(([k]) => row.v[k] > 0.5).map(([k, l, col]) => h('div', { class: 'ctt-r' }, h('i', { style: { background: col } }), h('span', null, l), h('b', null, fmt.chf(Math.round(row.v[k]))))),
+      h('div', { class: 'ctt-r tot' }, h('i'), h('span', null, 'Total a year'), h('b', null, fmt.chf(Math.round(row.tot)))));
+    t.hidden = false;
+    const pad = 14, w = t.offsetWidth, hh = t.offsetHeight;
+    let x = ev.clientX + pad, y = ev.clientY + pad;
+    if (x + w > innerWidth - 8) x = Math.max(8, ev.clientX - w - pad);
+    if (y + hh > innerHeight - 8) y = Math.max(8, ev.clientY - hh - pad);
+    t.style.left = x + 'px'; t.style.top = y + 'px';
+  },
+  hide() { if (CostTip.el) CostTip.el.hidden = true; },
+};
 function costBars(M) {
   const { ev, c, N, e, noRef } = M;
   if (!ev || noRef || !c || !e || M.evEnd == null || M.refEnd == null || M.price == null) return null;
-  const IT = [['loss', 'Value loss', '#1e3a8a'], ['interest', 'Interest', '#6b7fd1'], ['energy', 'Energy', '#f59e0b'], ['tax', 'Tax', '#94a3b8'], ['insurance', 'Insurance', '#14b8a6'], ['maintenance', 'Maintenance and tyres', '#a855f7'], ['vignette', 'Vignette', '#cbd5e1'], ['bridging', 'Other transport', '#e11d48'], ['installation', 'Charging installation', '#64748b']];
+  const IT = [['loss', 'Value loss'], ['interest', 'Interest'], ['energy', 'Energy'], ['tax', 'Tax'], ['insurance', 'Insurance'], ['maintenance', 'Maintenance and tyres'], ['vignette', 'Vignette'], ['bridging', 'Other transport'], ['installation', 'Charging installation']].map(([k, l]) => [k, l, COST_COL[k]]);
   const vals = (isEv) => {
     const y = isEv ? e : c;
     return { loss: isEv ? (M.price - M.evEnd) / N : (M.ref.value_today_chf - M.refEnd) / N, interest: y.items?.interest || 0, energy: y.items?.energy || 0, tax: y.items?.tax || 0,
@@ -5123,7 +5244,8 @@ function costBars(M) {
   return h('div', { class: 'cbars', role: 'img', 'aria-label': `Cost per year: ${rows.map((r) => `${r.name} CHF ${fmt.n(Math.round(r.tot / 10) * 10)}`).join(', ')}` },
     rows.map((r) => h('div', { class: 'cbar' },
       h('div', { class: 'cbhead' }, h('span', null, r.name), h('b', null, 'CHF ' + fmt.n(Math.round(r.tot / 10) * 10))),
-      h('div', { class: 'cbtrack' }, h('div', { class: 'cbfill', style: { width: (r.tot / max * 100).toFixed(1) + '%' } },
+      h('div', { class: 'cbtrack', onpointermove: (ev) => CostTip.show(ev, r, used), onpointerdown: (ev) => CostTip.show(ev, r, used), onpointerleave: () => CostTip.hide() },
+        h('div', { class: 'cbfill', style: { width: (r.tot / max * 100).toFixed(1) + '%' } },
         used.map(([k, l, col]) => r.v[k] > 0.5 ? h('i', { style: { width: (r.v[k] / r.tot * 100).toFixed(2) + '%', background: col }, title: `${l}: CHF ${fmt.n(Math.round(r.v[k]))}` }) : null))))),
     h('div', { class: 'cblegend' }, used.map(([k, l, col]) => h('span', null, h('i', { style: { background: col } }), l))));
 }
@@ -5197,7 +5319,7 @@ function renderB3(r) {
   const pickRow = P.classes.length > 1 || P.hasBuy ? h('div', { class: 'b3pick' },
     P.classes.length > 1 ? h('div', { class: 'b3pr' }, h('span', { class: 'ylab' }, 'Electric car'), h('div', { class: 'clstiles' }, P.classes.map((c) => { const [nm, rg] = clsShort(c).split(', ');
       return h('button', { class: 'clstile', type: 'button', 'aria-pressed': String(c === P.cls), onclick: () => { ui.b3Cls = c; render(); } }, h('b', null, nm), rg ? h('span', null, rg) : null); }))) : null,
-    P.hasBuy ? h('div', { class: 'b3pr' }, seg([['new', 'New'], ['used', `Used, ${r.used_age_years || 4} years old`]], P.buy, (v) => { store.session.ev_purchase = v; render(); }, true)) : null,
+    P.hasBuy ? h('div', { class: 'b3pr' }, seg([['new', 'New'], ['used', `Used (${r.used_age_years || 4}-year-old)`]   /* 13 Dec (Simone): brackets, no comma */], P.buy, (v) => { store.session.ev_purchase = v; render(); }, true)) : null,
     null) : null;
   const yearsSlider = h('div', { class: 'yslider' },
     h('div', { class: 'ys-top' }, h('span', { class: 'ylab' }, 'Years you keep it'), h('b', { class: 'ys-val' }, yrs)),
@@ -5212,7 +5334,7 @@ function renderB3(r) {
     h('span', null, `Your ${refName} is worth`), h('b', null, `about ${fmt.chf100(ref.value_today_chf)}`, icon('edit'))) : null;
   const glance = ev ? h('section', { class: 'factcard glance' }, h('h2', null, icon('wallet'), 'Your comparison'), pickRow, yearsSlider, fuelRow,
     !noRef && M.saving != null ? frow(`Difference over ${yrs}`, M.saving >= 0 ? `${fmt.chf10(M.saving)} less` : `−${fmt.chf10(-M.saving)}`, M.saving < 0 ? 'bad' : M.scen?.flips ? null : 'good') : null,
-    worth, gapNote(), gapYearNote) : null;
+    gapNote(), gapYearNote) : null;   // 13 Dec (Simone): "Your … is worth" is in the full analysis (Today)
 
   // ---- full analysis ----
   const B = b3Blocks(M);
@@ -5225,11 +5347,11 @@ function renderB3(r) {
   const table = h('div', { class: 'tscroll' }, h('div', { class: 'ctab b3tab', style: { gridTemplateColumns: `minmax(0, 1.25fr) repeat(${shown.length}, minmax(0, 1fr))` } },
     h('span', { class: 'ch' }, 'CHF per year'), shown.map((l) => h('span', { class: 'ch r' }, l === ref ? ['Your car', h('small', null, String(refName).split(' ').slice(0, 2).join(' '))] : [clsShort(l.class_id).split(', ')[0] + (l.purchase === 'used' ? ', used' : ''), h('small', null, 'electric')])),
     ITEMS.filter(([k]) => shown.some((l) => (yr(l).items?.[k] || 0) > 0)).map(([k, lab]) => [
-      h('span', { class: 'cl' }, k === 'vehicle' ? 'Depreciation' : k === 'interest' ? 'Interest' : k === 'maintenance' ? 'Maintenance' : lab),
+      h('span', { class: 'cl' }, COST_COL[k] ? h('i', { class: 'cdot', style: { background: COST_COL[k] } }) : null, k === 'vehicle' ? 'Depreciation' : k === 'interest' ? 'Interest' : k === 'maintenance' ? 'Maintenance' : lab),
       shown.map((l) => h('span', { class: 'cv' }, cell(l, k)))]),
     (() => { const ids = [...new Set(shown.flatMap((l) => (l.bridging || []).map((b) => b.trip_id)))];
       return ids.map((id) => { const any = shown.flatMap((l) => l.bridging || []).find((b) => b.trip_id === id);
-        return [h('span', { class: 'cl sub' }, '· ' + any.label), shown.map((l) => { const b = (l.bridging || []).find((x) => x.trip_id === id);
+        return [h('span', { class: 'cl sub' }, h('i', { class: 'cdot', style: { background: 'transparent' } }), '· ' + any.label), shown.map((l) => { const b = (l.bridging || []).find((x) => x.trip_id === id);
           return h('span', { class: 'cv sub' }, b ? (b.cost_per_year_chf == null ? '[ no price ]' : fmt.n(b.cost_per_year_chf)) : '–'); })]; }); })(),
     [['Total per year', (l) => yr(l).total_per_year], [`Total in ${yrs}`, (l) => yr(l).total_over_n]].map(([lab, f]) => [h('span', { class: 'cl st' }, lab), shown.map((l) => h('span', { class: 'cv st' }, f(l) ? fmt.chf10(mid(f(l))).replace(/CHF\s?/, '') : '–'))])));
   const kmNote = ev?.energy_detail && ref?.energy_detail && !noRef && ev.energy_detail.km_per_year < ref.energy_detail.km_per_year
@@ -5241,6 +5363,21 @@ function renderB3(r) {
     h('span', { class: 'flabel' }, `What the cars are worth after ${yrs} is uncertain`),
     [['If the electric car keeps less value', M.scen.low], ['Our estimate', M.scen.mid], ['If it keeps more', M.scen.high]].map(([l, v]) => frow(l, v >= 0 ? `${fmt.chf100(v)} less` : `${fmt.chf100(-v)} more`))) : null;
   // 30 Nov (Simone): one table: what you pay today, what happens over the years, the total and the difference
+  /** 13 Dec (Simone): two cards side by side (scroll on the phone): what you pay today, what happens over the years; the difference below in large. */
+  const twoCards = () => {
+    const R = (l, k, s2, cls) => h('div', { class: 'tc-r ' + (cls || '') }, h('span', { class: 'tl' }, l), noRef ? null : h('span', { class: 'tv' }, k ?? '–'), h('span', { class: 'tv' }, s2 ?? '–'));
+    const head = h('div', { class: 'tc-r th' }, h('span', null, 'CHF'), noRef ? null : h('span', null, 'Keep'), h('span', null, 'Switch'));
+    const today = noRef ? null : h('div', { class: 'tcard' }, h('h3', null, 'Today'), head.cloneNode(true),
+      R('Price', '0', n10(M.price)), M.install ? R('Charging installation', '0', n10(M.install)) : null, R('Sale of your car', '–', n10(-M.sale)), R('Cash you need', '0', n10(M.net), 'st'),
+      worth);
+    const later = h('div', { class: 'tcard' }, h('h3', null, `Over ${yrs}`), head,
+      R('Value today', noRef ? null : n10(ref.value_today_chf), n10(M.price)), R(`Value after ${yrs}`, noRef ? null : n10(M.refEnd), n10(M.evEnd)),
+      R('Depreciation', noRef ? null : n10(ref.value_today_chf - M.refEnd), n10(M.price - M.evEnd)), R('Interest', noRef ? null : n10(M.refInt), n10(M.evInt)),
+      R('Running costs', noRef ? null : n10(M.refRun * N), n10(M.evRun * N)), M.install ? R('Charging installation', noRef ? null : '0', n10(M.install)) : null,
+      R('Total cost', noRef ? null : n10(M.refTot), n10(M.evTot), 'st'));
+    return [h('div', { class: 'tcards' + (noRef ? ' one' : '') }, today, later),
+      !noRef && M.saving != null ? h('div', { class: 'tdiff ' + (M.saving < 0 ? 'bad' : 'good') }, h('span', null, 'Difference with the electric car'), h('b', null, M.saving >= 0 ? `${fmt.chf10(M.saving)} less` : `${fmt.chf10(-M.saving)} more`)) : null];
+  };
   const oneTable = () => {
     const T = (l, k, s2, cls) => [h('span', { class: 'tl ' + (cls || '') }, l), noRef ? null : h('span', { class: 'tv ' + (cls || '') }, k ?? '–'), h('span', { class: 'tv ' + (cls || '') }, s2 ?? '–')];
     const H2 = (l) => h('span', { class: 'tsub' }, l);
@@ -5262,7 +5399,7 @@ function renderB3(r) {
   const sections = [
     glance,
     ev ? rsec('What a year costs', null, costBars(M), table, chargeSeg) : null,
-    ev && B ? rsec(noRef ? `Over ${yrs}` : `Today and over ${yrs}`, null, oneTable(), scen) : null,
+    ev && B ? rsec(noRef ? `Over ${yrs}` : `Today and over ${yrs}`, null, ...twoCards(), scen) : null,
     ev && !noRef ? rsec('When does it pay off?', null, savingChart([ev], N, payback)) : null,
     later,
   ];
@@ -5365,7 +5502,7 @@ function renderB4(r) {
   const pick = sel ? h('section', { class: 'factcard' }, h('h2', null, icon('car'), mineId === sel.class_id ? 'Your choice' : 'Suggested for your trips'),
     frow('Class', clsName(sel)),
     frow('Seats', String(sel.seats ?? '–')),
-    usedWanted ? frow('Used price, about 4 years old', `from about ${fmt.chf100(minPrice(sel))}` + (overBudget(sel) ? ' ⚠' : ''), overBudget(sel) ? 'warn' : null)
+    usedWanted ? frow('Used price (4-year-old)', `from about ${fmt.chf100(minPrice(sel))}` + (overBudget(sel) ? ' ⚠' : ''), overBudget(sel) ? 'warn' : null)
       : frow('New price', fmt.band(sel.price_band_chf) + (overBudget(sel) ? ' ⚠' : ''), overBudget(sel) ? 'warn' : null),
     budgetLine(sel)) : null;
   // 1 Dec (Simone): the other types you picked, each with its smallest class for your trips
@@ -5387,14 +5524,25 @@ function renderB4(r) {
       : `${lim}. A ${usedWanted ? 'used ' : 'new '}${lcT(SIZE_NAME[SIZE_OF(o.class_id)])} starts at about ${fmt.chf100(minPrice(o))}, so none of our cars of this type fits. About ${fmt.chf100(minPrice(o) - B.max)} more, ${usedWanted ? '' : 'a used car, '}a smaller type or keeping your car a few years longer would close the gap.`;
     return h('button', { class: 'assumlink' + (overBudget(o) ? ' warn' : ''), type: 'button', onclick: () => infoPop('Your budget', txt) }, icon('info'), overBudget(o) ? 'Above your budget' : 'Fits your budget');
   }
+  // 13 Dec (Simone): what YOU need, next to what each class offers (the "Your trips" column of the old board, lost on 18 Nov)
+  const b1trips = store.results.B1?.response?.result?.trips || [];
+  const need = {
+    range: b1trips.length ? `${fmt.n(Math.max(...b1trips.map((t) => t.range_need_km || 0)))} km real` : '–',
+    price: (() => { const B = budget(); return B.max != null ? `up to ${fmt.chf100(B.max)}` : '–'; })(),
+    seats: (() => { const n = Math.max(0, ...trips.map((t) => t.seats_needed || 0)); return n ? String(n) : '–'; })(),
+    days: sel ? `all ${fmt.n(sel.total_days)}` : '–',
+    tow: trips.some((t) => t.trailer === 'large') ? 'Caravan' : trips.some((t) => t.trailer && t.trailer !== 'none') ? 'Bike carrier' : null,
+  };
+  const nd = (v) => h('td', { class: 'need' }, v);
   const table = h('div', { class: 'b4wrap', role: 'region', 'aria-label': 'Car classes side by side', tabindex: '0' }, h('table', { class: 'b4t' },
-    h('thead', null, h('tr', null, h('th', null, ''), ...cols.map(({ o }) => h('th', { class: o.selected ? 'sel' : null }, h('span', { class: 'carpic sz-' + (o.class_id || 'M')[0] }, carSvg(o.class_id)), h('b', null, (o.size_label || clsShort(o.class_id)).replace(/\s*\(.*$/, '')), o.class_id === mineId ? h('span', { class: 'pill good' }, 'Your choice') : [o.selected ? h('span', { class: 'pill plain' }, 'Suggested') : null, h('button', { class: 'btn small', type: 'button', onclick: () => chooseClass(o.class_id) }, 'Choose')])))),
+    h('thead', null, h('tr', null, h('th', null, ''), h('th', { class: 'need' }, h('span', { class: 'needpic' }, icon('user')), h('b', null, 'You need')), ...cols.map(({ o }) => h('th', { class: o.selected ? 'sel' : null }, h('span', { class: 'carpic sz-' + (o.class_id || 'M')[0] }, carSvg(o.class_id)), h('b', null, (o.size_label || clsShort(o.class_id)).replace(/\s*\(.*$/, '')), o.class_id === mineId ? h('span', { class: 'pill good' }, 'Your choice') : [o.selected ? h('span', { class: 'pill plain' }, 'Suggested') : null, h('button', { class: 'btn small', type: 'button', onclick: () => chooseClass(o.class_id) }, 'Choose')])))),
     h('tbody', null,
-      h('tr', null, h('th', null, 'Range'), ...cols.map(({ o }) => h('td', null, `${fmt.n(o.min_wltp_km)}+ km`))),
-      h('tr', null, h('th', null, 'New price'), ...cols.map(({ o }) => h('td', { class: overBudget(o) ? 'warn' : null }, fmt.band(o.price_band_chf)))),
-      h('tr', null, h('th', null, 'Seats'), ...cols.map(({ o }) => h('td', null, String(o.seats ?? '–')))),
-      h('tr', null, h('th', null, 'Driving days'), ...cols.map(({ o }) => h('td', null, days(o)))),
-      ...trips.map((rt) => h('tr', null, h('th', null, rt.label), ...cols.map(({ o }) => { const t = (o.trips || []).find((x) => x.trip_id === rt.trip_id); return h('td', null, !t || t.covered ? h('span', { class: 'pill good' }, 'Electric') : h('span', { class: 'pill warn' }, MODE_TXT[t.plan?.key] || 'Other')); }))))));
+      h('tr', null, h('th', null, 'Range'), nd(need.range), ...cols.map(({ o }) => h('td', null, `${fmt.n(o.min_wltp_km)}+ km`))),
+      h('tr', null, h('th', null, usedWanted ? 'Used price' : 'New price'), nd(need.price), ...cols.map(({ o }) => h('td', { class: overBudget(o) ? 'warn' : null }, usedWanted ? `from ${fmt.chf100(minPrice(o))}` : fmt.band(o.price_band_chf)))),
+      h('tr', null, h('th', null, 'Seats'), nd(need.seats), ...cols.map(({ o }) => h('td', null, String(o.seats ?? '–')))),
+      need.tow ? h('tr', null, h('th', null, 'Towbar'), nd(need.tow), ...cols.map(({ o }) => h('td', null, { none: 'None', small: 'Bike carrier', large: 'Caravan' }[o.towbar] || '–'))) : null,
+      h('tr', null, h('th', null, 'Driving days'), nd(need.days), ...cols.map(({ o }) => h('td', null, days(o)))),
+      ...trips.map((rt) => h('tr', null, h('th', null, rt.label), nd(`${fmt.n(rt.km_one_way)} km · ${rt.frequency}`), ...cols.map(({ o }) => { const t = (o.trips || []).find((x) => x.trip_id === rt.trip_id); return h('td', null, !t || t.covered ? h('span', { class: 'pill good' }, 'Electric') : h('span', { class: 'pill warn' }, MODE_TXT[t.plan?.key] || 'Other')); }))))));
   const tgtSize = store.profile.target_ev?.size;
   const sizeNote = sel && ['S', 'M', 'U', 'L'].includes(tgtSize) && SIZE_OF(sel.class_id) !== tgtSize
     ? h('p', { class: 'kinfo' }, icon('info'), h('span', null, 'SMUL'.indexOf(tgtSize) > 'SMUL'.indexOf(SIZE_OF(sel.class_id))
@@ -5594,9 +5742,10 @@ function renderB7(r) {
               : h('span', { class: 'ctrlv' }, rs.length ? `${fmt.n(median(rs[0]))} km` : 'Range data unavailable')); })(),
         h('div', { class: 'ctrl' }, h('span', { class: 'flabel' }, 'Charged with'), seg([['consumer_mix', 'Swiss electricity mix'], ['renewable_product', '100 % renewable']], el, (x) => { if (x === el) return; if ((r.variants || []).some((q) => q.electricity_product === x)) { st.el = x; render(); } else setField('electricity_product', x); }, true))),
       h('div', { class: 'cmpbars', role: 'img', 'aria-label': `Greenhouse gases over the whole life: ${fuelW} car ${fmt.n(refT)} t, electric car ${fmt.n(evT)} t` },
-        h('span', { class: 'flabel' }, `Greenhouse gases over the whole life (${fmt.n(LIFE_KM)} km), both cars new`),
-        h('div', { class: 'cb' }, h('span', null, `${cap(fuelW)} ${lcT(SZ[v.size])}`), h('i', { style: { width: '100%' } }), h('b', null, `${fmt.n(refT)} t`)),
-        h('div', { class: 'cb ev' }, h('span', null, `Electric ${lcT(SZ[v.size])}`), h('i', { style: { width: `${Math.max(4, b1.ev_share_pct)}%` } }), h('b', null, `${fmt.n(evT)} t`)))),
+        // 13 Dec (Simone: hard to read): one line of text, then the bar, as in "Where the emissions come from"
+        h('span', { class: 'flabel' }, `If you buy a new car: CO2 over its whole life (${fmt.n(LIFE_KM)} km)`),
+        h('div', { class: 'b7row' }, h('div', { class: 'b7lab' }, h('span', null, `${cap(fuelW)} ${lcT(SZ[v.size])}`), h('b', null, `${fmt.n(refT)} t`)), h('div', { class: 'hbar', style: { width: '100%', background: 'var(--neutral-mark)' } })),
+        h('div', { class: 'b7row' }, h('div', { class: 'b7lab' }, h('span', null, `Electric ${lcT(SZ[v.size])}`), h('b', null, `${fmt.n(evT)} t`)), h('div', { class: 'hbar', style: { width: `${Math.max(4, b1.ev_share_pct)}%`, background: 'var(--good)' } })))),
     rsec('Where the emissions come from', null,
       bar(`New ${fuelW} ${lcT(SZ[v.size])}`, refT, b1.ref_stages_pct_of_ref, 100),
       bar(`New electric ${lcT(SZ[v.size])}`, evT, b1.ev_stages_pct_of_ref, b1.ev_share_pct),
@@ -5607,7 +5756,7 @@ function renderB7(r) {
       (r.info?.i1?.points || []).length ? h('ul', { class: 'clean small roomy' }, r.info.i1.points.slice(0, 3).map((p) => h('li', null, noEq(p)))) : null) : null,
     b2?.type === '2a' && r.info?.i2 ? fold(r.info.i2.title || 'Front- vs. back-loaded emissions', 'An electric car causes most of its emissions when it is built, a petrol car when it is driven.',
       h('ul', { class: 'clean small roomy' }, (r.info.i2.points || []).slice(0, 3).map((p) => h('li', null, noEq(p))))) : null,
-    rsec('Calculated for', null, h('div', { class: 'tlist roomy2' }, [
+    more('Calculated for', h('div', { class: 'tlist roomy2' }, [   // 13 Dec (Simone): a fold, closed
       ['Driving per year', (() => { const n = (store.profile.trips || []).length, odo = (r.calculated_for?.trip_count ?? 0) > n; /* 7 Dec: the odometer trip is not one of your trips */ return `${fmt.n(r.calculated_for?.annual_km)} km (${odo ? 'from the mileage of your car' : `${fmt.n(n)} trip${n === 1 ? '' : 's'}`})`; })()],
       car ? ['Your car', `${car.name}${car.drive ? ', ' + car.drive : ''}`] : null,
       car ? ['Fuel use', `${fmt.n(car.consumption_l_100km, 1)} l/100 km (${car.consumption_source === 'user' ? 'your value' : 'type approval'})`] : null,
@@ -5624,6 +5773,7 @@ function renderB7(r) {
         : { value: Math.abs(b2.saving_t_per_year || 0) < 0.1 ? 'About the same' : 'No saving yet', label: `for the climate, switching now compared with keeping your ${car0?.name || 'current car'}`, tone: 'warn' })
       : b1.ev_share_pct != null ? { value: `−${fmt.n(100 - b1.ev_share_pct)} %`, label: `greenhouse gases: a new electric ${lcT(SZ[v.size])} compared with a new ${fuelW} ${lcT(SZ[v.size])}, over the whole life${refT != null ? ` (${fmt.n(evT)} t instead of ${fmt.n(refT)} t)` : ''}`, tone: 'good' } : null,
     statement: b2?.type === '2a' ? b2.statement : b1.headline, detail: b2?.type === '2a' ? b1.headline : (b2?.statement || null), sections,
+    hideDetail: b2?.type === '2a',   // 13 Dec (Simone): no "Over its whole life, a … electric car …" line under the big number
     actions: [
       el !== 'renewable_product' ? { icon: 'plug', title: 'See the effect of renewable electricity', desc: 'Recalculates with a renewable electricity product for charging.', run: () => setField('electricity_product', 'renewable_product') } : null,
       { icon: 'link', title: 'Read the method (BFE/INFRAS 2025)', desc: 'The Swiss study behind keep-vs-switch.', href: 'https://pubdb.bfe.admin.ch/de/publication/download/12158' },
@@ -5754,16 +5904,18 @@ const Results = {
     const det = deep.length || src ? h('details', { class: 'fullan', id: 'fullan', open: !!(ui.deep && ui.deep[code]) }, h('summary', null, h('span', null, 'Full analysis'), icon('chev')), h('div', { class: 'fa-body' }, ...deep, src)) : null;
     if (det) det.addEventListener('toggle', () => { (ui.deep = ui.deep || {})[code] = det.open; });
     const steps = b.actions.filter((a) => a && !a.to && (a.href || a.icon === 'mail'));
-    return h('div', { class: 'col wide res' },
+    // 13 Dec (Simone): the question and the key card fill the first screen, centred; the rest comes when you scroll
+    return h('div', { class: 'col wide res' }, h('div', { class: 'rhero' },
       h('div', { class: 'rhead' },
         h('h1', { 'data-fit': '1' }, BARRIERS[code].question),   // 30 Nov (Simone): one line
         null),
       h('section', { class: 'keycard' + (b.big?.tone ? ' ' + b.big.tone : ''), 'aria-live': 'polite' },
         b.keyNode || (b.big ? h('div', { class: 'bigfig' + (b.big.tone ? ' ' + b.big.tone : '') }, h('div', { class: 'bigline' }, h('b', null, b.big.value), b.big.per ? h('em', null, b.big.per) : null), b.big.sub ? h('small', null, b.big.sub) : null, h('span', null, b.big.labelNode || b.big.label)) : null),
         b.big || b.keyNode ? null : h('p', { class: 'keystat', id: 'keystat' }, highlight(b.statement)),
-        b.detail && !b.keyNode ? h('p', { class: 'keydetail' }, normNum(String(b.detail))) : null,
+        b.detail && !b.keyNode && !b.hideDetail ? h('p', { class: 'keydetail' }, normNum(String(b.detail))) : null,
         b.info ? h('p', { class: 'kinfo' }, icon('info'), h('span', null, b.info)) : null,
         CONFIG.aiSummary ? h('div', { class: 'aislot', id: 'aislot' }, aiSlot(ai)) : null),
+      top.length ? h('span', { class: 'scrollcue', 'aria-hidden': 'true' }, icon('chev')) : null),
       ...top,
       det,
       steps.length ? h('section', { class: 'nextband' }, h('h2', null, 'Next steps'),

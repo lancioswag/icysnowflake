@@ -82,7 +82,7 @@ export const SCEN = {
         const line = lineOf(sum);
         rows.push({ fuel, km, kmUsed: r?.calculated_for?.annual_km, refFuel: (r?.variants || [])[0]?.reference_fuel, saving: ks.saving_t_per_year, line });
         checks.push([`${fuel} ${km} km: no "0.0 t"`, !/0\.0 t/.test(page) && !/0\.0 t/.test(sum)]);
-        checks.push([`${fuel} ${km} km: page names the right fuel`, new RegExp(`new ${fuel}`).test(page), page.slice(0, 300)]);
+        checks.push([`${fuel} ${km} km: page names the right fuel`, new RegExp(`new ${fuel}`, 'i').test(page), page.slice(0, 300)]);   // 13 Dec: the whole-life sentence left the key card; "New diesel …" is in the charts
         checks.push([`${fuel} ${km} km: Summary does not name the other fuel`, !new RegExp(fuel === 'diesel' ? 'petrol' : 'diesel').test(line), line]);
         checks.push([`${fuel} ${km} km: Summary line matches the page`, ks.saving_t_per_year == null || (ks.saving_t_per_year >= 0.1 ? (ks.keep_t_per_year > 0 && line.includes('−' + fmt.n(Math.round((ks.saving_t_per_year / ks.keep_t_per_year) * 100)) + ' %')) : ks.saving_t_per_year > -0.1 ? /About the same/.test(line) : /no CO2 yet/.test(line)), { line, s: ks.saving_t_per_year }]);
       }
